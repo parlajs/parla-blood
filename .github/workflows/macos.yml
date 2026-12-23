@@ -1,0 +1,50 @@
+name: macOS
+
+on:
+  workflow_dispatch:
+  # Not on each push: GitHub often has no macOS runner to give, which would mark CI as failed
+  schedule:
+    - cron: '20 3 * * *'
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Test on macOS
+    runs-on: macos-26
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Blood
+        uses: marcalexiei/setup-blood@ae16dfd7ff4e9871830345f4cafb9e9d2ed6bd5d # main
+
+      - name: Setup wasmtime
+        uses: bytecodealliance/actions/wasmtime/setup@9152e710e9f7182e4c29ad218e4f335a7b203613 # v1.1.3
+        with:
+          version: 52.0.0
+
+      # Apple's clang has no WebAssembly backend (anomalyco/blood#320)
+      - name: Install wasm-ld, and use Homebrew's clang
+        run: |
+          brew install lld@20
+          echo "BLOOD_WASM_LD=$(brew --prefix lld@20)/bin/wasm-ld" >> "${GITHUB_ENV}"
+          echo "BLOOD_CC=$(brew --prefix llvm@20)/bin/clang" >> "${GITHUB_ENV}"
+
+      - name: Validate, natively and in WebAssembly
+        run: ./validate.sh
