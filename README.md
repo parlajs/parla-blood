@@ -73,7 +73,7 @@ Anything refused fails the build of the catalogs, naming the file and the key.
 
 ## Develop
 
-Needs Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime` and a Rust toolchain, whose `wasm-ld` links it (`BLOOD_WASM_LD` names another). Where `clang --print-targets` lists no `wasm32`, as with most of Apple's, `brew install llvm` and set `BLOOD_CC` to its `clang`.
+Needs Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime` and LLVM's `wasm-ld` (`brew install lld`; `BLOOD_WASM_LD` names another). Where `clang --print-targets` lists no `wasm32`, as with most of Apple's, `brew install llvm` and set `BLOOD_CC` to its `clang`.
 
 ```sh
 blood run example.main -- it   # prints the example in Italian
