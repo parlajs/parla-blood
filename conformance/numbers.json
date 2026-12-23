@@ -33,7 +33,7 @@
   ],
   "source_locale": "ak",
   "out_file": "numbers.blood",
-  "blood_namespace": "rossetto.conformance.numbers",
+  "blood_namespace": "parla.conformance.numbers",
   "namespaces": [
     {
       "name": "amounts",

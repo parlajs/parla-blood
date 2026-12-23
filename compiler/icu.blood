@@ -1,4 +1,4 @@
-namespace rossetto.compiler
+namespace parla.compiler
 
 priv struct Icu { source: str, at: u64, variables: Vec<Variable> }
 

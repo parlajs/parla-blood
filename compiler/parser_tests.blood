@@ -1,4 +1,4 @@
-namespace rossetto.compiler
+namespace parla.compiler
 
 /// The error of parsing `source`, or nothing where it parses.
 priv fn refusal(format: str, source: str) -> str {

@@ -1,15 +1,15 @@
-namespace rossetto.compiler
+namespace parla.compiler
 
-/// `rossetto.compiler [rossetto.json]` writes the configuration's Blood file.
+/// `parla.compiler [parla.json]` writes the configuration's Blood file.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     let args = std.os.args()
     if args.len() > 1 {
-        std.sys.Stdio.eprintln("usage: rossetto.compiler [CONFIG], rossetto.json by default")
+        std.sys.Stdio.eprintln("usage: parla.compiler [CONFIG], parla.json by default")
         return 2
     }
-    let path = if args.is_empty() { "rossetto.json" } else { args[0].clone() }
+    let path = if args.is_empty() { "parla.json" } else { args[0].clone() }
     try { generate(path)?; 0 } catch {
-        Error { message } => { std.sys.Stdio.eprintln("rossetto: $message"); 1 }
+        Error { message } => { std.sys.Stdio.eprintln("parla: $message"); 1 }
     }
 }
 

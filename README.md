@@ -1,4 +1,9 @@
-# rossetto
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/logo-dark.svg">
+    <img src="./.github/assets/logo.svg" alt="Parla for Blood" width="364">
+  </picture>
+</h1>
 
 Compiles ICU and MessageFormat 2 catalogs to typed [Blood](https://blood-lang.org) functions: [Parla](https://github.com/parlajs/parla)'s messages for native code and WebAssembly.
 
@@ -21,21 +26,21 @@ A missing, misspelled or mistyped argument does not compile.
 The compiler, built from a clone, with Blood 0.0.19:
 
 ```sh
-git clone --branch v0.1.0 https://github.com/parlajs/rossetto
-cd rossetto
-blood build rossetto.compiler.main -o build/rossetto
+git clone --branch v0.1.0 https://github.com/parlajs/parla-blood
+cd parla-blood
+blood build parla.compiler.main -o build/parla
 ```
 
 The runtime the generated code calls, in your package:
 
 ```sh
-blood pkg add github:parlajs/rossetto@v0.1.0 --path runtime --name rossetto
+blood pkg add github:parlajs/parla-blood@v0.1.0 --path runtime --name parla
 blood pkg lock
 ```
 
 ## Use
 
-`rossetto` reads a `rossetto.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
+`parla` reads a `parla.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
 
 ```json
 {
@@ -48,7 +53,7 @@ blood pkg lock
 ```
 
 ```sh
-./build/rossetto example/rossetto.json
+./build/parla example/parla.json
 ```
 
 `format` is `icu` or `mf2`.

@@ -1,4 +1,4 @@
-namespace rossetto.compiler
+namespace parla.compiler
 
 /// What a name stands for: a text, or a variable and how it selects.
 priv enum Value {

@@ -1,12 +1,12 @@
-namespace rossetto.compiler
+namespace parla.compiler
 
 /// Generates from an `en` and an `it` catalog, for the code or the error.
 priv fn generated(en: str, it: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let namespaces = "[{\"name\":\"shop\",\"format\":\"icu\",\"path\":\"{locale}.json\"}]"
-    std.sys.write_text("rossetto.json", "{\"locales\":[\"en\",\"it\"],\"source_locale\":\"en\",\"out_file\":\"out.blood\",\"blood_namespace\":\"app\",\"namespaces\":$namespaces}")?
+    std.sys.write_text("parla.json", "{\"locales\":[\"en\",\"it\"],\"source_locale\":\"en\",\"out_file\":\"out.blood\",\"blood_namespace\":\"app\",\"namespaces\":$namespaces}")?
     std.sys.write_text("en.json", en)?
     std.sys.write_text("it.json", it)?
-    try { generate("rossetto.json")? } catch { Error { message } => return message }
+    try { generate("parla.json")? } catch { Error { message } => return message }
     std.sys.Fs.read_text("out.blood")?
 }
 

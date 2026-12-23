@@ -1,4 +1,4 @@
-namespace rossetto.compiler
+namespace parla.compiler
 
 /// `pt` of `pt-BR`.
 pub fn parent_locale(locale: str) -> Option<str> {
@@ -91,9 +91,9 @@ pub fn plural_function(locale: str, type: str) -> str fails { Error } {
     }
     let body = match only {
         .Some(category) => "    $category",
-        .None => "    let n = rossetto.magnitude(value)\n    ${std.text.join(branches, "\n    else ")}",
+        .None => "    let n = parla.magnitude(value)\n    ${std.text.join(branches, "\n    else ")}",
     }
-    "pub fn ${plural_name(locale, type)?}(value: i64) -> rossetto.Category {\n$body\n}"
+    "pub fn ${plural_name(locale, type)?}(value: i64) -> parla.Category {\n$body\n}"
 }
 
 pub fn integer_name(locale: str) -> str fails { Error } { "integer_${snake(locale)?}" }
@@ -104,5 +104,5 @@ pub fn integer_function(locale: str) -> str fails { Error } {
     if fields[1] != "latn" { fail Error { message: "the digits of $locale (${fields[1]}) are not supported yet" } }
     if fields[4] == "0" { fail Error { message: "how $locale groups digits is not supported yet" } }
     let style = "separator: ${literal(fields[2])}, minus: ${literal(fields[3])}\n        first: ${fields[4]}, rest: ${fields[5]}, min_leading: ${fields[6]}"
-    "pub fn ${integer_name(locale)?}(value: i64) -> str {\n    rossetto.integer(value, rossetto.IntegerStyle {\n        $style\n    })\n}"
+    "pub fn ${integer_name(locale)?}(value: i64) -> str {\n    parla.integer(value, parla.IntegerStyle {\n        $style\n    })\n}"
 }

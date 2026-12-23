@@ -1,6 +1,6 @@
 /// Compiles ICU and MessageFormat 2 catalogs to typed Blood functions.
 Package {
-    name: "rossetto.compiler"
+    name: "parla.compiler"
     version: "0.1.0"
-    entry: "rossetto.compiler.main"
+    entry: "parla.compiler.main"
 }

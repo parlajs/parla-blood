@@ -8,7 +8,7 @@
   ],
   "source_locale": "en",
   "out_file": "messages.blood",
-  "blood_namespace": "rossetto.conformance.messages",
+  "blood_namespace": "parla.conformance.messages",
   "namespaces": [
     {
       "name": "icu",

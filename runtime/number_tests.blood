@@ -1,4 +1,4 @@
-namespace rossetto
+namespace parla
 
 priv fn western(min_leading: u64) -> IntegerStyle {
     IntegerStyle { separator: ".", minus: "-", first: 3, rest: 3, min_leading }
