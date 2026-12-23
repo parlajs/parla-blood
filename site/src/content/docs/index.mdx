@@ -11,7 +11,7 @@ import { Aside, Code, Icon } from '@astrojs/starlight/components';
 
 import catalog from '../../../demo/locales/en/cart.blood?raw';
 import Demo from '../../components/Demo.astro';
-import FeatureCard from '../../components/FeatureCard.astro';
+import FeatureCard from '@parlajs/site-kit/FeatureCard.astro';
 import HeroArt from '../../components/HeroArt.astro';
 import HomeLogo from '../../components/HomeLogo.astro';
 
@@ -50,7 +50,7 @@ No generator, nothing to load: a macro reads your ICU or MessageFormat 2 text.
 
 </div>
 
-<div class="home-cards">
+<div class="feature-cards">
   <FeatureCard icon="puzzle" title="A message is a value" href="/guide/messages/">
     An enum variant with typed fields: store it, return it, match it.
   </FeatureCard>

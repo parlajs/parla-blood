@@ -3,7 +3,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
 
-import { baseLinks } from './src/baseLinks.ts';
+import { baseLinks } from '@parlajs/site-kit/baseLinks.ts';
 import grammar from './src/grammar/blood.tmLanguage.json' with { type: 'json' };
 import { base, description, repo, sidebar, site } from './src/site.ts';
 
@@ -36,7 +36,7 @@ export default defineConfig({
         },
       },
       components: { ThemeSelect: './src/components/ThemeSelect.astro' },
-      customCss: ['./src/styles/theme.css', './src/styles/site.css'],
+      customCss: ['@parlajs/site-kit/starlight.css', './src/styles/theme.css', './src/styles/site.css'],
       plugins: [starlightLinksValidator({ components: [['FeatureCard', 'href']] })],
       sidebar,
     }),
