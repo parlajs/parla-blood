@@ -10,6 +10,8 @@ import { base, description, repo, sidebar, site } from './src/site.ts';
 export default defineConfig({
   site,
   base,
+  // The port Parla's other sites link in dev.
+  server: { port: 4322 },
   markdown: { processor: unified({ rehypePlugins: [[baseLinks, { base }]] }) },
   integrations: [
     starlight({
