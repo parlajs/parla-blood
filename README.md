@@ -29,7 +29,7 @@ blood build vena.compiler.main -o build/vena
 The runtime the generated code calls, in your package:
 
 ```sh
-blood pkg add github:parlajs/vena@v0.1.0 --path runtime
+blood pkg add github:parlajs/vena@v0.1.0 --path runtime --name vena
 blood pkg lock
 ```
 
