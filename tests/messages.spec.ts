@@ -11,7 +11,7 @@ import { literal, pascal, snake } from '../src/blood.ts';
 import type { FormatAdapter } from '../src/index.ts';
 import { generate } from '../src/index.ts';
 
-import { check, createProject, printAll } from './runBlood.ts';
+import { check, createProject, printAll, TARGETS } from './runBlood.ts';
 
 const LOCALES = ['en', 'it', 'pl'];
 const COUNTS = [0, 1, 2, 5, 12, 22, 1000, 12_345, 1_000_000, -1, -3];
@@ -93,15 +93,15 @@ describe.each([
   { format: icu, messages: ICU },
   { format: mf2, messages: MF2 },
 ])('$format.name', ({ format, messages }) => {
-  it('prints what messageformat prints', async () => {
-    const folder = project(`messages-${format.name}`, { format, messages });
+  it.each(TARGETS)('prints what messageformat prints, %s', async (target) => {
+    const folder = project(`messages-${format.name}-${target}`, { format, messages });
     const cases = Object.entries(messages).flatMap(([key, source]) =>
       LOCALES.flatMap((locale) =>
         argsOf(source, format).map((args) => ({ key, source, locale, args })),
       ),
     );
     const printed = await printAll(
-      folder,
+      { folder, target },
       cases.map(({ key, locale, args }) => {
         const values = Object.entries(args).map(([name, value]) => `, ${name}: ${toBlood(value)}`);
         return `messages.shop.${snake(key)}(.${pascal(locale)}${values.join('')})`;

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { integerFunction, integerName, pluralFunction, pluralName } from '../src/cldr.ts';
 import type { PluralType } from '../src/cldr.ts';
 
-import { createProject, printAll } from './runBlood.ts';
+import { createProject, printAll, TARGETS } from './runBlood.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -55,21 +55,21 @@ const CATEGORIES = `priv fn categories(pick: i64 -> vena.Category) -> str {
     out
 }`;
 
-describe('generated locale functions', () => {
+describe.each(TARGETS)('generated locale functions, %s', (target) => {
   it.each<PluralType>(['cardinal', 'ordinal'])(
     'pick the %s category Intl picks, in every language',
     async (type) => {
       const locales = pluralLocales(type);
       expect(locales.length).toBeGreaterThan(80);
 
-      const folder = createProject(`cldr-${type}`);
+      const folder = createProject(`cldr-${type}-${target}`);
       const functions = locales.map((locale) => pluralFunction(locale, type));
       writeFileSync(
         path.join(folder, 'app/plurals.blood'),
         `namespace app\n\n${[CATEGORIES, ...functions].join('\n\n')}\n`,
       );
       const printed = await printAll(
-        folder,
+        { folder, target },
         locales.map((locale) => `categories { n => ${pluralName(locale, type)}(n) }`),
       );
 
@@ -85,7 +85,7 @@ describe('generated locale functions', () => {
     const locales = integerLocales();
     expect(locales.length).toBeGreaterThan(300);
 
-    const folder = createProject('cldr-integers');
+    const folder = createProject(`cldr-integers-${target}`);
     writeFileSync(
       path.join(folder, 'app/integers.blood'),
       `namespace app\n\n${locales.map((locale) => integerFunction(locale)).join('\n\n')}\n`,
@@ -93,7 +93,7 @@ describe('generated locale functions', () => {
     const values = [0, 999, 1000, 12_345, -1_234_567_890];
     const cases = locales.flatMap((locale) => values.map((value) => ({ locale, value })));
     const printed = await printAll(
-      folder,
+      { folder, target },
       cases.map(({ locale, value }) => `${integerName(locale)}(${value})`),
     );
 

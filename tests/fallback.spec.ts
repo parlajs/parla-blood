@@ -25,7 +25,9 @@ describe('a message a locale lacks', () => {
     });
 
     // English has no `many`, and writes a million with commas.
-    const printed = await printAll(folder, ['messages.shop.items(.En, count: 1000000)']);
+    const printed = await printAll({ folder, target: 'native' }, [
+      'messages.shop.items(.En, count: 1000000)',
+    ]);
     expect(printed).toStrictEqual(['1,000,000 di articoli']);
   });
 });

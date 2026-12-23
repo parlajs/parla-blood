@@ -17,7 +17,8 @@ Compiles ICU and MF2 catalogs to typed Blood functions.
 - **Never hand-edit `example/messages.blood`**: run `node example/generate.ts`.
 - **Nothing is dropped silently**: what the generator cannot compile throws, naming the file and the key.
 - **The output is compared with JavaScript's**: messages with `messageformat`, plurals and integers with `Intl`.
-- **CLDR stays at the version of Node's ICU**, or that comparison fails. `process.versions.cldr` may say less: Node 26.15 says 48.0 and has 48.2's data.
+- **Every comparison runs natively and in WebAssembly**, from the same program (`tests/runBlood.ts`).
+- **CLDR stays at the version of Node's ICU**, so `.nvmrc` pins Node exactly: another may fail that comparison. `process.versions.cldr` may say less: Node 26.15 says 48.0 and has 48.2's data.
 - **Arguments are one trailing struct**, as Blood fills it from named arguments: `items(.En, count: 3)`.
 - **A name that is a keyword gets a `_`**, not `r#`: callers write it without escaping.
 - **The runtime holds what no locale changes**; what one does is generated, only where a message uses it.

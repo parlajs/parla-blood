@@ -52,11 +52,17 @@ The generated code calls the Blood package in `runtime/`.
 | Integers (`i64`), grouped as the locale does | Decimals, and every number option |
 | Locales written with Latin digits            | Other digits, as Persian's        |
 
+The same code runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
+
 Anything refused fails `generate`, naming the file and the key.
 
 ## Develop
 
-Needs Node 26, pnpm and Blood 0.0.19, with `~/.blood/bin` in `PATH`.
+Needs Node 26, pnpm, Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasm-ld`, which `brew install lld` or a Rust toolchain has:
+
+```sh
+export BLOOD_WASM_LD="$(rustc --print target-libdir)/../bin/gcc-ld/wasm-ld"
+```
 
 ```sh
 pnpm example    # generates and runs example/, `-- it` for Italian
