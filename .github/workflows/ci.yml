@@ -49,6 +49,11 @@ jobs:
         with:
           version: 52.0.0
 
+      # Apple's clang has no WebAssembly backend (anomalyco/blood#320)
+      - name: Use Homebrew's clang
+        if: runner.os == 'macOS'
+        run: echo "BLOOD_CC=$(brew --prefix llvm@20)/bin/clang" >> "${GITHUB_ENV}"
+
       - name: Validate, natively and in WebAssembly
         run: ./validate.sh
 
