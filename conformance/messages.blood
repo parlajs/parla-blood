@@ -4,7 +4,7 @@ namespace parla.conformance.messages
 
 pub struct Texts { pub en: str, pub it: str, pub pl: str, pub ar_dz: str, pub ru: str }
 
-@deriver(parla.icu, attrs: parla.conformance.messages.Texts, uses: [parla.Runtime])
+@deriver(parla.icu, attrs: parla.conformance.messages.Texts, uses: [parla.conformance.messages.Texts, parla.Runtime])
 pub trait IcuMessages { fn text(message: Self, locale: Locale) -> str }
 
 @derive(parla.conformance.messages.IcuMessages)
@@ -49,7 +49,7 @@ pub enum Icu {
     UserName { name: str, count: i64 },
 }
 
-@deriver(parla.mf2, attrs: parla.conformance.messages.Texts, uses: [parla.Runtime])
+@deriver(parla.mf2, attrs: parla.conformance.messages.Texts, uses: [parla.conformance.messages.Texts, parla.Runtime])
 pub trait Mf2Messages { fn text(message: Self, locale: Locale) -> str }
 
 @derive(parla.conformance.messages.Mf2Messages)

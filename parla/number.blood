@@ -9,7 +9,7 @@ pub trait Runtime {
 }
 
 /// How a locale writes an integer. Groups are sized from the right.
-pub struct IntegerStyle {
+priv struct IntegerStyle {
     pub separator: str,
     pub minus: str,
     pub first: u64,
@@ -19,7 +19,7 @@ pub struct IntegerStyle {
 }
 
 /// `value` without its sign.
-pub fn magnitude(value: i64) -> u64 {
+priv fn magnitude(value: i64) -> u64 {
     // Negating the lowest i64 would trap.
     if value < 0 { (-(value + 1)).to_u64() + 1 } else { value.to_u64() }
 }

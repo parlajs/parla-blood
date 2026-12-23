@@ -3,7 +3,7 @@ namespace parla
 priv struct Icu { source: str, at: u64, variables: Vec<Variable> }
 
 /// Reads an ICU message, quoting as FormatJS does.
-pub fn parse_icu(source: str) -> Message fails { Error } {
+priv fn parse_icu(source: str) -> Message fails { Error } {
     let p = Icu { source: source.clone(), at: 0, variables: [] }
     let parts = icu_pattern(mut p, .None, false)?
     let Icu { variables, .. } = move p
@@ -111,7 +111,7 @@ priv fn icu_argument(mut p: Icu) -> Part fails { Error } {
         "select" => .Text,
         _ => fail icu_error(p, "$type is not supported yet"),
     }
-    note_variable(mut p.variables, name, .Some(by.kind()))?
+    note_variable(mut p.variables, name, .Some(kind_of(by)))?
     icu_expect(mut p, ',', "\",\" after $type")?
     icu_cases(mut p, name, by)?
 }
@@ -134,6 +134,7 @@ priv fn icu_cases(mut p: Icu, name: str, by: Matcher) -> Part fails { Error } {
     let number: Option<str> = if by == .Text { .None } else { .Some(name.clone()) }
     icu_space(mut p)
     while icu_peek(p) != '}' {
+        if p.at == p.source.len() { fail icu_error(p, "needs \"}\" after the cases of {$name}") }
         let key = icu_key(mut p, by)?
         for known in variants {
             if known.keys[0] == key { fail icu_error(p, "has a case of {$name} twice") }
@@ -155,7 +156,8 @@ priv fn icu_cases(mut p: Icu, name: str, by: Matcher) -> Part fails { Error } {
 priv fn icu_key(mut p: Icu, by: Matcher) -> Option<str> fails { Error } {
     if icu_peek(p) == '=' && by != .Text {
         p.at += 1
-        let digits = icu_name(mut p)?
+        let sign = if icu_peek(p) == '-' { p.at += 1; "-" } else { "" }
+        let digits = "$sign${icu_name(mut p)?}"
         let value = std.text.parse_i64(digits) catch { _ => fail icu_error(p, "=$digits matches no integer") }
         return .Some("$value")
     }

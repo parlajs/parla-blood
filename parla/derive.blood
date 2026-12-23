@@ -33,11 +33,9 @@ priv fn parse(format: Format, source: str) -> Message fails { Error } {
 }
 
 /// Derives messages from their ICU MessageFormat text.
-@budget(max_steps: 500000000)
 pub fn icu(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Icu) }
 
 /// Derives messages from their MessageFormat 2 text.
-@budget(max_steps: 500000000)
 pub fn mf2(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Mf2) }
 
 priv fn derive(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan {
@@ -50,7 +48,8 @@ priv fn refused(field: str, reason: str) -> std.meta.Refused {
     std.meta.Refused { field: field.clone(), reason: reason.clone() }
 }
 
-/// The locales of `text`'s second parameter.
+/// The locales of `text`'s second parameter, each with a field in the struct of texts. A deriver sees
+/// no attribute struct by itself, so the trait's `uses` names it.
 priv fn read_locales(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Target> fails { std.meta.Refused } {
     let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else {
         fail refused("", "the locale is an enum")
@@ -58,7 +57,29 @@ priv fn read_locales(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Target> fa
     let targets: Vec<Target> = []
     for v in variants { targets.push(Target { variant: v.name.clone(), key: locale_key(v.name), tag: locale_tag(v.name) }) }
     if targets.is_empty() { fail refused("", "the locale has no variants") }
-    targets
+    for used in s.uses {
+        let info = std.meta.def_info(s, used)
+        if info.shape is std.meta.DefShape.Struct { fields, .. } {
+            for target in targets {
+                if !has_field(fields, target.key) { fail refused("", "${info.path} has no field ${target.key}, for the locale ${target.variant}") }
+            }
+            for f in fields {
+                if !has_key(targets, f.name) { fail refused("", "${info.path} has a field ${f.name}, which is no locale") }
+            }
+            return targets
+        }
+    }
+    fail refused("", "the trait's uses must name its struct of texts too")
+}
+
+priv fn has_field(fields: Vec<std.meta.Field>, name: str) -> bool {
+    for f in fields { if f.name == name { return true } }
+    false
+}
+
+priv fn has_key(targets: Vec<Target>, key: str) -> bool {
+    for target in targets { if target.key == key { return true } }
+    false
 }
 
 priv fn read_fields(s: std.meta.Schema, v: std.meta.Variant) -> Vec<Field> fails { std.meta.Refused } {
@@ -94,7 +115,10 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
             let .Some(message) = messages[from] else { fail refused(v.name, "has no text in ${targets[0].key}") }
             let scope = Scope { page: targets[i].tag.clone(), language: targets[from].tag.clone(), fields: fields.clone() }
             let body = try { write_message(mut w, scope, message.parts)? } catch {
-                Error { message: why } => fail refused(v.name, "${targets[from].key}: $why"),
+                Error { message: why } => {
+                    let borrowed = if from == i { "" } else { ", with the text of ${targets[from].key}" }
+                    fail refused(v.name, "${targets[i].key}$borrowed: $why")
+                }
             }
             let pat = std.meta.push_pat(mut w.b, std.meta.PatNode.Variant { ty: locale, variant: targets[i].variant.clone(), fields: [] })
             texts.push(std.meta.arm(mut w.b, pat, body))
@@ -111,11 +135,6 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
 
 /// The variant's text in each locale, `.None` where it has none.
 priv fn read_messages(v: std.meta.Variant, targets: Vec<Target>, fields: Vec<Field>, format: Format) -> Vec<Option<Message>> fails { std.meta.Refused } {
-    for attr in v.attrs {
-        let known = false
-        for target in targets { known = known || target.key == attr.key }
-        if !known { fail refused(v.name, "${attr.key} is no locale") }
-    }
     let messages: Vec<Option<Message>> = []
     let read: Vec<str> = []
     for target in targets {

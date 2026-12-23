@@ -4,7 +4,7 @@ namespace parla.conformance.numbers
 
 pub struct Texts { pub ak: str, pub am: str, pub af: str, pub agq: str, pub ar: str, pub he: str, pub ar_dz: str, pub ar_ly: str, pub ast: str, pub az: str, pub be: str, pub bg: str, pub brx: str, pub en_in: str, pub de_ch: str, pub de_li: str, pub ee: str, pub en_fr: str, pub en_ge: str, pub es: str, pub ia: str, pub et: str, pub eu: str, pub fo: str, pub fi: str, pub ksh: str, pub gsw: str, pub it_ch: str, pub sl: str, pub tok: str }
 
-@deriver(parla.icu, attrs: parla.conformance.numbers.Texts, uses: [parla.Runtime])
+@deriver(parla.icu, attrs: parla.conformance.numbers.Texts, uses: [parla.conformance.numbers.Texts, parla.Runtime])
 pub trait IcuMessages { fn text(message: Self, locale: Locale) -> str }
 
 @derive(Copy, parla.conformance.numbers.IcuMessages)

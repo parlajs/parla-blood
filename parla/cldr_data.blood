@@ -2,7 +2,7 @@
 namespace parla
 
 /// Type and `plural_category` rules, after the locales that share them.
-pub const PLURALS: str = """
+priv const PLURALS: str = """
 af an asa ast az bal bem bez bg brx ce cgg chr ckb da de dv ee el en eo et eu fi fo fur fy gl gsw ha haw hu ia ie io jgo jmc ka kaj kcg kk kkj kl ks ksb ku ky lb lg lij mas mgo ml mn mr nah nb nd ne nl nn nnh no nr ny nyn om or os pap ps rm rof rwk saq sc sd sdh seh sn so sq ss ssy st sv sw syr ta te teo tig tk tn tr ts ug ur uz ve vo vun wae xh xog yi	cardinal	0
 ak bho csw guw ln mg nso pa ti wa	cardinal	1
 am as bn doi fa gu hi kn kok kok-Latn pcm zu	cardinal	2
@@ -64,7 +64,7 @@ uk	ordinal	54
 
 /// Digits, separator, minus, first group, other groups and leading digits, after the locales. A
 /// locale that writes as its parent is left out.
-pub const NUMBERS: str = """
+priv const NUMBERS: str = """
 aa ab ak am an ann apc arn asa bal bem bew bez blt bm bo bqi bss byn cad cch ce ceb cgg cho chr cic co cop csw cu cy dav doi dv ebu en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-SV es-US fil frr ga gaa gd gez gn guz gv ha ha-Arab-SD haw ig ii io iu ja jbo jmc kaa kaj kam kcg kde kek ken ki kk-Arab kln km kn ko kpe ks-Deva ksb ku-Arab kw la lag lg lkt ltg luo luy lzz mai mas mdf mer mg mgo mhn mi mic mn mn-Mong-MN moh ms mt mus myv naq nd nso nus nv ny nyn oka om osa pap pcm pi pis qu quc rhg rhg-Rohg-BD rif rof rwk saq sbp sd-Deva sgs shn si sid skr sma smj sms sn so ssy st suz sw syr ta-MY ta-SG teo th ti tig to tpi trv trw ug und vai vo vun wa wal wbp xog yi yo yue yue-Hant-CN yue-Hant-MO za zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zh-Hant-HK zh-Hant-MO zh-Hant-MY zu	latn	,	-	3	3	1
 af agq ba bas blo br bua cs cv de-AT dje dua dyo en-CZ en-EE en-FI en-HU en-LT en-LV en-NO en-PT en-SE en-SK en-UA en-ZA es-CR ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CA ht kab kea khq kk ksf ky mfe nmg nr oc os prg pt-AO ru sah ses shi sk smn ss szl tg tk ts tt twq tyv tzm uk uz ve xh yav zgh	latn	\u{a0}	-	3	3	1
 ar he ur	latn	,	\u{200e}-	3	3	1

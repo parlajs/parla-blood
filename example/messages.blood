@@ -5,7 +5,7 @@ namespace example
 /// One field per locale. Without a default, a missing text does not compile.
 pub struct Texts { pub en: str, pub it: str, pub pl: str = "" }
 
-@deriver(parla.icu, attrs: example.Texts, uses: [parla.Runtime])
+@deriver(parla.icu, attrs: example.Texts, uses: [example.Texts, parla.Runtime])
 pub trait Messages { fn text(message: Self, locale: Locale) -> str }
 
 @derive(example.Messages)

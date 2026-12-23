@@ -16,6 +16,12 @@ priv fn check_plurals(mut wrong: Vec<str>, locale: languages.Locale, cardinals: 
     check(mut wrong, "${locale.tag()} $got", "${locale.tag()} $cardinals $ordinals")
 }
 
+priv fn check_cardinals(mut wrong: Vec<str>, locale: cardinals.Locale, want: str) {
+    let got = ""
+    for n in COUNTS { got.push(cardinals.Plurals.Cardinal { n }.text(locale)) }
+    check(mut wrong, "${locale.tag()} $got", "${locale.tag()} $want")
+}
+
 /// Every output that is not JavaScript's.
 pub fn mismatches() -> Vec<str> {
     let wrong: Vec<str> = []
@@ -27,6 +33,7 @@ pub fn mismatches() -> Vec<str> {
     messages_5(mut wrong)
     languages_0(mut wrong)
     languages_1(mut wrong)
+    cardinals_0(mut wrong)
     numbers_0(mut wrong)
     wrong
 }
@@ -728,4 +735,14 @@ priv fn numbers_0(mut wrong: Vec<str>) {
     check(mut wrong, numbers.Amounts.Integer { n: -1234567 }.text(.Sl), "−1.234.567")
     check(mut wrong, numbers.Amounts.Integer { n: 1000 }.text(.Tok), "10\u{a0}00")
     check(mut wrong, numbers.Amounts.Integer { n: -1234567 }.text(.Tok), "-1\u{a0}23\u{a0}45\u{a0}67")
+}
+
+priv fn cardinals_0(mut wrong: Vec<str>) {
+    check_cardinals(mut wrong, .Br, ".12ff....f...........12ff....f....12...m")
+    check_cardinals(mut wrong, .Gv, "f12........12.......f12........fff121fff")
+    check_cardinals(mut wrong, .Lag, "z1......................................")
+    check_cardinals(mut wrong, .Mt, "f12ffffffffmmmmmmmmm................m...")
+    check_cardinals(mut wrong, .Sgs, ".12fffffff...........1ffffffff....1f....")
+    check_cardinals(mut wrong, .Shi, "11fffffffff.............................")
+    check_cardinals(mut wrong, .Tzm, "11.........1111111111111111111111.......")
 }

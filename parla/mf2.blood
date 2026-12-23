@@ -18,7 +18,7 @@ priv struct Mf2 {
 }
 
 /// Reads a MessageFormat 2 message.
-pub fn parse_mf2(source: str) -> Message fails { Error } {
+priv fn parse_mf2(source: str) -> Message fails { Error } {
     let p = Mf2 { source: source.clone(), at: 0, variables: [], declared: [], taken: [] }
     mf2_space(mut p)
     let parts = if mf2_starts(p, ".") || mf2_starts(p, "{{") {
@@ -173,7 +173,7 @@ priv fn mf2_expression(mut p: Mf2, input: Option<str>) -> Value fails { Error } 
         }
         .Variable { name: variable, by: inherited } => {
             let matcher = if by.is_some() { by } else { inherited }
-            let kind: Option<Kind> = if matcher is .Some(m) { .Some(m.kind()) } else { .None }
+            let kind: Option<Kind> = if matcher is .Some(m) { .Some(kind_of(m)) } else { .None }
             note_variable(mut p.variables, variable, kind)?
             Value.Variable { name: variable.clone(), by: matcher }
         }

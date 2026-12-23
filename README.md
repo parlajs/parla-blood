@@ -27,6 +27,8 @@ Cart.Items { count: 12345 }.text(.It) // 12.345 articoli
 - **A mistake does not compile**: a missing translation, a misspelled variable, a broken plural.
 - **A message is a value**: return it, store it, or make it an error that speaks every language.
 
+[Docs](https://parlajs.github.io/parla-blood/) · [Showcase](https://parlajs.github.io/parla-blood/showcase/)
+
 ## Install
 
 With Blood 0.0.19:
@@ -48,7 +50,7 @@ namespace app
 /// One field per locale. Without a default, a missing text does not compile.
 pub struct Texts { pub en: str, pub it: str, pub pt_br: str = "" }
 
-@deriver(parla.icu, attrs: app.Texts, uses: [parla.Runtime])
+@deriver(parla.icu, attrs: app.Texts, uses: [app.Texts, parla.Runtime])
 pub trait Messages { fn text(message: Self, locale: Locale) -> str }
 ```
 
@@ -67,7 +69,8 @@ pub trait Messages { fn text(message: Self, locale: Locale) -> str }
 | Locales written with Latin digits            | Other digits, as Persian's        |
 
 - Fields are `i64` or `str`, named as the text names them.
-- An enum holds about 1,000 texts, as 125 messages in 8 languages: Blood limits what a macro may use.
+- An enum holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
+- An `i64` is always grouped: pass a year or an id as a `str`.
 - It runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
 
 ## Develop
@@ -77,6 +80,7 @@ Needs Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime`
 ```sh
 blood run example.main -- it   # prints the example in Italian
 ./validate.sh                  # every check
+cd site && pnpm install && pnpm dev   # the docs, with Node
 ```
 
 Plural rules and number formats are Unicode's, under [its license](UNICODE-LICENSE.txt).

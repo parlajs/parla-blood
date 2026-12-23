@@ -1,13 +1,10 @@
 namespace parla
 
-pub fn is_letter(c: u8) -> bool { (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') }
+priv fn is_letter(c: u8) -> bool { (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') }
 
-pub fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
+priv fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
 
-pub fn is_alphanumeric(c: u8) -> bool { is_letter(c) || is_digit(c) }
-
-/// The locales whose code Blood reads as a keyword.
-priv fn is_keyword(word: str) -> bool { match word { "as" | "is" | "in" | "or" => true, _ => false } }
+priv fn is_alphanumeric(c: u8) -> bool { is_letter(c) || is_digit(c) }
 
 /// `ZhHantTw` as `["zh", "hant", "tw"]`, and `Es419` as `["es", "419"]`.
 priv fn subtags(variant: str) -> Vec<str> {
@@ -27,14 +24,11 @@ priv fn subtags(variant: str) -> Vec<str> {
     words
 }
 
-/// `PtBr` as the attribute's key `pt_br`; `Is` as `is_`, since `is` is a keyword.
-pub fn locale_key(variant: str) -> str {
-    let key = std.text.join(subtags(variant), "_")
-    if is_keyword(key) { "${key}_" } else { key }
-}
+/// `PtBr` as the attribute's key `pt_br`.
+priv fn locale_key(variant: str) -> str { std.text.join(subtags(variant), "_") }
 
 /// `PtBr` as the BCP 47 tag `pt-BR`.
-pub fn locale_tag(variant: str) -> str {
+priv fn locale_tag(variant: str) -> str {
     let words = subtags(variant)
     for i in 1..words.len() {
         // A region has two letters, a script four.

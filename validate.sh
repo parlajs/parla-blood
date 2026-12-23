@@ -1,5 +1,5 @@
 #!/bin/sh
-# Every CI check. Needs `blood`, `wasmtime`, and `wasm-ld`.
+# Every CI check but the site's. Needs `blood`, `wasmtime`, and `wasm-ld`.
 set -eu
 cd "$(dirname "$0")"
 

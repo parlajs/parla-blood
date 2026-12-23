@@ -6,7 +6,7 @@ test "a locale's name gives its tag and its key" {
     assert locale_tag("ZhHantTw") == "zh-Hant-TW"
     assert locale_key("ZhHantTw") == "zh_hant_tw"
     assert locale_key("Es419") == "es_419"
-    assert locale_key("Is") == "is_"
+    assert locale_key("Is") == "is"
 }
 
 test "a derived locale reads and writes its tag" {

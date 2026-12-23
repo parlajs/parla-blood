@@ -2,20 +2,50 @@ namespace refusals
 
 @derive(Copy, parla.Locale) pub enum Locale { En, It }
 
-/// `fr` has no variant in `Locale`.
-pub struct Texts { pub en: str, pub it: str = "", pub fr: str = "" }
+pub struct Texts { pub en: str, pub it: str = "" }
 
-@deriver(parla.icu, attrs: refusals.Texts, uses: [parla.Runtime])
+@deriver(parla.icu, attrs: refusals.Texts, uses: [refusals.Texts, parla.Runtime])
 pub trait Icu { fn text(message: Self, locale: Locale) -> str }
 
-@deriver(parla.mf2, attrs: refusals.Texts, uses: [parla.Runtime])
+@deriver(parla.mf2, attrs: refusals.Texts, uses: [refusals.Texts, parla.Runtime])
 pub trait Mf2 { fn text(message: Self, locale: Locale) -> str }
 
 @derive(refusals.Icu) pub enum Missing { @refusals.Icu(it: "Ciao") Hello }
 
 @derive(refusals.Icu) pub enum Untranslated { Hello }
 
-@derive(refusals.Icu) pub enum UnknownLocale { @refusals.Icu(en: "Hi", fr: "Salut") Hello }
+pub struct TooFew { pub en: str }
+
+@deriver(parla.icu, attrs: refusals.TooFew, uses: [refusals.TooFew, parla.Runtime])
+pub trait Few { fn text(message: Self, locale: Locale) -> str }
+
+@derive(refusals.Few) pub enum LocaleWithoutTexts { @refusals.Few(en: "Hi") Hello }
+
+pub struct TooMany { pub en: str, pub it: str = "", pub fr: str = "" }
+
+@deriver(parla.icu, attrs: refusals.TooMany, uses: [refusals.TooMany, parla.Runtime])
+pub trait Many { fn text(message: Self, locale: Locale) -> str }
+
+@derive(refusals.Many) pub enum TextsWithoutLocale { @refusals.Many(en: "Hi") Hello }
+
+@deriver(parla.icu, attrs: refusals.Texts, uses: [parla.Runtime])
+pub trait Unnamed { fn text(message: Self, locale: Locale) -> str }
+
+@derive(refusals.Unnamed) pub enum UsesWithoutTexts { @refusals.Unnamed(en: "Hi") Hello }
+
+@deriver(parla.icu, attrs: refusals.Texts, uses: [refusals.Texts, parla.Runtime])
+pub trait NoLocale { fn text(message: Self) -> str }
+
+@derive(refusals.NoLocale) pub enum TraitWithoutLocale { @refusals.NoLocale(en: "Hi") Hello }
+
+@deriver(parla.icu, attrs: refusals.Texts, uses: [refusals.Texts, parla.Runtime])
+pub trait StrLocale { fn text(message: Self, locale: str) -> str }
+
+@derive(refusals.StrLocale) pub enum LocaleNotAnEnum { @refusals.StrLocale(en: "Hi") Hello }
+
+@derive(parla.Locale) pub enum LocaleWithFields { En, Other { tag: str } }
+
+@derive(parla.Locale) pub struct LocaleStruct { pub tag: str }
 
 @derive(refusals.Icu) pub enum UnknownVariable { @refusals.Icu(en: "Hi {name}", it: "Ciao {nome}") Hello { name: str } }
 
@@ -39,8 +69,17 @@ pub trait Mf2 { fn text(message: Self, locale: Locale) -> str }
 
 pub struct KlingonTexts { pub tlh: str }
 
-@deriver(parla.icu, attrs: refusals.KlingonTexts, uses: [parla.Runtime])
+@deriver(parla.icu, attrs: refusals.KlingonTexts, uses: [refusals.KlingonTexts, parla.Runtime])
 pub trait KlingonMessages { fn text(message: Self, locale: Klingon) -> str }
+
+@derive(Copy, parla.Locale) pub enum Page { En, Fa }
+
+pub struct PageTexts { pub en: str, pub fa: str = "" }
+
+@deriver(parla.icu, attrs: refusals.PageTexts, uses: [refusals.PageTexts, parla.Runtime])
+pub trait PageMessages { fn text(message: Self, locale: Page) -> str }
+
+@derive(refusals.PageMessages) pub enum OtherDigits { @refusals.PageMessages(en: "{n}") Count { n: i64 } }
 
 @derive(refusals.KlingonMessages) pub enum NoSuchPlurals { @refusals.KlingonMessages(tlh: "{n, plural, one {1} other {2}}") Count { n: i64 } }
 

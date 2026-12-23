@@ -1,22 +1,22 @@
 namespace parla
 
-/// Why a catalog cannot be compiled, for the person who writes it.
-pub struct Error { pub message: str }
+/// Why a text cannot be compiled, for the person who writes it.
+priv struct Error { pub message: str }
 
-@derive(Copy, Eq) pub enum Kind { Integer, Text }
+@derive(Copy, Eq) priv enum Kind { Integer, Text }
 
 /// What picks a variant: the variable's own value, or its plural category.
-@derive(Copy, Eq) pub enum Matcher { Cardinal, Ordinal, Exact, Text }
+@derive(Copy, Eq) priv enum Matcher { Cardinal, Ordinal, Exact, Text }
 
-@derive(Eq) pub struct Selector { pub variable: str, pub by: Matcher }
+@derive(Eq) priv struct Selector { pub variable: str, pub by: Matcher }
 
-pub struct Variant {
+priv struct Variant {
     /// One per selector; `.None` takes anything.
     pub keys: Vec<Option<str>>,
     pub parts: Vec<Part>,
 }
 
-pub enum Part {
+priv enum Part {
     Text { value: str },
     Variable { name: str },
     /// The variants go from the best match to the one that takes anything.
@@ -24,16 +24,16 @@ pub enum Part {
 }
 
 /// `kind` is `.None` for a variable no function types.
-pub struct Variable { pub name: str, pub kind: Option<Kind> }
+priv struct Variable { pub name: str, pub kind: Option<Kind> }
 
-pub struct Message { pub variables: Vec<Variable>, pub parts: Vec<Part> }
+priv struct Message { pub variables: Vec<Variable>, pub parts: Vec<Part> }
 
-pub fn Matcher.kind(by: Matcher) -> Kind {
+priv fn kind_of(by: Matcher) -> Kind {
     match by { .Text => .Text, .Cardinal | .Ordinal | .Exact => .Integer }
 }
 
 /// Adds a variable, or what is now known of its kind.
-pub fn note_variable(mut variables: Vec<Variable>, name: str, kind: Option<Kind>) fails { Error } {
+priv fn note_variable(mut variables: Vec<Variable>, name: str, kind: Option<Kind>) fails { Error } {
     for known in mut variables {
         if known.name != name { continue }
         if known.kind is .None { known.kind = kind }
@@ -45,7 +45,7 @@ pub fn note_variable(mut variables: Vec<Variable>, name: str, kind: Option<Kind>
     variables.push(Variable { name: name.clone(), kind })
 }
 
-pub fn is_category(key: str) -> bool {
+priv fn is_category(key: str) -> bool {
     match key { "zero" | "one" | "two" | "few" | "many" | "other" => true, _ => false }
 }
 
@@ -58,7 +58,7 @@ priv fn rank(key: Option<str>, by: Matcher) -> u64 {
 }
 
 /// Puts the best match first: the first selector counts most, then the order written.
-pub fn sort_variants(selectors: Vec<Selector>, move variants: Vec<Variant>) -> Vec<Variant> {
+priv fn sort_variants(selectors: Vec<Selector>, move variants: Vec<Variant>) -> Vec<Variant> {
     variants.sort_by { (a: Variant, b: Variant) -> Ordering => compare(selectors, a, b) }
     variants
 }
@@ -73,7 +73,7 @@ priv fn compare(selectors: Vec<Selector>, a: Variant, b: Variant) -> Ordering {
 }
 
 /// Joins `text` to the text before it, so a pattern never holds two in a row.
-pub fn push_text(mut parts: Vec<Part>, text: str) {
+priv fn push_text(mut parts: Vec<Part>, text: str) {
     if text.is_empty() { return }
     let last = parts.len()
     if last > 0 && parts[last - 1] is .Text(before) {

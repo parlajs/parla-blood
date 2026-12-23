@@ -22,12 +22,18 @@ test "refuses the ICU it cannot compile" {
 test "refuses broken ICU" {
     refuses(.Icu, "{", "needs a name")
     refuses(.Icu, "{name", "needs")
+    refuses(.Icu, "{n, plural, other {x}", "needs \"}\" after the cases of {n}")
     refuses(.Icu, "it '{never closes", "quotes the rest")
     refuses(.Icu, "{n, plural, one {#}}", "no \"other\"")
     refuses(.Icu, "{n, plural, single {#} other {#}}", "no plural category")
     refuses(.Icu, "{n, plural, =x {#} other {#}}", "matches no integer")
     refuses(.Icu, "{n, select, a {1} a {2} other {3}}", "twice")
     refuses(.Icu, "{n, select, a {1} other {{n, number}}}", "both as a string and as a number")
+}
+
+test "a plural matches a negative number" {
+    let message = parse(.Icu, "{n, plural, =-1 {a} other {b}}")?
+    assert message.parts[0] is .Choice { variants, .. } && variants[0].keys[0] == .Some("-1")
 }
 
 test "a brace that closes nothing is ICU text" {
