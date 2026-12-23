@@ -2,41 +2,18 @@ namespace example
 
 @derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, Pl }
 
-/// One field per locale. Without a default, a missing text does not compile.
-pub struct Texts { pub en: str, pub it: str, pub pl: str = "" }
-
-@deriver(parla.icu, attrs: example.Texts, uses: [example.Texts, parla.Runtime])
-pub trait Messages { fn text(message: Self, locale: Locale) -> str }
-
-@derive(example.Messages)
-pub enum Cart {
-    @example.Messages(en: "Your cart", it: "Il tuo carrello", pl: "Twój koszyk")
-    Title,
-
-    @example.Messages(en: "Hi {name}!", it: "Ciao {name}!", pl: "Cześć {name}!")
-    Greeting { name: str },
-
-    @example.Messages(
-        en: "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
-        it: "{count, plural, =0 {Il carrello è vuoto} one {# articolo} other {# articoli}}",
-        pl: "{count, plural, =0 {Koszyk jest pusty} one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
-    )
-    Items { count: i64 },
-
-    @example.Messages(
-        en: "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} in line",
-        it: "{rank, selectordinal, many {L''#º} other {Il #º}} in fila",
-    )
-    Place { rank: i64 },
+/// A namespace: a catalog per locale. A missing text does not compile, but in a partial catalog.
+@derive(parla.Icu) pub struct Cart {
+    locale: Locale,
+    en: locales.en.Cart,
+    it: locales.it.Cart,
+    @parla.Icu(partial: true) pl: locales.pl.Cart,
 }
 
 /// An error that says what went wrong in every language.
-@derive(example.Messages)
-pub enum OrderError {
-    @example.Messages(
-        en: "Only {left, plural, one {# bottle} other {# bottles}} of {product} left",
-        it: "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
-        pl: "{product}: {left, plural, one {została tylko # butelka} few {zostały tylko # butelki} many {zostało tylko # butelek} other {zostało tylko # butelki}}",
-    )
-    OutOfStock { product: str, left: i64 },
+@derive(parla.Icu) pub struct OrderError {
+    locale: Locale,
+    en: locales.en.OrderError,
+    it: locales.it.OrderError,
+    pl: locales.pl.OrderError,
 }

@@ -1,0 +1,5 @@
+namespace demo.locales.en
+
+pub struct OrderError {
+    out_of_stock: str = "{left, plural, =0 {{product} is sold out} one {Only # bottle of {product} left} other {Only # bottles of {product} left}}",
+}

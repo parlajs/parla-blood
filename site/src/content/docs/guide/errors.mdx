@@ -1,26 +1,34 @@
 ---
 title: Errors that translate
-description: Fail with an enum whose variants have a text in every language.
+description: Fail with a message that has a text in every language.
 ---
 
-In Blood an error is a value, and so is a message. One enum can be both:
+In Blood an error is a value, and so is a message. So a message can be the error:
 
 ```blood
-@derive(app.Messages)
-pub enum OrderError {
-    @app.Messages(
-        en: "Only {left, plural, one {# bottle} other {# bottles}} of {product} left",
-        it: "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
-    )
-    OutOfStock { product: str, left: i64 },
+namespace app.locales.en
+pub struct OrderError {
+    out_of_stock: str = "Only {left, plural, one {# bottle} other {# bottles}} of {product} left",
+}
+
+namespace app.locales.it
+pub struct OrderError {
+    out_of_stock: str = "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
+}
+
+namespace app
+@derive(parla.Icu) pub struct OrderError {
+    locale: Locale,
+    en: locales.en.OrderError,
+    it: locales.it.OrderError,
 }
 ```
 
 The code that fails knows nothing of languages:
 
 ```blood
-fn order(product: str, wanted: i64, left: i64) fails { OrderError } {
-    if wanted > left { fail OrderError.OutOfStock { product: product.clone(), left } }
+fn order(product: str, wanted: i64, left: i64) fails { OrderError.Message } {
+    if wanted > left { fail OrderError.Message.OutOfStock { product: product.clone(), left } }
 }
 ```
 
@@ -33,4 +41,4 @@ try { order("Chianti", 3, 1)? } catch {
 // Resta solo 1 bottiglia di Chianti
 ```
 
-A new kind of error does not compile until it has its texts, so nobody meets one that says nothing.
+An error exists once its text does, in every language, so nobody meets one that says nothing.

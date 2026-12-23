@@ -1,0 +1,5 @@
+namespace example.locales.it
+
+pub struct OrderError {
+    out_of_stock: str = "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
+}

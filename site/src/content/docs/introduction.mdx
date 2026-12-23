@@ -3,28 +3,31 @@ title: What is it?
 description: Localized messages for Blood, read by a macro while your app compiles.
 ---
 
-`parla` localizes [Blood](https://blood-lang.org) apps. You write each message as an enum variant, with its text in every language beside it. A macro reads the texts while your app compiles and writes the code that prints them.
+`parla` localizes [Blood](https://blood-lang.org) apps. You write a catalog of texts per language. A macro reads them while your app compiles, and writes a typed message for each key.
 
 ```blood
-@derive(app.Messages)
-pub enum Cart {
-    @app.Messages(en: "Hi {name}!", it: "Ciao {name}!")
-    Greeting { name: str },
-}
+namespace app.locales.en
+pub struct Cart { greeting: str = "Hi {name}!" }
 
-Cart.Greeting { name: "Ada" }.text(.It) // Ciao Ada!
+namespace app.locales.it
+pub struct Cart { greeting: str = "Ciao {name}!" }
+
+namespace app
+@derive(parla.Icu) pub struct Cart { locale: Locale, en: locales.en.Cart, it: locales.it.Cart }
+
+Cart.Message.Greeting { name: "Ada" }.text(.It) // Ciao Ada!
 ```
 
 ## What you get
 
-- **No build step.** There is no generator to run, no generated file to commit and no catalog to load.
-- **Mistakes that do not compile.** A missing translation, a variable that is no field and a broken plural are [compile errors](/reference/compile-errors/).
+- **No build step.** There is no generator to run, no generated file to commit and nothing to load.
+- **Mistakes that do not compile.** A missing translation, a misspelled variable and a broken plural are [compile errors](/reference/compile-errors/).
 - **Messages you can pass around.** A message is [a value](/guide/messages/), and so is [an error](/guide/errors/).
 - **Standard syntax.** Texts are ICU MessageFormat or [MessageFormat 2](/guide/mf2/), with Unicode's plural rules.
 
 ## What it costs
 
-- **The texts live in your Blood source**, not in files for a translation service.
+- **The catalogs are Blood files**, not the JSON a translation service reads.
 - **It covers less than Parla**: no dates, currencies or markup yet. See [what it reads](/reference/syntax/).
 - **Blood is pre-alpha.** Each version of `parla` fits one version of Blood.
 

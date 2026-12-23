@@ -1,0 +1,5 @@
+namespace demo.locales.ar
+
+pub struct OrderError {
+    out_of_stock: str = "{left, plural, zero {نفد {product}} one {بقيت زجاجة واحدة من {product}} two {بقيت زجاجتان من {product}} few {بقيت # زجاجات من {product}} many {بقيت # زجاجة من {product}} other {بقيت # زجاجة من {product}}}",
+}

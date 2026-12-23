@@ -23,8 +23,33 @@ priv struct Scope {
 
 priv struct Field { name: str, kind: Kind }
 
-/// One of the trait's locales.
-priv struct Target { variant: str, key: str, tag: str }
+/// What a namespace may say of one of its catalogs.
+@derive(Copy) pub struct Catalog {
+    /// Lets the catalog lack texts, which it borrows from the first locale's.
+    pub partial: bool = false,
+}
+
+/// A namespace whose texts are ICU MessageFormat: a struct with a field `locale`, which names the enum
+/// of locales, and a catalog for each. Its messages are the variants of `Message`.
+@deriver(
+    parla.derive_icu,
+    attrs: parla.Catalog,
+    uses: [parla.Runtime, std.Eq],
+    outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
+)
+pub trait Icu {}
+
+/// As `Icu`, for MessageFormat 2.
+@deriver(
+    parla.derive_mf2,
+    attrs: parla.Catalog,
+    uses: [parla.Runtime, std.Eq],
+    outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
+)
+pub trait Mf2 {}
+
+/// One locale of a namespace, and its texts.
+priv struct Texts { variant: str, key: str, tag: str, partial: bool, fields: Vec<std.meta.Field> }
 
 @derive(Copy) priv enum Format { Icu, Mf2 }
 
@@ -32,11 +57,9 @@ priv fn parse(format: Format, source: str) -> Message fails { Error } {
     match format { .Icu => parse_icu(source)?, .Mf2 => parse_mf2(source)? }
 }
 
-/// Derives messages from their ICU MessageFormat text.
-pub fn icu(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Icu) }
+pub fn derive_icu(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Icu) }
 
-/// Derives messages from their MessageFormat 2 text.
-pub fn mf2(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Mf2) }
+pub fn derive_mf2(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Mf2) }
 
 priv fn derive(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan {
     try { plan(s, format)? } catch {
@@ -48,122 +71,208 @@ priv fn refused(field: str, reason: str) -> std.meta.Refused {
     std.meta.Refused { field: field.clone(), reason: reason.clone() }
 }
 
-/// The locales of `text`'s second parameter, each with a field in the struct of texts. A deriver sees
-/// no attribute struct by itself, so the trait's `uses` names it.
-priv fn read_locales(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Target> fails { std.meta.Refused } {
-    let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else {
-        fail refused("", "the locale is an enum")
+priv fn struct_fields(s: std.meta.Schema, def: std.meta.Def) -> Vec<std.meta.Field> fails { std.meta.Refused } {
+    if std.meta.def_info(s, def).shape is std.meta.DefShape.Struct { fields, .. } { return fields.clone() }
+    fail refused("", "a namespace is a struct, and so is a catalog")
+}
+
+priv fn find_field(fields: Vec<std.meta.Field>, name: str) -> Option<std.meta.Field> {
+    for f in fields { if f.name == name { return .Some(f.clone()) } }
+    .None
+}
+
+priv fn has_locale(catalogs: Vec<Texts>, key: str) -> bool {
+    for c in catalogs { if c.key == key { return true } }
+    false
+}
+
+priv fn has_variable(variables: Vec<Variable>, name: str) -> bool {
+    for v in variables { if v.name == name { return true } }
+    false
+}
+
+priv fn named(s: std.meta.Schema, f: std.meta.Field) -> std.meta.Def fails { std.meta.Refused } {
+    if std.meta.ty_node(s, f.ty) is std.meta.TyNode.Named { def, .. } { return def }
+    fail refused(f.name, "is neither the enum of locales nor a catalog")
+}
+
+/// The catalog of each locale, in the enum's order.
+priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fails { std.meta.Refused } {
+    let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else { fail refused("locale", "is not an enum") }
+    if variants.is_empty() { fail refused("locale", "has no variants") }
+    let fields = struct_fields(s, s.target)?
+    let catalogs: Vec<Texts> = []
+    for v in variants {
+        let key = locale_key(v.name)
+        let .Some(f) = find_field(fields, key) else { fail refused("", "no field $key, for the locale ${v.name}") }
+        let partial = std.meta.attr_bool(f.attrs, "partial")?
+        if partial && catalogs.is_empty() { fail refused(key, "the first locale has every text") }
+        catalogs.push(Texts { variant: v.name.clone(), key, tag: locale_tag(v.name), partial, fields: struct_fields(s, named(s, f)?)? })
     }
-    let targets: Vec<Target> = []
-    for v in variants { targets.push(Target { variant: v.name.clone(), key: locale_key(v.name), tag: locale_tag(v.name) }) }
-    if targets.is_empty() { fail refused("", "the locale has no variants") }
-    for used in s.uses {
-        let info = std.meta.def_info(s, used)
-        if info.shape is std.meta.DefShape.Struct { fields, .. } {
-            for target in targets {
-                if !has_field(fields, target.key) { fail refused("", "${info.path} has no field ${target.key}, for the locale ${target.variant}") }
-            }
-            for f in fields {
-                if !has_key(targets, f.name) { fail refused("", "${info.path} has a field ${f.name}, which is no locale") }
-            }
-            return targets
+    for f in fields {
+        if f.name != "locale" && !has_locale(catalogs, f.name) { fail refused(f.name, "is no locale") }
+    }
+    for catalog in catalogs {
+        for f in catalog.fields {
+            if find_field(catalogs[0].fields, f.name) is .None { fail refused(f.name, "${catalog.key} has a text, and ${catalogs[0].key} has none") }
         }
     }
-    fail refused("", "the trait's uses must name its struct of texts too")
+    catalogs
 }
 
-priv fn has_field(fields: Vec<std.meta.Field>, name: str) -> bool {
-    for f in fields { if f.name == name { return true } }
-    false
-}
+/// What a message says in each locale, `.None` where it has no text.
+priv struct Entry { key: str, source: str, messages: Vec<Option<Message>>, fields: Vec<Field> }
 
-priv fn has_key(targets: Vec<Target>, key: str) -> bool {
-    for target in targets { if target.key == key { return true } }
-    false
-}
-
-priv fn read_fields(s: std.meta.Schema, v: std.meta.Variant) -> Vec<Field> fails { std.meta.Refused } {
-    let fields: Vec<Field> = []
-    for f in v.fields {
-        let kind: Kind = if std.meta.is_str(s, f.ty) { .Text }
-            else if std.meta.ty_node(s, f.ty) is std.meta.TyNode.Scalar { kind: std.meta.Scalar.I64 } { .Integer }
-            else { fail refused(v.name, "${f.name} is neither an i64 nor a str") }
-        fields.push(Field { name: f.name.clone(), kind })
+priv fn read_entry(catalogs: Vec<Texts>, key: str, format: Format) -> Entry fails { std.meta.Refused } {
+    let entry = Entry { key: key.clone(), source: "", messages: [], fields: [] }
+    let variables: Vec<Variable> = []
+    for at in 0..catalogs.len() {
+        let catalog = catalogs[at]
+        let .Some(f) = find_field(catalog.fields, key) else {
+            if !catalog.partial { fail refused(key, "has no text in ${catalog.key}") }
+            entry.messages.push(.None)
+            continue
+        }
+        let .Literal { value: std.meta.Literal.Str { value: source } } = f.default else {
+            fail refused(key, "${catalog.key}: a text is a str with a default")
+        }
+        let message = try { read_text(source, format, mut variables, at == 0)? } catch {
+            Error { message: why } => fail refused(key, "${catalog.key}: $why"),
+        }
+        if at == 0 { entry.source = source.clone() }
+        entry.messages.push(.Some(message))
     }
-    fields
+    for v in variables { entry.fields.push(Field { name: v.name.clone(), kind: v.kind ?? .Text }) }
+    entry
+}
+
+/// The first locale's text says which `variables` there are; any text may say what kind they are.
+priv fn read_text(source: str, format: Format, mut variables: Vec<Variable>, first: bool) -> Message fails { Error } {
+    let message = parse(format, source)?
+    for v in message.variables {
+        if !first && !has_variable(variables, v.name) {
+            fail Error { message: "the text reads ${v.name}, which the first locale's does not" }
+        }
+        note_variable(mut variables, v.name, v.kind)?
+    }
+    message
+}
+
+/// `out_of_stock` as `OutOfStock`.
+priv fn variant_name(key: str) -> str {
+    let name = ""
+    let raise = true
+    let bytes: [u8] = key
+    for i in 0..bytes.len() {
+        let c = bytes[i]
+        if c != '_' { name.push_byte((if raise && c >= 'a' && c <= 'z' { c - 32 } else { c }) & 127) }
+        raise = c == '_'
+    }
+    name
+}
+
+priv fn new_field(name: str, ty: std.meta.Ty) -> std.meta.Field {
+    std.meta.Field { name: name.clone(), ty, born: name.clone(), attrs: [], refined: .None }
+}
+
+priv fn new_param(name: str, ty: std.meta.Ty) -> std.meta.ParamSig {
+    std.meta.ParamSig { name: name.clone(), ty, convention: std.meta.Convention.Read, attrs: [], refined: .None }
 }
 
 priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { std.meta.Refused } {
-    let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, s.target).shape else {
-        fail refused("", "messages are the variants of an enum")
+    let .Some(locale_field) = find_field(struct_fields(s, s.target)?, "locale") else {
+        fail refused("", "no field locale, whose type is the enum of locales")
     }
-    let fns = std.meta.trait_fns(s)?
-    if fns.len() != 1 || fns[0].params.len() != 2 { fail refused("", "the trait has one function, of a message and a locale") }
-    let std.meta.TyNode.Named { def: locale, .. } = std.meta.ty_node(s, fns[0].params[1].ty) else {
-        fail refused("", "the locale is an enum")
-    }
-    let targets = read_locales(s, locale)?
+    let locale = named(s, locale_field)?
+    let catalogs = read_catalogs(s, locale)?
     let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, styles: [], plurals: [] }
+    let message_def = std.meta.emitted_def(0)
+    let message_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Emitted { item: 0 })
+    let locale_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Named { def: locale, args: [] })
+    let str_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Str)
+    let i64_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Scalar { kind: std.meta.Scalar.I64 })
+    let variants: Vec<std.meta.Variant> = []
     let arms: Vec<std.meta.MatchArm> = []
-    for v in variants {
-        let fields = read_fields(s, v)?
-        let messages = read_messages(v, targets, fields, format)?
-        let texts: Vec<std.meta.MatchArm> = []
-        for i in 0..targets.len() {
-            // A locale that lacks the text borrows the first one's.
-            let from: u64 = if messages[i].is_some() { i } else { 0 }
-            let .Some(message) = messages[from] else { fail refused(v.name, "has no text in ${targets[0].key}") }
-            let scope = Scope { page: targets[i].tag.clone(), language: targets[from].tag.clone(), fields: fields.clone() }
-            let body = try { write_message(mut w, scope, message.parts)? } catch {
-                Error { message: why } => {
-                    let borrowed = if from == i { "" } else { ", with the text of ${targets[from].key}" }
-                    fail refused(v.name, "${targets[i].key}$borrowed: $why")
-                }
-            }
-            let pat = std.meta.push_pat(mut w.b, std.meta.PatNode.Variant { ty: locale, variant: targets[i].variant.clone(), fields: [] })
-            texts.push(std.meta.arm(mut w.b, pat, body))
-        }
-        let by_locale = std.meta.param(mut w.b, 1u32)
-        let body = std.meta.match_expr(mut w.b, by_locale, texts)
-        let pat = std.meta.variant_bind_pat(mut w.b, s.target, v.name, "field_", v.fields)
-        arms.push(std.meta.arm(mut w.b, pat, body))
+    for f in catalogs[0].fields {
+        let entry = read_entry(catalogs, f.name, format)?
+        let name = variant_name(f.name)
+        let fields: Vec<std.meta.Field> = []
+        for v in entry.fields { fields.push(new_field(v.name, if v.kind == .Integer { i64_ty } else { str_ty })) }
+        let by_locale = write_entry(mut w, catalogs, entry, locale)?
+        let pat = std.meta.variant_bind_pat(mut w.b, message_def, name, "field_", fields)
+        arms.push(std.meta.arm(mut w.b, pat, by_locale))
+        variants.push(std.meta.Variant { name, fields, attrs: [], doc: entry.source.clone() })
     }
     let message = std.meta.param(mut w.b, 0u32)
-    let body = std.meta.match_expr(mut w.b, message, arms)
-    std.meta.emit_one(w.b, fns[0].name, std.meta.OverflowMode.Default, body)
+    let text = std.meta.match_expr(mut w.b, message, arms)
+    let same = write_eq(mut w, message_def, variants)
+    let name = "${std.meta.def_info(s, s.target).name}.Message"
+    let eq = std.meta.declared_use(s, "std.Eq")?
+    std.meta.items(w.b, [
+        std.meta.Item.Type { name: name.clone(), linear: false, variants },
+        std.meta.Item.Fn {
+            name: "$name.text",
+            params: [new_param("message", message_ty), new_param("locale", locale_ty)],
+            return_type: str_ty,
+            needs: [],
+            overflow: std.meta.OverflowMode.Default,
+            body: text,
+        },
+        std.meta.Item.Impl {
+            trait_def: eq,
+            self_type: message_ty,
+            fns: [std.meta.ImplFn { name: "eq", overflow: std.meta.OverflowMode.Default, body: same }],
+        },
+    ])
 }
 
-/// The variant's text in each locale, `.None` where it has none.
-priv fn read_messages(v: std.meta.Variant, targets: Vec<Target>, fields: Vec<Field>, format: Format) -> Vec<Option<Message>> fails { std.meta.Refused } {
-    let messages: Vec<Option<Message>> = []
-    let read: Vec<str> = []
-    for target in targets {
-        if !std.meta.has_attr(v.attrs, target.key)? { messages.push(.None); continue }
-        let source = std.meta.attr_str(v.attrs, target.key, "")?
-        let message = try { parse(format, source)? } catch {
-            Error { message: why } => fail refused(v.name, "${target.key}: $why"),
+/// The message in the locale of the second parameter.
+priv fn write_entry(mut w: Writer, catalogs: Vec<Texts>, entry: Entry, locale: std.meta.Def) -> std.meta.Expr fails { std.meta.Refused } {
+    let texts: Vec<std.meta.MatchArm> = []
+    for i in 0..catalogs.len() {
+        // A partial locale borrows the first one's text.
+        let from: u64 = if entry.messages[i].is_some() { i } else { 0 }
+        let .Some(message) = entry.messages[from] else { fail refused(entry.key, "has no text in ${catalogs[0].key}") }
+        let scope = Scope { page: catalogs[i].tag.clone(), language: catalogs[from].tag.clone(), fields: entry.fields.clone() }
+        let body = try { write_message(mut w, scope, message.parts)? } catch {
+            Error { message: why } => {
+                let borrowed = if from == i { "" } else { ", with the text of ${catalogs[from].key}" }
+                fail refused(entry.key, "${catalogs[i].key}$borrowed: $why")
+            }
         }
-        for variable in message.variables {
-            check_variable(variable, fields) catch { Error { message: why } => fail refused(v.name, "${target.key}: $why") }
-            read.push(variable.name.clone())
-        }
-        messages.push(.Some(message))
+        let pat = std.meta.push_pat(mut w.b, std.meta.PatNode.Variant { ty: locale, variant: catalogs[i].variant.clone(), fields: [] })
+        texts.push(std.meta.arm(mut w.b, pat, body))
     }
-    for f in fields {
-        if !read.contains(f.name) { fail refused(v.name, "no text reads ${f.name}") }
-    }
-    messages
+    let by_locale = std.meta.param(mut w.b, 1u32)
+    std.meta.match_expr(mut w.b, by_locale, texts)
 }
 
-priv fn check_variable(variable: Variable, fields: Vec<Field>) fails { Error } {
-    let name = variable.name
-    for f in fields {
-        if f.name != name { continue }
-        if variable.kind == .Some(.Integer) && f.kind != .Integer { fail Error { message: "the text reads $name as a number, and it is a str" } }
-        if variable.kind == .Some(.Text) && f.kind != .Text { fail Error { message: "the text reads $name as a string, and it is an i64" } }
-        return
+/// Whether two messages are the same variant with equal fields.
+priv fn write_eq(mut w: Writer, message: std.meta.Def, variants: Vec<std.meta.Variant>) -> std.meta.Expr {
+    let arms: Vec<std.meta.MatchArm> = []
+    for v in variants {
+        let all: Option<std.meta.Expr> = .None
+        for f in v.fields {
+            let a = std.meta.local(mut w.b, "a_${f.name}")
+            let b = std.meta.local(mut w.b, "b_${f.name}")
+            let same = std.meta.bin(mut w.b, std.meta.BinOp.Eq, a, b)
+            all = both(mut w, std.meta.BinOp.And, all, same)
+        }
+        let yes = match all { .Some(e) => e, .None => std.meta.bool_lit(mut w.b, true) }
+        let pat = std.meta.variant_bind_pat(mut w.b, message, v.name, "b_", v.fields)
+        let others: Vec<std.meta.MatchArm> = [std.meta.arm(mut w.b, pat, yes)]
+        if variants.len() > 1 {
+            let rest = std.meta.wild_pat(mut w.b)
+            let no = std.meta.bool_lit(mut w.b, false)
+            others.push(std.meta.arm(mut w.b, rest, no))
+        }
+        let b = std.meta.param(mut w.b, 1u32)
+        let body = std.meta.match_expr(mut w.b, b, others)
+        let pat = std.meta.variant_bind_pat(mut w.b, message, v.name, "a_", v.fields)
+        arms.push(std.meta.arm(mut w.b, pat, body))
     }
-    fail Error { message: "the text reads $name, which is no field" }
+    let a = std.meta.param(mut w.b, 0u32)
+    std.meta.match_expr(mut w.b, a, arms)
 }
 
 priv fn read_style(mut w: Writer, locale: str) -> IntegerStyle fails { Error } {

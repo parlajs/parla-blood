@@ -10,7 +10,7 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 | `tools/cldr/`  | Writes `parla/cldr_data.blood` from Unicode's JSON                      |
 | `example/`     | Messages in three languages, and a `main`                               |
 | `conformance/` | Derived code against JavaScript's output, native and WebAssembly        |
-| `refusals/`    | Enums that must not compile, against their errors                       |
+| `refusals/`    | Namespaces that must not compile, against their errors                  |
 | `site/`        | The docs (Starlight) and the showcase, whose messages run as WebAssembly |
 
 ## Rules
@@ -18,10 +18,11 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 - **Run `./validate.sh` before handing work over**, and `pnpm typecheck && pnpm site:build` where `site/` changed.
 - **Never hand-edit `parla/cldr_data.blood`.** CLDR is 48.2.0. To update it, clone `unicode-org/cldr-json` at a tag and run
   `blood run parla.cldr.main -- <clone>/cldr-json parla/cldr_data.blood`.
-- **Nothing is dropped silently**: what a deriver cannot compile it refuses, naming the message and the locale.
+- **Nothing is dropped silently**: what a deriver cannot compile it refuses, naming the key and the locale.
   A new refusal goes in `refusals/`: `./refusals/check.sh --write` writes the errors, so read the diff.
 - **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1 and `Intl` with ICU 78.3: an expectation changes only for what those print.
-- **The app declares the trait**: only it knows its locales, and a deriver's attributes are a struct. `uses` names that struct too, or the deriver cannot see a locale it lacks.
+- **A namespace is Parla's**: a catalog per locale with the same keys, and types that come from the texts. A catalog is a struct whose defaults are the texts, as a macro sees those and cannot read a file.
+- **The generated enum is `{T}.Message`**: Blood cannot name an output by an attribute yet.
 - **Blood caps a derive**: 64 MiB, 50 million steps, and the size of what it writes, whatever `@budget` says. In `parla/`, keep what runs per text small: a plural rule is a call, not its conditions.
 - **The site shows real source**: `site/demo/` runs in its showcase, and its pages import `refusals/`. `pnpm site:dev` and `pnpm site:build` compile the demo first.
 - **Blood is pinned** in `workspace.blood`: a pre-1.0 update may change its syntax and its macros.

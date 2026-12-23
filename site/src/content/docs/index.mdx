@@ -9,12 +9,11 @@ editUrl: false
 
 import { Aside, Code, Icon } from '@astrojs/starlight/components';
 
-import messages from '../../../demo/messages.blood?raw';
+import catalog from '../../../demo/locales/en/cart.blood?raw';
 import Demo from '../../components/Demo.astro';
 import FeatureCard from '../../components/FeatureCard.astro';
 import HeroArt from '../../components/HeroArt.astro';
 import HomeLogo from '../../components/HomeLogo.astro';
-import { region } from '../../region.ts';
 
 <div class="home">
 
@@ -30,7 +29,7 @@ Localized messages that Blood checks while it compiles.
 
 </div>
 
-No generator, no catalogs to load: a macro reads your ICU or MessageFormat 2 text.
+No generator, nothing to load: a macro reads your ICU or MessageFormat 2 text.
 
 <div class="home-buttons">
 
@@ -56,7 +55,7 @@ No generator, no catalogs to load: a macro reads your ICU or MessageFormat 2 tex
     An enum variant with typed fields: store it, return it, match it.
   </FeatureCard>
   <FeatureCard icon="warning" title="Errors that translate" href="/guide/errors/">
-    Fail with an enum, and show the reader the same error in their language.
+    Fail with a message, and show the reader the same error in their language.
   </FeatureCard>
   <FeatureCard icon="approve-check-circle" title="Nothing to miss" href="/reference/compile-errors/">
     A missing translation or a misspelled variable does not compile.
@@ -65,7 +64,7 @@ No generator, no catalogs to load: a macro reads your ICU or MessageFormat 2 tex
     Unicode's rules for each language, cardinal and ordinal.
   </FeatureCard>
   <FeatureCard icon="document" title="ICU and MF2" href="/guide/mf2/">
-    Pick the syntax per trait; both derive the same code.
+    Pick the syntax per namespace; both derive the same code.
   </FeatureCard>
   <FeatureCard icon="laptop" title="Native and WebAssembly" href="/guide/webassembly/">
     The same messages in a server, a command line and a browser.
@@ -86,15 +85,15 @@ No generator, no catalogs to load: a macro reads your ICU or MessageFormat 2 tex
 
 ### Write it
 
-A variant, with its texts.
+A catalog per language.
 
 </div>
 
 <Code
   lang="blood"
-  title="messages.blood"
+  title="locales/en/cart.blood"
   wrap
-  code={region(messages, 'items').split('\n').filter((line) => !/^ {4}(de|es|ru|ar|ja|zh):/.test(line)).join('\n')}
+  code={catalog.trimEnd()}
 />
 
 </div>
@@ -110,14 +109,14 @@ Blood checks the fields.
 </div>
 
 ```blood title="cart.blood" wrap
-let items = Cart.Items { count: 3 }
+let items = Cart.Message.Items { count: 3 }
 
 items.text(.En) // 3 items in your cart
 items.text(.It) // 3 articoli nel carrello
 
 // Neither compiles:
-Cart.Items {}
-Cart.Items { count: "3" }
+Cart.Message.Items {}
+Cart.Message.Items { count: "3" }
 ```
 
 </div>

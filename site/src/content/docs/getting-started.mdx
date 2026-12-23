@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Install parla, name your locales and write a first message.
+description: Install parla, write a catalog per language and print a first message.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -16,35 +16,39 @@ You need Blood 0.0.19.
    blood pkg lock
    ```
 
-2. **Name your locales**, once per app:
+2. **Write a catalog per language**: a struct whose fields are the texts.
 
-   ```blood title="i18n.blood"
-   namespace app
+   ```blood title="locales/en/cart.blood"
+   namespace app.locales.en
 
-   @derive(Copy, Eq, parla.Locale) pub enum Locale { En, It }
-
-   pub struct Texts { pub en: str, pub it: str }
-
-   @deriver(parla.icu, attrs: app.Texts, uses: [app.Texts, parla.Runtime])
-   pub trait Messages { fn text(message: Self, locale: Locale) -> str }
+   pub struct Cart {
+       items: str = "{count, plural, one {# item} other {# items}}",
+   }
    ```
 
-   `Texts` has one field per locale; `uses` names it again so that a locale without a field does not compile. Your app declares the trait, as only it knows its [locales](/guide/locales/).
+   ```blood title="locales/it/cart.blood"
+   namespace app.locales.it
 
-3. **Write a message** with its texts:
+   pub struct Cart {
+       items: str = "{count, plural, one {# articolo} other {# articoli}}",
+   }
+   ```
+
+3. **Name your locales and the namespace**:
 
    ```blood title="messages.blood"
    namespace app
 
-   @derive(app.Messages)
-   pub enum Cart {
-       @app.Messages(
-           en: "{count, plural, one {# item} other {# items}}",
-           it: "{count, plural, one {# articolo} other {# articoli}}",
-       )
-       Items { count: i64 },
+   @derive(Copy, Eq, parla.Locale) pub enum Locale { En, It }
+
+   @derive(parla.Icu) pub struct Cart {
+       locale: Locale,
+       en: locales.en.Cart,
+       it: locales.it.Cart,
    }
    ```
+
+   The macro reads both catalogs and writes `Cart.Message`, with a variant `Items { count: i64 }`.
 
 4. **Print it**:
 
@@ -52,7 +56,7 @@ You need Blood 0.0.19.
    namespace app
 
    pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-       std.sys.Stdio.write_out("${Cart.Items { count: 12345 }.text(.It)}\n")?
+       std.sys.Stdio.write_out("${Cart.Message.Items { count: 12345 }.text(.It)}\n")?
    }
    ```
 

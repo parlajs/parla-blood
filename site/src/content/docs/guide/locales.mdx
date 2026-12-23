@@ -3,15 +3,20 @@ title: Locales
 description: Name locales, let a text fall back, and read a tag.
 ---
 
-`Locale` and `Texts` name the same locales, each in its own style:
+`Locale` names your locales, and each namespace has a field for each, in its own style:
 
 ```blood
 @derive(Copy, Eq, parla.Locale) pub enum Locale { En, PtBr, ZhHant }
 
-pub struct Texts { pub en: str, pub pt_br: str, pub zh_hant: str }
+@derive(parla.Icu) pub struct Cart {
+    locale: Locale,
+    en: locales.en.Cart,
+    pt_br: locales.pt_br.Cart,
+    zh_hant: locales.zh_hant.Cart,
+}
 ```
 
-| Tag       | `Locale` | `Texts`   |
+| Tag       | `Locale` | Field     |
 | --------- | -------- | --------- |
 | `en`      | `En`     | `en`      |
 | `pt-BR`   | `PtBr`   | `pt_br`   |
@@ -22,10 +27,15 @@ A locale in only one of the two does not compile.
 
 ## A partial locale
 
-A default makes a locale's texts optional:
+`partial` lets a catalog lack keys:
 
 ```blood
-pub struct Texts { pub en: str, pub it: str, pub pl: str = "" }
+@derive(parla.Icu) pub struct Cart {
+    locale: Locale,
+    en: locales.en.Cart,
+    it: locales.it.Cart,
+    @parla.Icu(partial: true) pl: locales.pl.Cart,
+}
 ```
 
 A message without a Polish text then prints the one of the **first** locale in the enum, here English. It keeps English plurals, and writes numbers as Polish does. The first locale needs every text.

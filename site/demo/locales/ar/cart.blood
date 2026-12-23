@@ -1,0 +1,6 @@
+namespace demo.locales.ar
+
+pub struct Cart {
+    items: str = "{count, plural, zero {سلتك فارغة} one {منتج واحد في سلتك} two {منتجان في سلتك} few {# منتجات في سلتك} many {# منتجًا في سلتك} other {# منتج في سلتك}}",
+    place: str = "المركز {rank}",
+}

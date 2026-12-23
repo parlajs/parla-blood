@@ -1,22 +1,24 @@
 ---
 title: The parla package
-description: The derivers and the trait an app names.
+description: What an app derives, and what that writes.
 ---
 
-## `parla.icu` and `parla.mf2`
+## `parla.Icu` and `parla.Mf2`
 
-Derivers for a trait your app declares:
+Derive on a namespace, a struct with:
 
-```blood
-@deriver(parla.icu, attrs: app.Texts, uses: [app.Texts, parla.Runtime])
-pub trait Messages { fn text(message: Self, locale: Locale) -> str }
-```
+- a field `locale`, whose type is your enum of locales;
+- a field per locale, whose type is its catalog: a struct of `str` fields, each with its text as the default.
 
-- `attrs` is a struct with one `str` field per locale.
-- `uses` names that struct again, so the macro can compare it with your locales, and `parla.Runtime`, which the derived code calls.
-- The trait has one function, of a message and a locale. Its name is yours.
+`@parla.Icu(partial: true)` on a catalog's field, or `@parla.Mf2(partial: true)`, lets it [lack texts](/guide/locales/#a-partial-locale).
 
-The trait derives on an enum whose fields are `i64` or `str`.
+For a namespace `Cart`, they write:
+
+| Name                                                  | What it is                                                     |
+| ----------------------------------------------------- | -------------------------------------------------------------- |
+| `Cart.Message`                                        | An enum: a variant per key, whose fields are `i64` or `str`    |
+| `Cart.Message.text(message: Self, locale: Locale) -> str` | The message in a locale                                    |
+| `==`                                                  | Whether two messages are the same, with the same fields        |
 
 ## `parla.Locale`
 
@@ -26,7 +28,3 @@ Derives on an enum of locales:
 | --------------------------------------- | -------------------------------------------- |
 | `tag(locale: Self) -> str`              | Its BCP 47 tag                               |
 | `from_tag(tag: str) -> Option<Self>`    | The locale with exactly that tag             |
-
-## `parla.Runtime`
-
-What derived code calls. Your app only names it in `uses`.

@@ -12,7 +12,7 @@ description: The ICU and MessageFormat 2 that compile, and what is refused.
 | An exact match | `=0`                               | `0`, `select=exact`                   |
 | A select       | `{role, select, admin {…} other {…}}` | `.input {$role :string} .match $role …` |
 
-A variable's name is its field's, so it takes letters, digits and `_`: `{userName}` reads a field `userName`.
+A variable's name becomes a field's, so it takes letters, digits and `_`: `{userName}` makes a field `userName`.
 
 ## Refused, for now
 

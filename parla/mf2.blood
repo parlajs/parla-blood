@@ -8,7 +8,7 @@ priv enum Value {
 
 priv struct Declared { name: str, value: Value }
 
-priv struct Mf2 {
+priv struct Mf2Reader {
     source: str,
     at: u64,
     variables: Vec<Variable>,
@@ -19,7 +19,7 @@ priv struct Mf2 {
 
 /// Reads a MessageFormat 2 message.
 priv fn parse_mf2(source: str) -> Message fails { Error } {
-    let p = Mf2 { source: source.clone(), at: 0, variables: [], declared: [], taken: [] }
+    let p = Mf2Reader { source: source.clone(), at: 0, variables: [], declared: [], taken: [] }
     mf2_space(mut p)
     let parts = if mf2_starts(p, ".") || mf2_starts(p, "{{") {
         let body = mf2_complex(mut p)?
@@ -30,18 +30,18 @@ priv fn parse_mf2(source: str) -> Message fails { Error } {
         p.at = 0
         mf2_pattern(mut p, false)?
     }
-    let Mf2 { variables, .. } = move p
+    let Mf2Reader { variables, .. } = move p
     Message { variables, parts }
 }
 
-priv fn mf2_error(p: Mf2, what: str) -> Error { Error { message: "MF2 ${what}, at ${p.at}" } }
+priv fn mf2_error(p: Mf2Reader, what: str) -> Error { Error { message: "MF2 ${what}, at ${p.at}" } }
 
-priv fn mf2_starts(p: Mf2, text: str) -> bool { p.source.matches_at(p.at, text) }
+priv fn mf2_starts(p: Mf2Reader, text: str) -> bool { p.source.matches_at(p.at, text) }
 
-priv fn mf2_peek(p: Mf2) -> u8 { if p.at < p.source.len() { p.source.byte(p.at) } else { 0 } }
+priv fn mf2_peek(p: Mf2Reader) -> u8 { if p.at < p.source.len() { p.source.byte(p.at) } else { 0 } }
 
 /// Moves past spaces and marks of direction, and says whether there was a space.
-priv fn mf2_space(mut p: Mf2) -> bool {
+priv fn mf2_space(mut p: Mf2Reader) -> bool {
     let spaced = false
     while p.at < p.source.len() {
         let c = std.text.decode_char(p.source, p.at)
@@ -55,13 +55,13 @@ priv fn mf2_space(mut p: Mf2) -> bool {
 
 priv fn is_direction(c: u32) -> bool { c == 0x61c || c == 0x200e || c == 0x200f || (c >= 0x2066 && c <= 0x2069) }
 
-priv fn mf2_expect(mut p: Mf2, text: str) fails { Error } {
+priv fn mf2_expect(mut p: Mf2Reader, text: str) fails { Error } {
     if !mf2_starts(p, text) { fail mf2_error(p, "\"$text\" is missing") }
     p.at += text.len()
 }
 
 /// A name, or a literal written without `|`.
-priv fn mf2_name(mut p: Mf2) -> str fails { Error } {
+priv fn mf2_name(mut p: Mf2Reader) -> str fails { Error } {
     let start = p.at
     while p.at < p.source.len() {
         let c = std.text.decode_char(p.source, p.at)
@@ -75,7 +75,7 @@ priv fn mf2_name(mut p: Mf2) -> str fails { Error } {
     name
 }
 
-priv fn mf2_variable(mut p: Mf2) -> str fails { Error } {
+priv fn mf2_variable(mut p: Mf2Reader) -> str fails { Error } {
     mf2_space(mut p)
     mf2_expect(mut p, "$$")?
     let name = mf2_name(mut p)?
@@ -84,7 +84,7 @@ priv fn mf2_variable(mut p: Mf2) -> str fails { Error } {
 }
 
 /// `|quoted|` or a bare value.
-priv fn mf2_literal(mut p: Mf2) -> str fails { Error } {
+priv fn mf2_literal(mut p: Mf2Reader) -> str fails { Error } {
     if mf2_peek(p) != '|' { return mf2_name(mut p)? }
     let opened = p.at
     p.at += 1
@@ -107,7 +107,7 @@ priv fn mf2_literal(mut p: Mf2) -> str fails { Error } {
     fail mf2_error(p, "\"|\" is not closed")
 }
 
-priv fn mf2_escaped(mut p: Mf2) -> str fails { Error } {
+priv fn mf2_escaped(mut p: Mf2Reader) -> str fails { Error } {
     let next: u8 = if p.at + 1 < p.source.len() { p.source.byte(p.at + 1) } else { 0 }
     let text = match next {
         '\\' => "\\", '{' => "{", '}' => "}", '|' => "|",
@@ -118,7 +118,7 @@ priv fn mf2_escaped(mut p: Mf2) -> str fails { Error } {
 }
 
 /// Text and expressions: a quoted pattern up to its `}}`, a simple one up to the end.
-priv fn mf2_pattern(mut p: Mf2, quoted: bool) -> Vec<Part> fails { Error } {
+priv fn mf2_pattern(mut p: Mf2Reader, quoted: bool) -> Vec<Part> fails { Error } {
     let parts: Vec<Part> = []
     let start = p.at
     while p.at < p.source.len() {
@@ -145,7 +145,7 @@ priv fn mf2_pattern(mut p: Mf2, quoted: bool) -> Vec<Part> fails { Error } {
 }
 
 /// `{…}`. `input` is the name `.input` declares, which must not find itself.
-priv fn mf2_expression(mut p: Mf2, input: Option<str>) -> Value fails { Error } {
+priv fn mf2_expression(mut p: Mf2Reader, input: Option<str>) -> Value fails { Error } {
     mf2_expect(mut p, "{")?
     mf2_space(mut p)
     let c = mf2_peek(p)
@@ -180,7 +180,7 @@ priv fn mf2_expression(mut p: Mf2, input: Option<str>) -> Value fails { Error } 
     }
 }
 
-priv fn mf2_lookup(p: Mf2, name: str) -> Value {
+priv fn mf2_lookup(p: Mf2Reader, name: str) -> Value {
     for known in p.declared {
         if known.name == name { return known.value.clone() }
     }
@@ -188,7 +188,7 @@ priv fn mf2_lookup(p: Mf2, name: str) -> Value {
 }
 
 /// `:number select=ordinal`
-priv fn mf2_function(mut p: Mf2) -> Matcher fails { Error } {
+priv fn mf2_function(mut p: Mf2Reader) -> Matcher fails { Error } {
     p.at += 1
     let name = mf2_name(mut p)?
     let by: Matcher = match name {
@@ -221,7 +221,7 @@ priv fn mf2_function(mut p: Mf2) -> Matcher fails { Error } {
 }
 
 /// `@name=value`, which changes no output.
-priv fn mf2_attributes(mut p: Mf2) fails { Error } {
+priv fn mf2_attributes(mut p: Mf2Reader) fails { Error } {
     mf2_space(mut p)
     while mf2_peek(p) == '@' {
         p.at += 1
@@ -236,7 +236,7 @@ priv fn mf2_attributes(mut p: Mf2) fails { Error } {
     }
 }
 
-priv fn mf2_complex(mut p: Mf2) -> Vec<Part> fails { Error } {
+priv fn mf2_complex(mut p: Mf2Reader) -> Vec<Part> fails { Error } {
     loop {
         mf2_space(mut p)
         if mf2_starts(p, ".input") {
@@ -266,13 +266,13 @@ priv fn mf2_complex(mut p: Mf2) -> Vec<Part> fails { Error } {
     }
 }
 
-priv fn mf2_declare(mut p: Mf2, name: str, value: Value) fails { Error } {
+priv fn mf2_declare(mut p: Mf2Reader, name: str, value: Value) fails { Error } {
     if p.taken.contains(name) { fail mf2_error(p, "$$$name is declared twice, or after its use") }
     p.taken.push(name.clone())
     p.declared.push(Declared { name: name.clone(), value: value.clone() })
 }
 
-priv fn mf2_match(mut p: Mf2) -> Vec<Part> fails { Error } {
+priv fn mf2_match(mut p: Mf2Reader) -> Vec<Part> fails { Error } {
     let selectors: Vec<Selector> = []
     mf2_space(mut p)
     while mf2_peek(p) == '$' {
@@ -312,7 +312,7 @@ priv fn all_none(keys: Vec<Option<str>>) -> bool {
     true
 }
 
-priv fn mf2_key(mut p: Mf2, by: Matcher) -> Option<str> fails { Error } {
+priv fn mf2_key(mut p: Mf2Reader, by: Matcher) -> Option<str> fails { Error } {
     if mf2_peek(p) == '*' {
         p.at += 1
         return .None

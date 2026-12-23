@@ -361,18 +361,18 @@
   4% {
     opacity: 1;
     transform: none;
-    animation-timing-function: steps(23);
+    animation-timing-function: steps(31);
   }
 
   22% {
     opacity: 1;
-    transform: translateX(220.8px);
+    transform: translateX(297.6px);
   }
 
   22.1%,
   100% {
     opacity: 0;
-    transform: translateX(220.8px);
+    transform: translateX(297.6px);
   }
 }
 

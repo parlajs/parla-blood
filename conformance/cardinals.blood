@@ -3,13 +3,11 @@ namespace parla.conformance.cardinals
 
 @derive(Copy, Eq, parla.Locale) pub enum Locale { Br, Gv, Lag, Mt, Sgs, Shi, Tzm }
 
-pub struct Texts { pub br: str, pub gv: str, pub lag: str, pub mt: str, pub sgs: str, pub shi: str, pub tzm: str }
+pub struct PluralsTexts {
+    pub cardinal: str = "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}",
+}
 
-@deriver(parla.icu, attrs: parla.conformance.cardinals.Texts, uses: [parla.conformance.cardinals.Texts, parla.Runtime])
-pub trait IcuMessages { fn text(message: Self, locale: Locale) -> str }
-
-@derive(Copy, parla.conformance.cardinals.IcuMessages)
-pub enum Plurals {
-    @parla.conformance.cardinals.IcuMessages(br: "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}", gv: "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}", lag: "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}", mt: "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}", sgs: "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}", shi: "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}", tzm: "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}")
-    Cardinal { n: i64 },
+@derive(parla.Icu) pub struct Plurals {
+    locale: Locale,
+    br: PluralsTexts, gv: PluralsTexts, lag: PluralsTexts, mt: PluralsTexts, sgs: PluralsTexts, shi: PluralsTexts, tzm: PluralsTexts,
 }

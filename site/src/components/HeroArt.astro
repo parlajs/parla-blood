@@ -27,11 +27,11 @@ interface Word {
 }
 
 const line: ReadonlyArray<Word> = [
-  { x: 70.4, y: 94, text: 'Cart.' },
-  { x: 118.4, y: 94, text: 'Items', tone: 'call' },
-  { x: 176, y: 94, text: '{' },
-  { x: 195.2, y: 94, text: 'count:' },
-  { x: 262.4, y: 94, text: '3', tone: 'number' },
+  { x: 70.4, y: 94, text: 'Cart.Message.' },
+  { x: 195.2, y: 94, text: 'Items', tone: 'call' },
+  { x: 252.8, y: 94, text: '{' },
+  { x: 272, y: 94, text: 'count:' },
+  { x: 339.2, y: 94, text: '3', tone: 'number' },
 ];
 const failure = ['rejected', 'missing_struct_field:', 'count'];
 // `textLength` keeps every word on a 0.6em grid, whatever the monospace font
@@ -100,10 +100,10 @@ const width = (text: string, size = 16): number => Math.round(text.length * size
   </svg>
   <svg
     class="home-typed-call"
-    viewBox="0 0 440 164"
+    viewBox="0 0 480 164"
     role="img"
-    aria-label="Blood rejects Cart.Items without its count, and accepts it once written">
-    <rect class="panel" x=".5" y=".5" width="439" height="163" rx="10"></rect>
+    aria-label="Blood rejects Cart.Message.Items without its count, and accepts it once written">
+    <rect class="panel" x=".5" y=".5" width="479" height="163" rx="10"></rect>
     <g class="buttons">
       <circle cx="22" cy="20" r="5"></circle>
       <circle cx="40" cy="20" r="5"></circle>
@@ -121,9 +121,9 @@ const width = (text: string, size = 16): number => Math.round(text.length * size
         ))
       }
       <g class="tail">
-        <rect class="cover-up" x="185.6" y="78" width="110" height="22"></rect>
-        <text x="185.6" y="94" font-size="16" textLength={width('}.text(.It)')}>&#125;.text(.It)</text>
-        <rect class="caret" x="185.6" y="79" width="2" height="20"></rect>
+        <rect class="cover-up" x="262.4" y="78" width="110" height="22"></rect>
+        <text x="262.4" y="94" font-size="16" textLength={width('}.text(.It)')}>&#125;.text(.It)</text>
+        <rect class="caret" x="262.4" y="79" width="2" height="20"></rect>
       </g>
       <g class="done">
         <text class="comment" x="32" y="130" font-size="16" textLength={width('// "3 articoli"')}
@@ -131,13 +131,13 @@ const width = (text: string, size = 16): number => Math.round(text.length * size
         >
       </g>
       <g class="typing">
-        <rect class="cover-up" x="70.4" y="78" width="221" height="22"></rect>
+        <rect class="cover-up" x="70.4" y="78" width="298" height="22"></rect>
         <rect class="cursor" x="70.4" y="79" width="2" height="20"></rect>
       </g>
       <g class="failure">
         <path
           class="squiggle"
-          d="M118.4 102l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3"></path>
+          d="M195.2 102l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3"></path>
         <rect class="hint" x="32" y="112" width="313" height="34" rx="6"></rect>
         {
           failure.map((text, index) => (
@@ -153,7 +153,7 @@ const width = (text: string, size = 16): number => Math.round(text.length * size
         }
       </g>
     </g>
-    <rect class="border" x=".5" y=".5" width="439" height="163" rx="10"></rect>
+    <rect class="border" x=".5" y=".5" width="479" height="163" rx="10"></rect>
   </svg>
 </div>
 

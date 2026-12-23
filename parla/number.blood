@@ -1,6 +1,6 @@
 namespace parla
 
-/// What derived messages call: name it in the trait's `uses`.
+/// What derived messages call; an app needs none of it.
 pub trait Runtime {
     /// The plural category of `value`, as its `category_index`.
     fn plural(rules: u64, value: i64) -> u64

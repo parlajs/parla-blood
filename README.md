@@ -11,19 +11,20 @@ Typed, localized messages for [Blood](https://blood-lang.org), after [Parla](htt
 > An experiment. Blood is pre-alpha, so an update of it may break this package.
 
 ```blood
-@derive(app.Messages)
-pub enum Cart {
-    @app.Messages(
-        en: "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
-        it: "{count, plural, =0 {Il carrello è vuoto} one {# articolo} other {# articoli}}",
-    )
-    Items { count: i64 },
-}
+namespace app.locales.en
+pub struct Cart { items: str = "{count, plural, one {# item} other {# items}}" }
 
-Cart.Items { count: 12345 }.text(.It) // 12.345 articoli
+namespace app.locales.it
+pub struct Cart { items: str = "{count, plural, one {# articolo} other {# articoli}}" }
+
+namespace app
+@derive(parla.Icu) pub struct Cart { locale: Locale, en: locales.en.Cart, it: locales.it.Cart }
+
+Cart.Message.Items { count: 12345 }.text(.It) // 12.345 articoli
 ```
 
-- **No build step**: no generator, no generated files, no catalogs to load.
+- **A catalog per language**, as in Parla: a namespace is the same keys in each.
+- **No build step**: no generator, no generated files, nothing to load.
 - **A mistake does not compile**: a missing translation, a misspelled variable, a broken plural.
 - **A message is a value**: return it, store it, or make it an error that speaks every language.
 
@@ -40,22 +41,28 @@ blood pkg lock
 
 ## Set up
 
-Once per app, name its locales:
+Name your locales once:
 
 ```blood
 namespace app
 
 @derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, PtBr }
-
-/// One field per locale. Without a default, a missing text does not compile.
-pub struct Texts { pub en: str, pub it: str, pub pt_br: str = "" }
-
-@deriver(parla.icu, attrs: app.Texts, uses: [app.Texts, parla.Runtime])
-pub trait Messages { fn text(message: Self, locale: Locale) -> str }
 ```
 
-- `parla.mf2` instead of `parla.icu` reads MessageFormat 2, best in raw strings: `r"Hi {$name}"`.
-- A text that a locale lacks is the first locale's, with that language's plurals and the page's numbers.
+Then a namespace per feature, whose catalogs hold the same keys, each a text:
+
+```blood
+@derive(parla.Icu) pub struct Cart {
+    locale: Locale,
+    en: locales.en.Cart,
+    it: locales.it.Cart,
+    @parla.Icu(partial: true) pt_br: locales.pt_br.Cart,
+}
+```
+
+- The macro writes `Cart.Message`: a variant per key, `out_of_stock` as `OutOfStock`, with the fields its text reads.
+- `parla.Mf2` instead of `parla.Icu` reads MessageFormat 2, best in raw strings: `r"Hi {$name}"`.
+- A missing text does not compile, but in a `partial` catalog: that borrows the first locale's, with its language's plurals and the page's numbers.
 - `Locale.from_tag("pt-BR")` and `.tag()` come from `parla.Locale`.
 
 ## What it reads
@@ -68,9 +75,9 @@ pub trait Messages { fn text(message: Self, locale: Locale) -> str }
 | Integers (`i64`), grouped as the locale does | Decimals, and every number option |
 | Locales written with Latin digits            | Other digits, as Persian's        |
 
-- Fields are `i64` or `str`, named as the text names them.
-- An enum holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
-- An `i64` is always grouped: pass a year or an id as a `str`.
+- A field is an `i64` where a text counts or formats it, as `{n, number}` does, and a `str` elsewhere.
+- A namespace holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
+- An `i64` is always grouped: write a year or an id as `{year}`, which is a `str`.
 - It runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
 
 ## Develop

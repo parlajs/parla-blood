@@ -1,24 +1,24 @@
 namespace parla
 
-priv struct Icu { source: str, at: u64, variables: Vec<Variable> }
+priv struct IcuReader { source: str, at: u64, variables: Vec<Variable> }
 
 /// Reads an ICU message, quoting as FormatJS does.
 priv fn parse_icu(source: str) -> Message fails { Error } {
-    let p = Icu { source: source.clone(), at: 0, variables: [] }
+    let p = IcuReader { source: source.clone(), at: 0, variables: [] }
     let parts = icu_pattern(mut p, .None, false)?
-    let Icu { variables, .. } = move p
+    let IcuReader { variables, .. } = move p
     Message { variables, parts }
 }
 
-priv fn icu_error(p: Icu, what: str) -> Error { Error { message: "ICU ${what}, at ${p.at}" } }
+priv fn icu_error(p: IcuReader, what: str) -> Error { Error { message: "ICU ${what}, at ${p.at}" } }
 
-priv fn icu_peek(p: Icu) -> u8 { if p.at < p.source.len() { p.source.byte(p.at) } else { 0 } }
+priv fn icu_peek(p: IcuReader) -> u8 { if p.at < p.source.len() { p.source.byte(p.at) } else { 0 } }
 
-priv fn icu_space(mut p: Icu) {
+priv fn icu_space(mut p: IcuReader) {
     while p.at < p.source.len() && std.text.is_ascii_space(p.source.byte(p.at)) { p.at += 1 }
 }
 
-priv fn icu_name(mut p: Icu) -> str fails { Error } {
+priv fn icu_name(mut p: IcuReader) -> str fails { Error } {
     icu_space(mut p)
     let start = p.at
     while p.at < p.source.len() {
@@ -32,7 +32,7 @@ priv fn icu_name(mut p: Icu) -> str fails { Error } {
     name
 }
 
-priv fn icu_expect(mut p: Icu, c: u8, what: str) fails { Error } {
+priv fn icu_expect(mut p: IcuReader, c: u8, what: str) fails { Error } {
     icu_space(mut p)
     if icu_peek(p) != c { fail icu_error(p, "needs $what") }
     p.at += 1
@@ -40,7 +40,7 @@ priv fn icu_expect(mut p: Icu, c: u8, what: str) fails { Error } {
 
 /// Text and arguments: a case's up to its `}`, a message's up to the end, where `}` is text.
 /// `number` is what `#` stands for.
-priv fn icu_pattern(mut p: Icu, number: Option<str>, nested: bool) -> Vec<Part> fails { Error } {
+priv fn icu_pattern(mut p: IcuReader, number: Option<str>, nested: bool) -> Vec<Part> fails { Error } {
     let parts: Vec<Part> = []
     let start = p.at
     while p.at < p.source.len() {
@@ -73,7 +73,7 @@ priv fn icu_pattern(mut p: Icu, number: Option<str>, nested: bool) -> Vec<Part> 
 }
 
 /// The text of a quote, whose `''` is an apostrophe.
-priv fn icu_quote(mut p: Icu) -> str fails { Error } {
+priv fn icu_quote(mut p: IcuReader) -> str fails { Error } {
     let text = ""
     let start = p.at + 1
     let at = start
@@ -91,7 +91,7 @@ priv fn icu_quote(mut p: Icu) -> str fails { Error } {
     fail icu_error(p, "' quotes the rest of the message: close it, or write '' for an apostrophe")
 }
 
-priv fn icu_argument(mut p: Icu) -> Part fails { Error } {
+priv fn icu_argument(mut p: IcuReader) -> Part fails { Error } {
     let name = icu_name(mut p)?
     if icu_peek(p) == '}' {
         p.at += 1
@@ -117,7 +117,7 @@ priv fn icu_argument(mut p: Icu) -> Part fails { Error } {
 }
 
 /// The end of `{n, number}` or `{n, number, integer}`.
-priv fn icu_number(mut p: Icu) fails { Error } {
+priv fn icu_number(mut p: IcuReader) fails { Error } {
     if icu_peek(p) == ',' {
         p.at += 1
         icu_space(mut p)
@@ -129,7 +129,7 @@ priv fn icu_number(mut p: Icu) fails { Error } {
     icu_expect(mut p, '}', "\"}\" after number")?
 }
 
-priv fn icu_cases(mut p: Icu, name: str, by: Matcher) -> Part fails { Error } {
+priv fn icu_cases(mut p: IcuReader, name: str, by: Matcher) -> Part fails { Error } {
     let variants: Vec<Variant> = []
     let number: Option<str> = if by == .Text { .None } else { .Some(name.clone()) }
     icu_space(mut p)
@@ -153,7 +153,7 @@ priv fn icu_cases(mut p: Icu, name: str, by: Matcher) -> Part fails { Error } {
 }
 
 /// `.None` for `other`.
-priv fn icu_key(mut p: Icu, by: Matcher) -> Option<str> fails { Error } {
+priv fn icu_key(mut p: IcuReader, by: Matcher) -> Option<str> fails { Error } {
     if icu_peek(p) == '=' && by != .Text {
         p.at += 1
         let sign = if icu_peek(p) == '-' { p.at += 1; "-" } else { "" }

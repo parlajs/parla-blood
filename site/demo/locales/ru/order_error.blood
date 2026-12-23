@@ -1,0 +1,5 @@
+namespace demo.locales.ru
+
+pub struct OrderError {
+    out_of_stock: str = "{product}: {left, plural, =0 {распродано} one {осталась # бутылка} few {осталось # бутылки} many {осталось # бутылок} other {осталось # бутылки}}",
+}

@@ -8,27 +8,28 @@ import { Code } from '@astrojs/starlight/components';
 import expected from '../../../../../refusals/expected.txt?raw';
 import refusals from '../../../../../refusals/messages.blood?raw';
 
-A wrong message stops `blood check`, naming the variant and the locale:
+A wrong message stops `blood check`, naming the key and the locale:
 
 ```ansi
-rejected derive_attr: Hello: it: the text reads nome, which is no field
+rejected derive_attr: hello: it: the text reads nome, which the first locale's does not
   hint: from `@derive` on `app.Greetings`
 ```
 
-The tests keep a list of enums that must not compile. These are their errors, by enum:
+The tests keep a list of namespaces that must not compile. These are their errors, by namespace:
 
 <Code lang="txt" wrap code={expected.trimEnd()} />
 
-And these are the enums:
+And these are the namespaces, with their catalogs:
 
-<Code lang="blood" wrap code={refusals.slice(refusals.indexOf('@derive(refusals.Icu)')).trimEnd()} />
+<Code lang="blood" wrap code={refusals.slice(refusals.indexOf('pub struct Hello')).trimEnd()} />
 
-## An enum that is too big
+## A namespace that is too big
 
-Blood limits what one macro may do. Past [about 600 texts](/guide/messages/#how-many-fit-in-an-enum) it stops with one of these, which name no message:
+Blood limits what one macro may do. Past [about 600 texts](/guide/messages/#how-many-fit-in-a-namespace) it stops with one of these, which name no message:
 
 - `names: walk visit limit`
 - `VM byte cap spent`
 - `step_budget_exceeded`
+- `reflection: adaptation exceeded 1000000 steps`
 
-Split the enum in two.
+Split the namespace in two.

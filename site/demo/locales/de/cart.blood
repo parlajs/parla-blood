@@ -1,0 +1,6 @@
+namespace demo.locales.de
+
+pub struct Cart {
+    items: str = "{count, plural, =0 {Dein Warenkorb ist leer} other {# Artikel im Warenkorb}}",
+    place: str = "{rank}. Platz",
+}

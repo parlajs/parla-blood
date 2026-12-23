@@ -1,7 +1,7 @@
 namespace example
 
-priv fn order(product: str, wanted: i64, left: i64) fails { OrderError } {
-    if wanted > left { fail OrderError.OutOfStock { product: product.clone(), left } }
+priv fn order(product: str, wanted: i64, left: i64) fails { OrderError.Message } {
+    if wanted > left { fail OrderError.Message.OutOfStock { product: product.clone(), left } }
 }
 
 /// Prints every message in the locale given first, or in English.
@@ -9,7 +9,7 @@ pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let args = std.os.args()
     let tag = if args.len() > 0 { args[0].clone() } else { "en" }
     let locale = Locale.from_tag(tag) ?? .En
-    let messages: Vec<Cart> = [
+    let messages: Vec<Cart.Message> = [
         .Title,
         .Greeting { name: "Ada" },
         .Items { count: 0 },

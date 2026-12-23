@@ -1,0 +1,5 @@
+namespace demo.locales.es
+
+pub struct OrderError {
+    out_of_stock: str = "{left, plural, =0 {{product} está agotado} one {Solo queda # botella de {product}} other {Solo quedan # botellas de {product}}}",
+}

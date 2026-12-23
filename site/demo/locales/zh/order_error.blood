@@ -1,0 +1,5 @@
+namespace demo.locales.zh
+
+pub struct OrderError {
+    out_of_stock: str = "{left, plural, =0 {{product} 已售罄} other {{product} 仅剩 # 瓶}}",
+}

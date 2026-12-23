@@ -45,9 +45,9 @@ import { textDirection } from '../demo/direction.ts';
   const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 
   const code: Record<Message, readonly [before: string, after: string]> = {
-    items: ['Cart.<b>Items</b> { count: ', ' }.text(locale)'],
-    place: ['Cart.<b>Place</b> { rank: ', ' }.text(locale)'],
-    outOfStock: ['OrderError.<b>OutOfStock</b> { product: "Chianti", left: ', ' }.text(locale)'],
+    items: ['Cart.Message.<b>Items</b> { count: ', ' }.text(locale)'],
+    place: ['Cart.Message.<b>Place</b> { rank: ', ' }.text(locale)'],
+    outOfStock: ['OrderError.Message.<b>OutOfStock</b> { product: "Chianti", left: ', ' }.text(locale)'],
   };
   const plural = { items: 'cardinal', place: 'ordinal', outOfStock: 'cardinal' } as const;
 

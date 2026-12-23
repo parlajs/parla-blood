@@ -2,84 +2,51 @@ namespace parla.conformance.messages
 
 @derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, Pl, ArDz, Ru }
 
-pub struct Texts { pub en: str, pub it: str, pub pl: str, pub ar_dz: str, pub ru: str }
-
-@deriver(parla.icu, attrs: parla.conformance.messages.Texts, uses: [parla.conformance.messages.Texts, parla.Runtime])
-pub trait IcuMessages { fn text(message: Self, locale: Locale) -> str }
-
-@derive(parla.conformance.messages.IcuMessages)
-pub enum Icu {
-    @parla.conformance.messages.IcuMessages(en: "It's 5$$ — $$name $$5 \"quoted\" \\ back\u{a0}space\nline", it: "It's 5$$ — $$name $$5 \"quoted\" \\ back\u{a0}space\nline", pl: "It's 5$$ — $$name $$5 \"quoted\" \\ back\u{a0}space\nline", ar_dz: "It's 5$$ — $$name $$5 \"quoted\" \\ back\u{a0}space\nline", ru: "It's 5$$ — $$name $$5 \"quoted\" \\ back\u{a0}space\nline")
-    Text,
-    @parla.conformance.messages.IcuMessages(en: "Hi {name}!", it: "Hi {name}!", pl: "Hi {name}!", ar_dz: "Hi {name}!", ru: "Hi {name}!")
-    Plain { name: str },
-    @parla.conformance.messages.IcuMessages(en: "{ name } and {  count , number , integer  }", it: "{ name } and {  count , number , integer  }", pl: "{ name } and {  count , number , integer  }", ar_dz: "{ name } and {  count , number , integer  }", ru: "{ name } and {  count , number , integer  }")
-    Spaced { name: str, count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{count, plural, =0 {none} =1 {just one} one {# file} few {# pliki} many {# plików} other {# files}}", it: "{count, plural, =0 {none} =1 {just one} one {# file} few {# pliki} many {# plików} other {# files}}", pl: "{count, plural, =0 {none} =1 {just one} one {# file} few {# pliki} many {# plików} other {# files}}", ar_dz: "{count, plural, =0 {none} =1 {just one} one {# file} few {# pliki} many {# plików} other {# files}}", ru: "{count, plural, =0 {none} =1 {just one} one {# file} few {# pliki} many {# plików} other {# files}}")
-    Plural { count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{rank, selectordinal, one {#st} two {#nd} few {#rd} many {#º} other {#th}}", it: "{rank, selectordinal, one {#st} two {#nd} few {#rd} many {#º} other {#th}}", pl: "{rank, selectordinal, one {#st} two {#nd} few {#rd} many {#º} other {#th}}", ar_dz: "{rank, selectordinal, one {#st} two {#nd} few {#rd} many {#º} other {#th}}", ru: "{rank, selectordinal, one {#st} two {#nd} few {#rd} many {#º} other {#th}}")
-    Ordinal { rank: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{name, select, male {He} other {They}}", it: "{name, select, male {He} other {They}}", pl: "{name, select, male {He} other {They}}", ar_dz: "{name, select, male {He} other {They}}", ru: "{name, select, male {He} other {They}}")
-    Select { name: str },
-    @parla.conformance.messages.IcuMessages(en: "{name, select, male {He has {count, plural, one {# x} other {# xs}}} other {{name}: {count, plural, =2 {two} other {# ys}}}}", it: "{name, select, male {He has {count, plural, one {# x} other {# xs}}} other {{name}: {count, plural, =2 {two} other {# ys}}}}", pl: "{name, select, male {He has {count, plural, one {# x} other {# xs}}} other {{name}: {count, plural, =2 {two} other {# ys}}}}", ar_dz: "{name, select, male {He has {count, plural, one {# x} other {# xs}}} other {{name}: {count, plural, =2 {two} other {# ys}}}}", ru: "{name, select, male {He has {count, plural, one {# x} other {# xs}}} other {{name}: {count, plural, =2 {two} other {# ys}}}}")
-    Both { name: str, count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{count, plural, one {{name, select, male {he #} other {they {count}}}} other {{rank, plural, one {a #} other {b # of {count}}}}}", it: "{count, plural, one {{name, select, male {he #} other {they {count}}}} other {{rank, plural, one {a #} other {b # of {count}}}}}", pl: "{count, plural, one {{name, select, male {he #} other {they {count}}}} other {{rank, plural, one {a #} other {b # of {count}}}}}", ar_dz: "{count, plural, one {{name, select, male {he #} other {they {count}}}} other {{rank, plural, one {a #} other {b # of {count}}}}}", ru: "{count, plural, one {{name, select, male {he #} other {they {count}}}} other {{rank, plural, one {a #} other {b # of {count}}}}}")
-    Nested { count: i64, name: str, rank: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{count, plural, one {a} other {# as}} and {rank, plural, =1 {b} one {one} other {# bs}}.", it: "{count, plural, one {a} other {# as}} and {rank, plural, =1 {b} one {one} other {# bs}}.", pl: "{count, plural, one {a} other {# as}} and {rank, plural, =1 {b} one {one} other {# bs}}.", ar_dz: "{count, plural, one {a} other {# as}} and {rank, plural, =1 {b} one {one} other {# bs}}.", ru: "{count, plural, one {a} other {# as}} and {rank, plural, =1 {b} one {one} other {# bs}}.")
-    Two { count: i64, rank: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{count, number}", it: "{count, number}", pl: "{count, number}", ar_dz: "{count, number}", ru: "{count, number}")
-    Number { count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{count} is {count, plural, one {one} other {#}}", it: "{count} is {count, plural, one {one} other {#}}", pl: "{count} is {count, plural, one {one} other {#}}", ar_dz: "{count} is {count, plural, one {one} other {#}}", ru: "{count} is {count, plural, one {one} other {#}}")
-    Mixed { count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "'{name}' it''s '{'{name}'}' 5 o'clock '<b>' # '#'", it: "'{name}' it''s '{'{name}'}' 5 o'clock '<b>' # '#'", pl: "'{name}' it''s '{'{name}'}' 5 o'clock '<b>' # '#'", ar_dz: "'{name}' it''s '{'{name}'}' 5 o'clock '<b>' # '#'", ru: "'{name}' it''s '{'{name}'}' 5 o'clock '<b>' # '#'")
-    Quoted { name: str },
-    @parla.conformance.messages.IcuMessages(en: "{count, plural, one {'#' is #} other {it''s '{#}' #}}", it: "{count, plural, one {'#' is #} other {it''s '{#}' #}}", pl: "{count, plural, one {'#' is #} other {it''s '{#}' #}}", ar_dz: "{count, plural, one {'#' is #} other {it''s '{#}' #}}", ru: "{count, plural, one {'#' is #} other {it''s '{#}' #}}")
-    QuotedHash { count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "", it: "", pl: "", ar_dz: "", ru: "")
-    Empty,
-    @parla.conformance.messages.IcuMessages(en: "x{count, plural, one {} other {s}}", it: "x{count, plural, one {} other {s}}", pl: "x{count, plural, one {} other {s}}", ar_dz: "x{count, plural, one {} other {s}}", ru: "x{count, plural, one {} other {s}}")
-    EmptyCase { count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "x{count, plural, one {s} other {}}y", it: "x{count, plural, one {s} other {}}y", pl: "x{count, plural, one {s} other {}}y", ar_dz: "x{count, plural, one {s} other {}}y", ru: "x{count, plural, one {s} other {}}y")
-    EmptyOther { count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "{count, plural, other {o} one {1} =1 {exact}}", it: "{count, plural, other {o} one {1} =1 {exact}}", pl: "{count, plural, other {o} one {1} =1 {exact}}", ar_dz: "{count, plural, other {o} one {1} =1 {exact}}", ru: "{count, plural, other {o} one {1} =1 {exact}}")
-    Orderly { count: i64 },
-    @parla.conformance.messages.IcuMessages(en: "a < b > c", it: "a < b > c", pl: "a < b > c", ar_dz: "a < b > c", ru: "a < b > c")
-    Lt,
-    @parla.conformance.messages.IcuMessages(en: "{name}{count, plural, other {#}}", it: "{name}{count, plural, other {#}}", pl: "{name}{count, plural, other {#}}", ar_dz: "{name}{count, plural, other {#}}", ru: "{name}{count, plural, other {#}}")
-    UserName { name: str, count: i64 },
+pub struct IcuTexts {
+    pub text: str = "It's 5$$ — $$name $$5 \"quoted\" \\ back\u{a0}space\nline",
+    pub plain: str = "Hi {name}!",
+    pub spaced: str = "{ name } and {  count , number , integer  }",
+    pub plural: str = "{count, plural, =0 {none} =1 {just one} one {# file} few {# pliki} many {# plików} other {# files}}",
+    pub ordinal: str = "{rank, selectordinal, one {#st} two {#nd} few {#rd} many {#º} other {#th}}",
+    pub select: str = "{name, select, male {He} other {They}}",
+    pub both: str = "{name, select, male {He has {count, plural, one {# x} other {# xs}}} other {{name}: {count, plural, =2 {two} other {# ys}}}}",
+    pub nested: str = "{count, plural, one {{name, select, male {he #} other {they {count}}}} other {{rank, plural, one {a #} other {b # of {count}}}}}",
+    pub two: str = "{count, plural, one {a} other {# as}} and {rank, plural, =1 {b} one {one} other {# bs}}.",
+    pub number: str = "{count, number}",
+    pub mixed: str = "{count} is {count, plural, one {one} other {#}}",
+    pub quoted: str = "'{name}' it''s '{'{name}'}' 5 o'clock '<b>' # '#'",
+    pub quoted_hash: str = "{count, plural, one {'#' is #} other {it''s '{#}' #}}",
+    pub empty: str = "",
+    pub empty_case: str = "x{count, plural, one {} other {s}}",
+    pub empty_other: str = "x{count, plural, one {s} other {}}y",
+    pub orderly: str = "{count, plural, other {o} one {1} =1 {exact}}",
+    pub lt: str = "a < b > c",
+    pub user_name: str = "{name}{count, plural, other {#}}",
 }
 
-@deriver(parla.mf2, attrs: parla.conformance.messages.Texts, uses: [parla.conformance.messages.Texts, parla.Runtime])
-pub trait Mf2Messages { fn text(message: Self, locale: Locale) -> str }
+@derive(parla.Icu) pub struct Icu {
+    locale: Locale,
+    en: IcuTexts, it: IcuTexts, pl: IcuTexts, ar_dz: IcuTexts, ru: IcuTexts,
+}
 
-@derive(parla.conformance.messages.Mf2Messages)
-pub enum Mf2 {
-    @parla.conformance.messages.Mf2Messages(en: r"Hi {$name} {|literal|} {bare} {|a \| b \\|}", it: r"Hi {$name} {|literal|} {bare} {|a \| b \\|}", pl: r"Hi {$name} {|literal|} {bare} {|a \| b \\|}", ar_dz: r"Hi {$name} {|literal|} {bare} {|a \| b \\|}", ru: r"Hi {$name} {|literal|} {bare} {|a \| b \\|}")
-    Plain { name: str },
-    @parla.conformance.messages.Mf2Messages(en: r"a \{ b \} \\ c \| |d| .local", it: r"a \{ b \} \\ c \| |d| .local", pl: r"a \{ b \} \\ c \| |d| .local", ar_dz: r"a \{ b \} \\ c \| |d| .local", ru: r"a \{ b \} \\ c \| |d| .local")
-    Escaped,
-    @parla.conformance.messages.Mf2Messages(en: r"{$count :integer} {$rank :number}", it: r"{$count :integer} {$rank :number}", pl: r"{$count :integer} {$rank :number}", ar_dz: r"{$count :integer} {$rank :number}", ru: r"{$count :integer} {$rank :number}")
-    Integer { count: i64, rank: i64 },
-    @parla.conformance.messages.Mf2Messages(en: r".input {$count :number} .match $count * {{{$count} files}} one {{{$count} file}} 0 {{none}}", it: r".input {$count :number} .match $count * {{{$count} files}} one {{{$count} file}} 0 {{none}}", pl: r".input {$count :number} .match $count * {{{$count} files}} one {{{$count} file}} 0 {{none}}", ar_dz: r".input {$count :number} .match $count * {{{$count} files}} one {{{$count} file}} 0 {{none}}", ru: r".input {$count :number} .match $count * {{{$count} files}} one {{{$count} file}} 0 {{none}}")
-    Match { count: i64 },
-    @parla.conformance.messages.Mf2Messages(en: r".input {$count :number} .input {$rank :integer} .match $count $rank * 1 {{any-1}} one * {{one-any}} 1 one {{1-one}} * * {{{$count} {$rank}}}", it: r".input {$count :number} .input {$rank :integer} .match $count $rank * 1 {{any-1}} one * {{one-any}} 1 one {{1-one}} * * {{{$count} {$rank}}}", pl: r".input {$count :number} .input {$rank :integer} .match $count $rank * 1 {{any-1}} one * {{one-any}} 1 one {{1-one}} * * {{{$count} {$rank}}}", ar_dz: r".input {$count :number} .input {$rank :integer} .match $count $rank * 1 {{any-1}} one * {{one-any}} 1 one {{1-one}} * * {{{$count} {$rank}}}", ru: r".input {$count :number} .input {$rank :integer} .match $count $rank * 1 {{any-1}} one * {{one-any}} 1 one {{1-one}} * * {{{$count} {$rank}}}")
-    Order { count: i64, rank: i64 },
-    @parla.conformance.messages.Mf2Messages(en: r".input {$rank :integer} .local $place = {$rank :integer select=ordinal} .match $place one {{{$rank}st}} * {{{$place}th}}", it: r".input {$rank :integer} .local $place = {$rank :integer select=ordinal} .match $place one {{{$rank}st}} * {{{$place}th}}", pl: r".input {$rank :integer} .local $place = {$rank :integer select=ordinal} .match $place one {{{$rank}st}} * {{{$place}th}}", ar_dz: r".input {$rank :integer} .local $place = {$rank :integer select=ordinal} .match $place one {{{$rank}st}} * {{{$place}th}}", ru: r".input {$rank :integer} .local $place = {$rank :integer select=ordinal} .match $place one {{{$rank}st}} * {{{$place}th}}")
-    Local { rank: i64 },
-    @parla.conformance.messages.Mf2Messages(en: r".input {$count :integer select=exact} .match $count 1 {{1}} * {{{$count}}}", it: r".input {$count :integer select=exact} .match $count 1 {{1}} * {{{$count}}}", pl: r".input {$count :integer select=exact} .match $count 1 {{1}} * {{{$count}}}", ar_dz: r".input {$count :integer select=exact} .match $count 1 {{1}} * {{{$count}}}", ru: r".input {$count :integer select=exact} .match $count 1 {{1}} * {{{$count}}}")
-    Exact { count: i64 },
-    @parla.conformance.messages.Mf2Messages(en: r".input {$name :string} .local $who = {$name} .match $who male {{he}} * {{{$who}}}", it: r".input {$name :string} .local $who = {$name} .match $who male {{he}} * {{{$who}}}", pl: r".input {$name :string} .local $who = {$name} .match $who male {{he}} * {{{$who}}}", ar_dz: r".input {$name :string} .local $who = {$name} .match $who male {{he}} * {{{$who}}}", ru: r".input {$name :string} .local $who = {$name} .match $who male {{he}} * {{{$who}}}")
-    Alias { name: str },
-    @parla.conformance.messages.Mf2Messages(en: r"{{ spaced {$name} }}", it: r"{{ spaced {$name} }}", pl: r"{{ spaced {$name} }}", ar_dz: r"{{ spaced {$name} }}", ru: r"{{ spaced {$name} }}")
-    QuotedPattern { name: str },
-    @parla.conformance.messages.Mf2Messages(en: r".local $x = {|hello|} {{{$x} {$name}}}", it: r".local $x = {|hello|} {{{$x} {$name}}}", pl: r".local $x = {|hello|} {{{$x} {$name}}}", ar_dz: r".local $x = {|hello|} {{{$x} {$name}}}", ru: r".local $x = {|hello|} {{{$x} {$name}}}")
-    TextLocal { name: str },
-    @parla.conformance.messages.Mf2Messages(en: r"{$name @translate=no @x} {$count :integer @y=|z|}", it: r"{$name @translate=no @x} {$count :integer @y=|z|}", pl: r"{$name @translate=no @x} {$count :integer @y=|z|}", ar_dz: r"{$name @translate=no @x} {$count :integer @y=|z|}", ru: r"{$name @translate=no @x} {$count :integer @y=|z|}")
-    Attributes { name: str, count: i64 },
-    @parla.conformance.messages.Mf2Messages(en: r".input{$count :number}.match $count 1{{a}}*{{b}}", it: r".input{$count :number}.match $count 1{{a}}*{{b}}", pl: r".input{$count :number}.match $count 1{{a}}*{{b}}", ar_dz: r".input{$count :number}.match $count 1{{a}}*{{b}}", ru: r".input{$count :number}.match $count 1{{a}}*{{b}}")
-    Tight { count: i64 },
-    @parla.conformance.messages.Mf2Messages(en: r".input {$name :string} .match $name |male| {{he}} |a b| {{ab}} * {{any}}", it: r".input {$name :string} .match $name |male| {{he}} |a b| {{ab}} * {{any}}", pl: r".input {$name :string} .match $name |male| {{he}} |a b| {{ab}} * {{any}}", ar_dz: r".input {$name :string} .match $name |male| {{he}} |a b| {{ab}} * {{any}}", ru: r".input {$name :string} .match $name |male| {{he}} |a b| {{ab}} * {{any}}")
-    QuotedKey { name: str },
-    @parla.conformance.messages.Mf2Messages(en: r".input {$count :number} .match $count -1 {{minus}} * {{{$count}}}", it: r".input {$count :number} .match $count -1 {{minus}} * {{{$count}}}", pl: r".input {$count :number} .match $count -1 {{minus}} * {{{$count}}}", ar_dz: r".input {$count :number} .match $count -1 {{minus}} * {{{$count}}}", ru: r".input {$count :number} .match $count -1 {{minus}} * {{{$count}}}")
-    Negative { count: i64 },
+pub struct Mf2Texts {
+    pub plain: str = r"Hi {$name} {|literal|} {bare} {|a \| b \\|}",
+    pub escaped: str = r"a \{ b \} \\ c \| |d| .local",
+    pub integer: str = r"{$count :integer} {$rank :number}",
+    pub matched: str = r".input {$count :number} .match $count * {{{$count} files}} one {{{$count} file}} 0 {{none}}",
+    pub order: str = r".input {$count :number} .input {$rank :integer} .match $count $rank * 1 {{any-1}} one * {{one-any}} 1 one {{1-one}} * * {{{$count} {$rank}}}",
+    pub local: str = r".input {$rank :integer} .local $place = {$rank :integer select=ordinal} .match $place one {{{$rank}st}} * {{{$place}th}}",
+    pub exact: str = r".input {$count :integer select=exact} .match $count 1 {{1}} * {{{$count}}}",
+    pub alias: str = r".input {$name :string} .local $who = {$name} .match $who male {{he}} * {{{$who}}}",
+    pub quoted_pattern: str = r"{{ spaced {$name} }}",
+    pub text_local: str = r".local $x = {|hello|} {{{$x} {$name}}}",
+    pub attributes: str = r"{$name @translate=no @x} {$count :integer @y=|z|}",
+    pub tight: str = r".input{$count :number}.match $count 1{{a}}*{{b}}",
+    pub quoted_key: str = r".input {$name :string} .match $name |male| {{he}} |a b| {{ab}} * {{any}}",
+    pub negative: str = r".input {$count :number} .match $count -1 {{minus}} * {{{$count}}}",
+}
+
+@derive(parla.Mf2) pub struct Mf2 {
+    locale: Locale,
+    en: Mf2Texts, it: Mf2Texts, pl: Mf2Texts, ar_dz: Mf2Texts, ru: Mf2Texts,
 }

@@ -1,0 +1,8 @@
+namespace example.locales.en
+
+pub struct Cart {
+    title: str = "Your cart",
+    greeting: str = "Hi {name}!",
+    items: str = "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
+    place: str = "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} in line",
+}

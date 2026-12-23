@@ -2,13 +2,11 @@ namespace parla.conformance.numbers
 
 @derive(Copy, Eq, parla.Locale) pub enum Locale { Ak, Am, Af, Agq, Ar, He, ArDz, ArLy, Ast, Az, Be, Bg, Brx, EnIn, DeCh, DeLi, Ee, EnFr, EnGe, Es, Ia, Et, Eu, Fo, Fi, Ksh, Gsw, ItCh, Sl, Tok }
 
-pub struct Texts { pub ak: str, pub am: str, pub af: str, pub agq: str, pub ar: str, pub he: str, pub ar_dz: str, pub ar_ly: str, pub ast: str, pub az: str, pub be: str, pub bg: str, pub brx: str, pub en_in: str, pub de_ch: str, pub de_li: str, pub ee: str, pub en_fr: str, pub en_ge: str, pub es: str, pub ia: str, pub et: str, pub eu: str, pub fo: str, pub fi: str, pub ksh: str, pub gsw: str, pub it_ch: str, pub sl: str, pub tok: str }
+pub struct AmountsTexts {
+    pub integer: str = "{n, number}",
+}
 
-@deriver(parla.icu, attrs: parla.conformance.numbers.Texts, uses: [parla.conformance.numbers.Texts, parla.Runtime])
-pub trait IcuMessages { fn text(message: Self, locale: Locale) -> str }
-
-@derive(Copy, parla.conformance.numbers.IcuMessages)
-pub enum Amounts {
-    @parla.conformance.numbers.IcuMessages(ak: "{n, number}", am: "{n, number}", af: "{n, number}", agq: "{n, number}", ar: "{n, number}", he: "{n, number}", ar_dz: "{n, number}", ar_ly: "{n, number}", ast: "{n, number}", az: "{n, number}", be: "{n, number}", bg: "{n, number}", brx: "{n, number}", en_in: "{n, number}", de_ch: "{n, number}", de_li: "{n, number}", ee: "{n, number}", en_fr: "{n, number}", en_ge: "{n, number}", es: "{n, number}", ia: "{n, number}", et: "{n, number}", eu: "{n, number}", fo: "{n, number}", fi: "{n, number}", ksh: "{n, number}", gsw: "{n, number}", it_ch: "{n, number}", sl: "{n, number}", tok: "{n, number}")
-    Integer { n: i64 },
+@derive(parla.Icu) pub struct Amounts {
+    locale: Locale,
+    ak: AmountsTexts, am: AmountsTexts, af: AmountsTexts, agq: AmountsTexts, ar: AmountsTexts, he: AmountsTexts, ar_dz: AmountsTexts, ar_ly: AmountsTexts, ast: AmountsTexts, az: AmountsTexts, be: AmountsTexts, bg: AmountsTexts, brx: AmountsTexts, en_in: AmountsTexts, de_ch: AmountsTexts, de_li: AmountsTexts, ee: AmountsTexts, en_fr: AmountsTexts, en_ge: AmountsTexts, es: AmountsTexts, ia: AmountsTexts, et: AmountsTexts, eu: AmountsTexts, fo: AmountsTexts, fi: AmountsTexts, ksh: AmountsTexts, gsw: AmountsTexts, it_ch: AmountsTexts, sl: AmountsTexts, tok: AmountsTexts,
 }

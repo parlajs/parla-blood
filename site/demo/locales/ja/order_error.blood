@@ -1,0 +1,5 @@
+namespace demo.locales.ja
+
+pub struct OrderError {
+    out_of_stock: str = "{left, plural, =0 {{product}は売り切れです} other {{product}は残り#本です}}",
+}
