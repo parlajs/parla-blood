@@ -43,25 +43,14 @@ jobs:
           sudo apt-get install --yes --no-install-recommends lld-22
           echo "BLOOD_WASM_LD=/usr/lib/llvm-22/bin/wasm-ld" >> "${GITHUB_ENV}"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-          package-manager-cache: false
-
-      - name: Install dependencies
-        working-directory: site
-        run: |
-          npm install --global "$(jq -r .packageManager package.json)"
-          pnpm install --frozen-lockfile
+      - name: Install Dependencies
+        uses: marcalexiei/github-actions/setup-node-and-pnpm@202034e58f261f22076013cc79dac8aa57546b57 # v5.0.0
 
       - name: Type-check
-        working-directory: site
         run: pnpm run typecheck
 
       - name: Build site
-        working-directory: site
-        run: pnpm run build
+        run: pnpm run site:build
 
       - name: Upload Pages artifact
         if: ${{ github.event_name != 'pull_request' }}

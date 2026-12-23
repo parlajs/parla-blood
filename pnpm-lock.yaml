@@ -178,12 +178,18 @@ snapshots:
 lockfileVersion: '9.0'
 
 settings:
+  autoDedupe: true
   autoInstallPeers: true
+  dedupeInjectedDeps: true
+  dedupePeerDependents: true
   excludeLinksFromLockfile: false
+  linkWorkspacePackages: false
 
 importers:
 
-  .:
+  .: {}
+
+  site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: 7.4.0

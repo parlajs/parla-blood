@@ -80,7 +80,7 @@ Needs Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime`
 ```sh
 blood run example.main -- it   # prints the example in Italian
 ./validate.sh                  # every check
-cd site && pnpm install && pnpm dev   # the docs, with Node
+pnpm install && pnpm site:dev  # the docs, with Node
 ```
 
 Plural rules and number formats are Unicode's, under [its license](UNICODE-LICENSE.txt).
