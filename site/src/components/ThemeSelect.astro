@@ -1,28 +1,13 @@
 ---
 import Default from '@astrojs/starlight/components/ThemeSelect.astro';
+import SiteLinks from '@parlajs/site-kit/SiteLinks.astro';
 
-import { base, parla } from '../site.ts';
+import { base } from '../site.ts';
 
-const { pathname } = Astro.url;
-const showcase = `${base}/showcase/`;
+const page = Astro.url.pathname.slice(base.length).replaceAll('/', '');
 // The home is the logo's: it marks no section.
-const home = pathname.replace(/\/$/, '') === base;
-const section = home ? undefined : pathname.startsWith(showcase) ? 'showcase' : 'docs';
+const section = page === '' ? undefined : page === 'showcase' ? 'showcase' : 'docs';
 ---
 
-<nav class="site-links" aria-label="Parla for Blood">
-  <a
-    href={`${base}/introduction/`}
-    aria-current={section === 'docs' ? 'true' : undefined}
-    data-label="Docs">
-    Docs
-  </a>
-  <a
-    href={showcase}
-    aria-current={section === 'showcase' ? 'true' : undefined}
-    data-label="Showcase">
-    Showcase
-  </a>
-  <a href={parla} data-label="TypeScript">TypeScript</a>
-</nav>
+<SiteLinks site="blood" section={section} />
 <Default><slot /></Default>
