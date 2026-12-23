@@ -1,0 +1,168 @@
+---
+import { drawWord } from '../home/letters.ts';
+import { SAY, speaks } from '../home/speaks.ts';
+
+import '../home/home.css';
+
+const cycle = speaks.length * SAY;
+const at = (seconds: number): string => `${((seconds / cycle) * 100).toFixed(3)}%`;
+// Percentages of the whole cycle, so they follow the number of words
+const sayKeyframes = `@keyframes home-say {
+  0%, ${at(0.1)} { opacity: 0 }
+  ${at(0.35)}, ${at(1.75)} { opacity: 1 }
+  ${at(1.95)}, 100% { opacity: 0 }
+}`;
+
+const words = speaks.map(([lang, word], index) => {
+  const shout = word.toLocaleUpperCase(lang);
+  return { lang, shout, drawn: drawWord(shout), delay: `${index * SAY}s` };
+});
+
+interface Word {
+  readonly x: number;
+  readonly y: number;
+  readonly text: string;
+  readonly tone?: string;
+  readonly size?: number;
+}
+
+const line: ReadonlyArray<Word> = [
+  { x: 70.4, y: 94, text: 'Cart.' },
+  { x: 118.4, y: 94, text: 'Items', tone: 'call' },
+  { x: 176, y: 94, text: '{' },
+  { x: 195.2, y: 94, text: 'count:' },
+  { x: 262.4, y: 94, text: '3', tone: 'number' },
+];
+const failure = ['rejected', 'missing_struct_field:', 'count'];
+// `textLength` keeps every word on a 0.6em grid, whatever the monospace font
+const width = (text: string, size = 16): number => Math.round(text.length * size * 6) / 10;
+---
+
+<div class="home-art">
+  <svg
+    class="home-speaks"
+    style={`--cycle: ${cycle}s`}
+    viewBox="0 0 340 124"
+    role="img"
+    aria-label="Parla: it speaks many languages">
+    <Fragment set:html={`<style>${sayKeyframes}</style>`} />
+    <mask id="speaks-gap">
+      <path fill="#fff" d="M0 0H340V124H0Z"></path>
+      <path
+        stroke="#000"
+        stroke-width="12"
+        d="M312.33 73.9A4.38 4.38 0 0 1 319.68 73.9C324.4 82.13 331.75 91.4 331.75 102.25A15.75 15.75 0 0 1 300.25 102.25C300.25 91.4 307.6 82.13 312.33 73.9Z"
+      ></path>
+    </mask>
+    <path
+      fill="#2563EB"
+      mask="url(#speaks-gap)"
+      d="M34 7H306A28 28 0 0 1 334 35V75A28 28 0 0 1 306 103H30L12 117A4 4 0 0 1 6 114V35A28 28 0 0 1 34 7Z"
+    ></path>
+    <path
+      class="drop"
+      d="M312.33 73.9A4.38 4.38 0 0 1 319.68 73.9C324.4 82.13 331.75 91.4 331.75 102.25A15.75 15.75 0 0 1 300.25 102.25C300.25 91.4 307.6 82.13 312.33 73.9Z"
+    ></path>
+    <g
+      transform="translate(0 4)"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M47 24A11 11 0 0 0 36 35V41Q36 51 23 51Q36 51 36 61V67A11 11 0 0 0 47 78"></path>
+      <path d="M287 24A11 11 0 0 1 298 35V41Q298 51 311 51Q298 51 298 61V67A11 11 0 0 1 287 78"
+      ></path>
+    </g>
+    <rect class="dash" x="149" y="50.5" width="36" height="9" rx="4.5" fill="#38BDF8"></rect>
+    {
+      words.map(({ lang, shout, drawn, delay }) => (
+        <g class="say" style={`animation-delay: ${delay}`}>
+          <g transform="translate(167 17) scale(0.55)">
+            {drawn ? (
+              <g class="home-letters" transform={`translate(${-drawn.width / 2})`}>
+                {drawn.letters.map(({ x, line: d }) => (
+                  <path d={d} transform={`translate(${x})`} />
+                ))}
+              </g>
+            ) : (
+              <text class="home-script" y="82" lang={lang}>
+                {shout}
+              </text>
+            )}
+          </g>
+          <text class="lang" x="167" y="83">
+            {lang}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+  <svg
+    class="home-typed-call"
+    viewBox="0 0 440 164"
+    role="img"
+    aria-label="Blood rejects Cart.Items without its count, and accepts it once written">
+    <rect class="panel" x=".5" y=".5" width="439" height="163" rx="10"></rect>
+    <g class="buttons">
+      <circle cx="22" cy="20" r="5"></circle>
+      <circle cx="40" cy="20" r="5"></circle>
+      <circle cx="58" cy="20" r="5"></circle>
+    </g>
+    <text class="keyword" x="32" y="62" font-size="16" textLength={width('let')}>let</text>
+    <text x="70.4" y="62" font-size="16" textLength={width('text')}>text</text>
+    <text x="118.4" y="62" font-size="16" textLength={width('=')}>=</text>
+    <g class="line">
+      {
+        line.map(({ x, y, text, tone }) => (
+          <text class={tone} x={x} y={y} font-size="16" textLength={width(text)}>
+            {text}
+          </text>
+        ))
+      }
+      <g class="tail">
+        <rect class="cover-up" x="185.6" y="78" width="110" height="22"></rect>
+        <text x="185.6" y="94" font-size="16" textLength={width('}.text(.It)')}>&#125;.text(.It)</text>
+        <rect class="caret" x="185.6" y="79" width="2" height="20"></rect>
+      </g>
+      <g class="done">
+        <text class="comment" x="32" y="130" font-size="16" textLength={width('// "3 articoli"')}
+          >// "3 articoli"</text
+        >
+      </g>
+      <g class="typing">
+        <rect class="cover-up" x="70.4" y="78" width="221" height="22"></rect>
+        <rect class="cursor" x="70.4" y="79" width="2" height="20"></rect>
+      </g>
+      <g class="failure">
+        <path
+          class="squiggle"
+          d="M118.4 102l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3l3 -3l3 3"></path>
+        <rect class="hint" x="32" y="112" width="313" height="34" rx="6"></rect>
+        {
+          failure.map((text, index) => (
+            <text
+              class="error"
+              x={46 + width(failure.slice(0, index).join(' ') + (index ? ' ' : ''), 13)}
+              y="133.5"
+              font-size="13"
+              textLength={width(text, 13)}>
+              {text}
+            </text>
+          ))
+        }
+      </g>
+    </g>
+    <rect class="border" x=".5" y=".5" width="439" height="163" rx="10"></rect>
+  </svg>
+</div>
+
+<style>
+  .drop {
+    fill: #c1121f;
+  }
+
+  :global([data-theme='dark']) .drop {
+    fill: #f87171;
+  }
+</style>

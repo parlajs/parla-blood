@@ -1,0 +1,48 @@
+---
+title: Messages
+description: A message is an enum variant with typed fields.
+---
+
+An enum groups the messages of one feature. Each variant is a message, and its fields are what the text reads:
+
+```blood
+@derive(app.Messages)
+pub enum Cart {
+    @app.Messages(en: "Your cart", it: "Il tuo carrello")
+    Title,
+
+    @app.Messages(en: "Hi {name}!", it: "Ciao {name}!")
+    Greeting { name: str },
+}
+```
+
+A field is a `str` or an `i64`, named as the text names it. An `i64` prints as the locale writes it: `12,345` or `12.345`. Pass a year or an id as a `str`, or 2026 prints as `2,026`.
+
+## A message is a value
+
+A message knows what it says, not in which language. The caller decides that last:
+
+```blood
+fn status(count: i64) -> Cart {
+    if count == 0 { .Title } else { .Items { count } }
+}
+
+status(3).text(.It)
+```
+
+So a function that has no locale can still return a message. You can keep messages in a `Vec` or match on them, as with any enum. Derive `Eq` too, and you can compare them.
+
+## Which texts it needs
+
+Every locale without a default in `Texts` needs a text, or the enum does not compile. [Locales](/guide/locales/) covers the others.
+
+Each field must be read by at least one text. A translation may leave one out, as Italian does here:
+
+```blood
+@app.Messages(en: "{count} new for {name}", it: "{count} novità")
+News { count: i64, name: str },
+```
+
+## How many fit in an enum
+
+About 600 texts with many plural cases, as 75 messages in 8 languages, and more of plain ones. Blood limits what a macro may do, so use an enum per feature. [Compile errors](/reference/compile-errors/#an-enum-that-is-too-big) lists what it says past the limit.

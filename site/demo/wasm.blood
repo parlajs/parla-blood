@@ -1,0 +1,19 @@
+namespace demo
+
+priv const LOCALES: [Locale; 8] = [.En, .It, .De, .Es, .Ru, .Ar, .Ja, .Zh]
+
+/// Writes a message's text to `out` and gives its length in bytes, 0 where `out` is too short.
+@export("demo_text")
+pub fn demo_text(message: u32, locale: u32, value: i32, mut out: [u8]) -> u32 {
+    let at = LOCALES[(locale % 8).to_u64()]
+    let number = value.to_i64()
+    let text = match message {
+        0 => Cart.Items { count: number }.text(at),
+        1 => Cart.Place { rank: number }.text(at),
+        _ => OrderError.OutOfStock { product: "Chianti", left: number }.text(at),
+    }
+    let bytes: [u8] = text
+    if bytes.len() > out.len() { return 0 }
+    for i in 0..bytes.len() { out[i] = bytes[i] }
+    bytes.len().to_u32()
+}

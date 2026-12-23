@@ -1,0 +1,383 @@
+---
+import { locales } from '../demo/blood.ts';
+import { textDirection } from '../demo/direction.ts';
+---
+
+<parla-showcase class="live not-content">
+  <div class="hero">
+    <h2>One typed message.<br />Every language gets it right.</h2>
+    <div class="editor">
+      <div class="tabs">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="messages" role="group" aria-label="Message">
+          <button type="button" data-message="items" aria-pressed="true">Cart</button>
+          <button type="button" data-message="place" aria-pressed="false">Place</button>
+          <button type="button" data-message="outOfStock" aria-pressed="false">Error</button>
+        </div>
+      </div>
+      <p class="code"><code></code></p>
+      <div class="value">
+        <button type="button" data-step="-1" aria-label="One less">−</button>
+        <input type="range" min="0" max="120" value="3" aria-label="Value" />
+        <button type="button" data-step="1" aria-label="One more">+</button>
+      </div>
+    </div>
+  </div>
+  <ul class="bubbles">
+    {
+      locales.map((locale) => (
+        <li lang={locale} dir={textDirection(locale)}>
+          <p class="text">&nbsp;</p>
+          <div class="foot">
+            <span class="name" />
+            <span class="forms" />
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</parla-showcase>
+
+<script>
+  import { loadText, locales } from '../demo/blood.ts';
+  import type { Locale, Message } from '../demo/blood.ts';
+
+  const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
+
+  const code: Record<Message, readonly [before: string, after: string]> = {
+    items: ['Cart.<b>Items</b> { count: ', ' }.text(locale)'],
+    place: ['Cart.<b>Place</b> { rank: ', ' }.text(locale)'],
+    outOfStock: ['OrderError.<b>OutOfStock</b> { product: "Chianti", left: ', ' }.text(locale)'],
+  };
+  const plural = { items: 'cardinal', place: 'ordinal', outOfStock: 'cardinal' } as const;
+
+  const nameOf = (locale: Locale): string =>
+    new Intl.DisplayNames(locale, { type: 'language' }).of(locale) ?? locale;
+
+  function showForms(target: Element, locale: Locale, message: Message, value: number): void {
+    const rules = new Intl.PluralRules(locale, { type: plural[message] });
+    const known: ReadonlyArray<string> = rules.resolvedOptions().pluralCategories;
+    const current = rules.select(value);
+    target.replaceChildren(
+      ...FORMS.filter((form) => known.includes(form)).map((form) => {
+        const shown = document.createElement(form === current ? 'b' : 'span');
+        shown.textContent = form;
+        return shown;
+      }),
+    );
+  }
+
+  class Showcase extends HTMLElement {
+    async connectedCallback(): Promise<void> {
+      const text = await loadText();
+      const input = this.querySelector('input');
+      const editor = this.querySelector('.code code');
+      const bubbles = [...this.querySelectorAll('.bubbles li')];
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[data-message]')];
+      if (!input || !editor) {
+        return;
+      }
+      for (const [index, bubble] of bubbles.entries()) {
+        const locale = locales[index];
+        const name = bubble.querySelector('.name');
+        if (locale && name) {
+          name.textContent = nameOf(locale);
+        }
+      }
+
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      let message: Message = 'items';
+      const render = (): void => {
+        const value = input.valueAsNumber;
+        const [before, after] = code[message];
+        editor.innerHTML = `${before}<i>${value}</i>${after}`;
+        for (const tab of tabs) {
+          tab.ariaPressed = String(tab.dataset['message'] === message);
+        }
+        for (const [index, bubble] of bubbles.entries()) {
+          const locale = locales[index];
+          const shown = bubble.querySelector('.text');
+          const forms = bubble.querySelector('.forms');
+          if (!locale || !shown || !forms) {
+            continue;
+          }
+          const next = text(message, locale, value);
+          if (shown.textContent !== next) {
+            shown.textContent = next;
+            // A drag would restart the fade at every step, and the text would stay dim
+            if (!calm.matches && shown.getAnimations().length === 0) {
+              shown.animate({ opacity: [0.35, 1], translate: ['0 0.2rem', '0 0'] }, 200);
+            }
+          }
+          showForms(forms, locale, message, value);
+        }
+      };
+
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+          message = tab.dataset['message'] as Message;
+          render();
+        });
+      }
+      for (const step of this.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+        step.addEventListener('click', () => {
+          input.stepUp(Number(step.dataset['step']));
+          render();
+        });
+      }
+      input.addEventListener('input', render);
+      render();
+
+      // A short count on arrival shows that the bubbles answer to the value
+      if (calm.matches) {
+        return;
+      }
+      const steps = [0, 1, 2, 3];
+      const play = setInterval(() => {
+        const next = steps.shift();
+        if (next === undefined) {
+          clearInterval(play);
+          return;
+        }
+        input.valueAsNumber = next;
+        render();
+      }, 900);
+      const stop = (): void => {
+        clearInterval(play);
+      };
+      addEventListener('pointerdown', stop, { once: true });
+      addEventListener('keydown', stop, { once: true });
+    }
+  }
+  customElements.define('parla-showcase', Showcase);
+</script>
+
+<style is:global>
+  .live {
+    --line: var(--sl-color-gray-5);
+
+    display: block;
+  }
+
+  .showcase .home-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .live .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2rem;
+    align-items: center;
+    padding-block: 1rem 2rem;
+    background: radial-gradient(closest-side at 76% 50%, #2563eb33, transparent);
+  }
+
+  .live h2 {
+    margin: 0;
+    border: 0;
+    font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+    font-weight: 760;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    color: var(--sl-color-white);
+  }
+
+  .live .editor {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    color: var(--sl-color-white);
+    background: light-dark(#fff, #0d1117);
+  }
+
+  .live .tabs {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.4rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .live .dots {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .live .dots i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .live .messages {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .live button {
+    min-height: 2.5rem;
+    /* Fast taps on − and + would zoom on iOS Safari */
+    touch-action: manipulation;
+    border: 0;
+    border-radius: 0.55rem;
+    padding: 0.4rem 0.75rem;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .live button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .live button[aria-pressed='true'] {
+    font-weight: 600;
+    color: light-dark(#1d4ed8, #bfd3ff);
+    background: light-dark(#e6edfd, #1d2b52);
+  }
+
+  .live .code {
+    /* The longest call takes three lines */
+    min-height: calc(3lh + 2.2rem);
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    font: 1rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  .live .code code {
+    padding: 0;
+    font: inherit;
+    background: none;
+  }
+
+  .live .code b {
+    font-weight: inherit;
+    color: light-dark(#8250df, #d2a8ff);
+  }
+
+  .live .code i {
+    font-style: normal;
+    color: light-dark(#0550ae, #79c0ff);
+  }
+
+  .live .value {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .live .value button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .live input {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    accent-color: var(--blood);
+    cursor: pointer;
+  }
+
+  .live .bubbles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    grid-auto-rows: 1fr;
+    gap: 1.75rem 1rem;
+    margin: 0;
+    padding: 0 0 1rem;
+    list-style: none;
+  }
+
+  /* The logo's bubble: its tail is the corner it speaks from */
+  .live .bubbles li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    /* Three lines of text and two of foot, so a new value resizes nothing */
+    min-height: 11rem;
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1.5rem;
+    border-end-start-radius: 0;
+    color: #fff;
+    background: #2563eb;
+  }
+
+  /* One column fits each text on two lines */
+  @media (width < 34rem) {
+    .live .bubbles li {
+      min-height: 8rem;
+    }
+  }
+
+  .live .bubbles li::after {
+    content: '';
+    position: absolute;
+    /* Overlapping by a pixel hides the seam */
+    inset-block-start: calc(100% - 1px);
+    inset-inline-start: 0;
+    width: 2rem;
+    height: 1.4rem;
+    background: #2563eb;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  .live .bubbles li[dir='rtl']::after {
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  .live .text {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Letter-spacing breaks Arabic's joined letters */
+  .live [dir='rtl'] .text {
+    letter-spacing: 0;
+  }
+
+  /* Japanese has no spaces: break between phrases, not inside words */
+  .live .text:lang(ja) {
+    word-break: auto-phrase;
+  }
+
+  .live .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.1rem 1rem;
+    font-size: 0.875rem;
+    color: #dbeafe;
+  }
+
+  .live .forms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.9rem;
+    direction: ltr;
+    font: 0.8125rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  .live .forms b {
+    /* The highlight moves without pushing the other forms */
+    margin-inline: -0.45rem;
+    padding: 0 0.45rem;
+    border-radius: 1rem;
+    color: #1d4ed8;
+    background: #fff;
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+title: The parla package
+description: The derivers and the trait an app names.
+---
+
+## `parla.icu` and `parla.mf2`
+
+Derivers for a trait your app declares:
+
+```blood
+@deriver(parla.icu, attrs: app.Texts, uses: [app.Texts, parla.Runtime])
+pub trait Messages { fn text(message: Self, locale: Locale) -> str }
+```
+
+- `attrs` is a struct with one `str` field per locale.
+- `uses` names that struct again, so the macro can compare it with your locales, and `parla.Runtime`, which the derived code calls.
+- The trait has one function, of a message and a locale. Its name is yours.
+
+The trait derives on an enum whose fields are `i64` or `str`.
+
+## `parla.Locale`
+
+Derives on an enum of locales:
+
+| Function                                | Gives                                        |
+| --------------------------------------- | -------------------------------------------- |
+| `tag(locale: Self) -> str`              | Its BCP 47 tag                               |
+| `from_tag(tag: str) -> Option<Self>`    | The locale with exactly that tag             |
+
+## `parla.Runtime`
+
+What derived code calls. Your app only names it in `uses`.

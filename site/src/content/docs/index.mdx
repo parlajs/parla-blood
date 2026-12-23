@@ -1,0 +1,141 @@
+---
+title: Parla for Blood
+description: Typed, localized messages for Blood. A macro reads ICU and MessageFormat 2 while it compiles.
+template: splash
+tableOfContents: false
+pagefind: false
+editUrl: false
+---
+
+import { Aside, Code, Icon } from '@astrojs/starlight/components';
+
+import messages from '../../../demo/messages.blood?raw';
+import Demo from '../../components/Demo.astro';
+import FeatureCard from '../../components/FeatureCard.astro';
+import HeroArt from '../../components/HeroArt.astro';
+import HomeLogo from '../../components/HomeLogo.astro';
+import { region } from '../../region.ts';
+
+<div class="home">
+
+<div class="home-hero">
+
+<div class="home-pitch">
+
+<HomeLogo />
+
+<div class="home-tagline">
+
+Localized messages that Blood checks while it compiles.
+
+</div>
+
+No generator, no catalogs to load: a macro reads your ICU or MessageFormat 2 text.
+
+<div class="home-buttons">
+
+<a href="/getting-started/">
+  <Icon name="rocket" />
+  <span>Getting started</span>
+</a>
+<a href="/showcase/">
+  <Icon name="laptop" />
+  <span>Showcase</span>
+</a>
+
+</div>
+
+</div>
+
+<HeroArt />
+
+</div>
+
+<div class="home-cards">
+  <FeatureCard icon="puzzle" title="A message is a value" href="/guide/messages/">
+    An enum variant with typed fields: store it, return it, match it.
+  </FeatureCard>
+  <FeatureCard icon="warning" title="Errors that translate" href="/guide/errors/">
+    Fail with an enum, and show the reader the same error in their language.
+  </FeatureCard>
+  <FeatureCard icon="approve-check-circle" title="Nothing to miss" href="/reference/compile-errors/">
+    A missing translation or a misspelled variable does not compile.
+  </FeatureCard>
+  <FeatureCard icon="random" title="Every plural" href="/guide/plurals-and-selects/">
+    Unicode's rules for each language, cardinal and ordinal.
+  </FeatureCard>
+  <FeatureCard icon="document" title="ICU and MF2" href="/guide/mf2/">
+    Pick the syntax per trait; both derive the same code.
+  </FeatureCard>
+  <FeatureCard icon="laptop" title="Native and WebAssembly" href="/guide/webassembly/">
+    The same messages in a server, a command line and a browser.
+  </FeatureCard>
+</div>
+
+<Aside type="caution">
+  An experiment. Blood is pre-alpha, so an update of it may break this package.
+</Aside>
+
+## Write it, call it, see it
+
+<div class="home-steps">
+
+<div>
+
+<div class="home-step-head">
+
+### Write it
+
+A variant, with its texts.
+
+</div>
+
+<Code
+  lang="blood"
+  title="messages.blood"
+  wrap
+  code={region(messages, 'items').split('\n').filter((line) => !/^ {4}(de|es|ru|ar|ja|zh):/.test(line)).join('\n')}
+/>
+
+</div>
+
+<div>
+
+<div class="home-step-head">
+
+### Call it
+
+Blood checks the fields.
+
+</div>
+
+```blood title="cart.blood" wrap
+let items = Cart.Items { count: 3 }
+
+items.text(.En) // 3 items in your cart
+items.text(.It) // 3 articoli nel carrello
+
+// Neither compiles:
+Cart.Items {}
+Cart.Items { count: "3" }
+```
+
+</div>
+
+<div>
+
+<div class="home-step-head">
+
+### See it
+
+Blood, running in this page.
+
+</div>
+
+<Demo />
+
+</div>
+
+</div>
+
+</div>

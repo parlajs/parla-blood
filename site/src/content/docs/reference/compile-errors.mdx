@@ -1,0 +1,34 @@
+---
+title: Compile errors
+description: What Blood says when a message is wrong.
+---
+
+import { Code } from '@astrojs/starlight/components';
+
+import expected from '../../../../../refusals/expected.txt?raw';
+import refusals from '../../../../../refusals/messages.blood?raw';
+
+A wrong message stops `blood check`, naming the variant and the locale:
+
+```ansi
+rejected derive_attr: Hello: it: the text reads nome, which is no field
+  hint: from `@derive` on `app.Greetings`
+```
+
+The tests keep a list of enums that must not compile. These are their errors, by enum:
+
+<Code lang="txt" wrap code={expected.trimEnd()} />
+
+And these are the enums:
+
+<Code lang="blood" wrap code={refusals.slice(refusals.indexOf('@derive(refusals.Icu)')).trimEnd()} />
+
+## An enum that is too big
+
+Blood limits what one macro may do. Past [about 600 texts](/guide/messages/#how-many-fit-in-an-enum) it stops with one of these, which name no message:
+
+- `names: walk visit limit`
+- `VM byte cap spent`
+- `step_budget_exceeded`
+
+Split the enum in two.

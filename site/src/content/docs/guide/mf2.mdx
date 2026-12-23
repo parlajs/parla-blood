@@ -1,0 +1,29 @@
+---
+title: MessageFormat 2
+description: Derive with parla.mf2 to write texts in MessageFormat 2.
+---
+
+A trait reads the syntax of its deriver. Name `parla.mf2` where you would name `parla.icu`:
+
+```blood
+@deriver(parla.mf2, attrs: app.Texts, uses: [app.Texts, parla.Runtime])
+pub trait Messages { fn text(message: Self, locale: Locale) -> str }
+```
+
+Write the texts as raw strings, `r"…"`, since `$` starts an interpolation in Blood's other strings:
+
+```blood
+@app.Messages(
+    en: r"
+        .input {$count :integer}
+        .match $count
+        0   {{Your cart is empty}}
+        one {{{$count} item}}
+        *   {{{$count} items}}",
+)
+Items { count: i64 },
+```
+
+`:string`, `:number` and `:integer` work, with `select=ordinal` and `select=exact`. For the rest, see [what it reads](/reference/syntax/).
+
+An app may declare both traits, and use one per enum.

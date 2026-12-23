@@ -1,0 +1,44 @@
+---
+title: Showcase
+description: The same Blood messages in eight languages, running in your browser as WebAssembly.
+template: splash
+tableOfContents: false
+editUrl: false
+prev: false
+next: false
+---
+
+import { Code } from '@astrojs/starlight/components';
+
+import messages from '../../../demo/messages.blood?raw';
+import FeatureCard from '../../components/FeatureCard.astro';
+import Showcase from '../../components/Showcase.astro';
+import { region } from '../../region.ts';
+import '../../home/home.css';
+
+<div class="showcase">
+
+<Showcase />
+
+The texts above come from Blood, compiled to WebAssembly. Here is all there is to the first one:
+
+<Code lang="blood" title="site/demo/messages.blood" wrap code={region(messages, 'items')} />
+
+## How each part works
+
+<div class="home-cards">
+  <FeatureCard icon="puzzle" title="Cart" href="/guide/messages/">
+    A message is an enum variant with typed fields.
+  </FeatureCard>
+  <FeatureCard icon="random" title="Place" href="/guide/plurals-and-selects/">
+    Ordinals have rules of their own: English has four, German one.
+  </FeatureCard>
+  <FeatureCard icon="warning" title="Error" href="/guide/errors/">
+    An error enum with its text in every language.
+  </FeatureCard>
+  <FeatureCard icon="laptop" title="This page" href="/guide/webassembly/">
+    One exported function writes the text for JavaScript to read.
+  </FeatureCard>
+</div>
+
+</div>

@@ -1,0 +1,90 @@
+name: Site
+
+on:
+  # deploys: run it after a release, so the site documents a tag
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: '${{ github.workflow }}-${{ github.head_ref || github.sha }}'
+  # a deploy cut off midway leaves Pages half-updated
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Blood
+        uses: marcalexiei/setup-blood@ae16dfd7ff4e9871830345f4cafb9e9d2ed6bd5d # main
+
+      # wasm-ld must read what clang writes, so it is the version of the runner's clang
+      - name: Install wasm-ld
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends lld-22
+          echo "BLOOD_WASM_LD=/usr/lib/llvm-22/bin/wasm-ld" >> "${GITHUB_ENV}"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Install dependencies
+        working-directory: site
+        run: |
+          npm install --global "$(jq -r .packageManager package.json)"
+          pnpm install --frozen-lockfile
+
+      - name: Type-check
+        working-directory: site
+        run: pnpm run typecheck
+
+      - name: Build site
+        working-directory: site
+        run: pnpm run build
+
+      - name: Upload Pages artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy
+    if: ${{ github.event_name != 'pull_request' }}
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    permissions:
+      pages: write # required to deploy to Pages
+      id-token: write # required to verify the deployment's origin
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

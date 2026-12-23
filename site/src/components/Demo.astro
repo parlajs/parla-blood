@@ -1,0 +1,103 @@
+---
+import { locales } from '../demo/blood.ts';
+---
+
+<parla-demo class="demo not-content">
+  <div class="locales" role="group" aria-label="Locale">
+    {locales.map((locale) => <button type="button" aria-pressed={String(locale === 'it')}>{locale}</button>)}
+  </div>
+  <label>count <input type="number" min="0" max="99999" value="3" /></label>
+  <output aria-live="polite">3 articoli nel carrello</output>
+</parla-demo>
+
+<script>
+  import { textDirection } from '../demo/direction.ts';
+  import { loadText, locales } from '../demo/blood.ts';
+  import type { Locale } from '../demo/blood.ts';
+
+  class Demo extends HTMLElement {
+    async connectedCallback(): Promise<void> {
+      const text = await loadText();
+      const buttons = [...this.querySelectorAll('button')];
+      const input = this.querySelector('input');
+      const output = this.querySelector('output');
+      if (!input || !output) {
+        return;
+      }
+      let locale: Locale = 'it';
+      const render = (): void => {
+        const count = Math.max(0, Math.trunc(input.valueAsNumber) || 0);
+        output.lang = locale;
+        output.dir = textDirection(locale);
+        output.textContent = text('items', locale, count);
+        for (const [index, button] of buttons.entries()) {
+          button.ariaPressed = String(locales[index] === locale);
+        }
+      };
+      for (const [index, button] of buttons.entries()) {
+        button.addEventListener('click', () => {
+          locale = locales[index] ?? locale;
+          render();
+        });
+      }
+      input.addEventListener('input', render);
+      render();
+    }
+  }
+  customElements.define('parla-demo', Demo);
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+  }
+
+  .locales {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  button,
+  input {
+    padding: 0.125rem 0.625rem;
+    border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+    border-radius: 0.375rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: inherit;
+    background: transparent;
+  }
+
+  button {
+    /* A locale speaks: the logo's bubble */
+    border-end-start-radius: 0;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    border-color: currentColor;
+    font-weight: 600;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+  }
+
+  input {
+    width: 6rem;
+  }
+
+  output {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+title: Locales
+description: Name locales, let a text fall back, and read a tag.
+---
+
+`Locale` and `Texts` name the same locales, each in its own style:
+
+```blood
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, PtBr, ZhHant }
+
+pub struct Texts { pub en: str, pub pt_br: str, pub zh_hant: str }
+```
+
+| Tag       | `Locale` | `Texts`   |
+| --------- | -------- | --------- |
+| `en`      | `En`     | `en`      |
+| `pt-BR`   | `PtBr`   | `pt_br`   |
+| `zh-Hant` | `ZhHant` | `zh_hant` |
+| `es-419`  | `Es419`  | `es_419`  |
+
+A locale in only one of the two does not compile.
+
+## A partial locale
+
+A default makes a locale's texts optional:
+
+```blood
+pub struct Texts { pub en: str, pub it: str, pub pl: str = "" }
+```
+
+A message without a Polish text then prints the one of the **first** locale in the enum, here English. It keeps English plurals, and writes numbers as Polish does. The first locale needs every text.
+
+## From a tag
+
+`parla.Locale` converts between a variant and its BCP 47 tag:
+
+```blood
+Locale.PtBr.tag()         // pt-BR
+Locale.from_tag("pt-BR")  // .Some(.PtBr)
+Locale.from_tag("pt")     // .None
+```
+
+`from_tag` wants the exact tag. Choosing a locale for `pt`, or from an `Accept-Language` header, is up to your app.

@@ -1,0 +1,40 @@
+---
+import dark from '../../../.github/assets/logo-dark.svg?raw';
+import light from '../../../.github/assets/logo.svg?raw';
+
+// Two on a page: each mask needs its own id
+const own = (svg: string, id: string) =>
+  svg.replace('<svg ', '<svg class="home-logo" ').replace('id="gap"', `id="${id}"`).replace('url(#gap)', `url(#${id})`);
+---
+
+<div class="home-brand">
+  <span class="on-light" set:html={own(light, 'gap-light')} />
+  <span class="on-dark" set:html={own(dark, 'gap-dark')} />
+</div>
+
+<script>
+  import { watchBrand } from '../home/brand.ts';
+
+  const brand = document.querySelector('.home-brand');
+  if (brand) {
+    watchBrand(brand);
+  }
+</script>
+
+<style is:global>
+  :root[data-theme='dark'] .home-brand .on-light,
+  :root[data-theme='light'] .home-brand .on-dark {
+    display: none;
+  }
+
+  header .site-title {
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+
+  :root[data-home-brand] header .site-title {
+    visibility: hidden;
+    opacity: 0;
+  }
+</style>

@@ -1,0 +1,6 @@
+/// The messages the site shows, for a browser to ask.
+Package {
+    name: "demo"
+    deps: [Dep { name: "parla" }]
+    ffi: Ffi { symbols: ["demo_text"] }
+}

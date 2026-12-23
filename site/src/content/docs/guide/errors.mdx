@@ -1,0 +1,36 @@
+---
+title: Errors that translate
+description: Fail with an enum whose variants have a text in every language.
+---
+
+In Blood an error is a value, and so is a message. One enum can be both:
+
+```blood
+@derive(app.Messages)
+pub enum OrderError {
+    @app.Messages(
+        en: "Only {left, plural, one {# bottle} other {# bottles}} of {product} left",
+        it: "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
+    )
+    OutOfStock { product: str, left: i64 },
+}
+```
+
+The code that fails knows nothing of languages:
+
+```blood
+fn order(product: str, wanted: i64, left: i64) fails { OrderError } {
+    if wanted > left { fail OrderError.OutOfStock { product: product.clone(), left } }
+}
+```
+
+The code that shows the error picks one:
+
+```blood
+try { order("Chianti", 3, 1)? } catch {
+    error => std.sys.Stdio.write_out("${error.text(locale)}\n")?,
+}
+// Resta solo 1 bottiglia di Chianti
+```
+
+A new kind of error does not compile until it has its texts, so nobody meets one that says nothing.

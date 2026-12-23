@@ -1,0 +1,33 @@
+---
+title: WebAssembly
+description: Compile your messages for a browser, as this site does.
+---
+
+import { Code } from '@astrojs/starlight/components';
+
+import wasm from '../../../../demo/wasm.blood?raw';
+
+Messages need no operating system, so they run as `wasm32-unknown-unknown` and import nothing of the host. The [showcase](/showcase/) is built this way.
+
+Export a function that writes the text to memory JavaScript gives it:
+
+<Code lang="blood" title="site/demo/wasm.blood" code={wasm.trimEnd()} />
+
+Name the function in `package.blood`, with `ffi: Ffi { symbols: ["demo_text"] }`, then build:
+
+```sh
+blood build demo --target wasm32-unknown-unknown --emit cdylib -o demo.wasm
+```
+
+In JavaScript, take memory from `blood_alloc`, call the function and decode the bytes:
+
+```js
+const { instance } = await WebAssembly.instantiateStreaming(fetch('demo.wasm'));
+const { memory, blood_alloc, demo_text } = instance.exports;
+
+const out = blood_alloc(1024, 16) >>> 0;
+const size = demo_text(0, 1, 3, out, 1024);
+new TextDecoder().decode(new Uint8Array(memory.buffer, out, size)); // 3 articoli nel carrello
+```
+
+The build needs LLVM's `wasm-ld`. Most of Apple's `clang` cannot target WebAssembly: the [README](https://github.com/parlajs/parla-blood#develop) has the setup for macOS.

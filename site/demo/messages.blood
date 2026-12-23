@@ -1,0 +1,55 @@
+namespace demo
+
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, De, Es, Ru, Ar, Ja, Zh }
+
+pub struct Texts {
+    pub en: str, pub it: str, pub de: str, pub es: str
+    pub ru: str, pub ar: str, pub ja: str, pub zh: str
+}
+
+@deriver(parla.icu, attrs: demo.Texts, uses: [demo.Texts, parla.Runtime])
+pub trait Messages { fn text(message: Self, locale: Locale) -> str }
+
+@derive(Copy, demo.Messages)
+pub enum Cart {
+    // region: items
+    @demo.Messages(
+        en: "{count, plural, =0 {Your cart is empty} one {# item in your cart} other {# items in your cart}}",
+        it: "{count, plural, =0 {Il carrello è vuoto} one {# articolo nel carrello} other {# articoli nel carrello}}",
+        de: "{count, plural, =0 {Dein Warenkorb ist leer} other {# Artikel im Warenkorb}}",
+        es: "{count, plural, =0 {Tu carrito está vacío} one {# artículo en tu carrito} other {# artículos en tu carrito}}",
+        ru: "{count, plural, =0 {Ваша корзина пуста} one {# товар в корзине} few {# товара в корзине} many {# товаров в корзине} other {# товара в корзине}}",
+        ar: "{count, plural, zero {سلتك فارغة} one {منتج واحد في سلتك} two {منتجان في سلتك} few {# منتجات في سلتك} many {# منتجًا في سلتك} other {# منتج في سلتك}}",
+        ja: "{count, plural, =0 {カートは空です} other {カートに#点の商品があります}}",
+        zh: "{count, plural, =0 {购物车是空的} other {购物车里有 # 件商品}}",
+    )
+    Items { count: i64 },
+    // endregion
+
+    @demo.Messages(
+        en: "{rank, selectordinal, one {#st place} two {#nd place} few {#rd place} other {#th place}}",
+        it: "{rank, selectordinal, many {l’#º posto} other {il #º posto}}",
+        de: "{rank}. Platz",
+        es: "{rank}.º puesto",
+        ru: "{rank}-е место",
+        ar: "المركز {rank}",
+        ja: "{rank}位",
+        zh: "第 {rank} 名",
+    )
+    Place { rank: i64 },
+}
+
+@derive(demo.Messages)
+pub enum OrderError {
+    @demo.Messages(
+        en: "{left, plural, =0 {{product} is sold out} one {Only # bottle of {product} left} other {Only # bottles of {product} left}}",
+        it: "{left, plural, =0 {{product} è esaurito} one {Resta solo # bottiglia di {product}} other {Restano solo # bottiglie di {product}}}",
+        de: "{left, plural, =0 {{product} ist ausverkauft} one {Nur noch # Flasche {product}} other {Nur noch # Flaschen {product}}}",
+        es: "{left, plural, =0 {{product} está agotado} one {Solo queda # botella de {product}} other {Solo quedan # botellas de {product}}}",
+        ru: "{product}: {left, plural, =0 {распродано} one {осталась # бутылка} few {осталось # бутылки} many {осталось # бутылок} other {осталось # бутылки}}",
+        ar: "{left, plural, zero {نفد {product}} one {بقيت زجاجة واحدة من {product}} two {بقيت زجاجتان من {product}} few {بقيت # زجاجات من {product}} many {بقيت # زجاجة من {product}} other {بقيت # زجاجة من {product}}}",
+        ja: "{left, plural, =0 {{product}は売り切れです} other {{product}は残り#本です}}",
+        zh: "{left, plural, =0 {{product} 已售罄} other {{product} 仅剩 # 瓶}}",
+    )
+    OutOfStock { product: str, left: i64 },
+}
