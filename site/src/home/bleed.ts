@@ -3,10 +3,10 @@ import type { Drop, Ledge } from './fluid.ts';
 import { paint } from './paint.ts';
 
 /** Seconds since the last click: blood dries, stays, flakes off, and is gone. */
-const DRIES = 7;
-const DRY = 13;
-const FLAKES = 16;
-const GONE = 21;
+const DRIES = 6;
+const DRY = 15;
+const FLAKES = 16.5;
+const GONE = 24;
 
 /** The click from which it comes from the top of the page too, and the one that lets it all go. */
 const SEEPS = 4;
@@ -143,7 +143,11 @@ function bleeding(logo: HTMLElement, ended: () => void) {
         blood.step(passed / steps, dry);
       }
     }
-    canvas.draw({ fluid: blood, dry, gone: ramp(idle, FLAKES, GONE) });
+    canvas.draw({ fluid: blood, dry, flaking: Math.max(0, idle - FLAKES), span: GONE - FLAKES });
+    if (idle > FLAKES) {
+      // What flakes off is past wetting: the next click bleeds anew
+      ended();
+    }
     if (idle > GONE) {
       stop();
       return;
@@ -199,9 +203,12 @@ export function bleedOnClick(logo: HTMLElement): void {
       return;
     }
     logo.querySelector('.drop')?.animate(shed, { duration: 900, delay: 100, fill: 'backwards' });
-    blood ??= bleeding(logo, () => {
-      blood = undefined;
-    });
+    if (!blood) {
+      const own = bleeding(logo, () => {
+        blood = blood === own ? undefined : blood;
+      });
+      blood = own;
+    }
     blood?.click();
   });
 }
