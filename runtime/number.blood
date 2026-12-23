@@ -1,0 +1,39 @@
+namespace vena
+
+/// CLDR's plural categories.
+@derive(Copy, Eq) pub enum Category { Zero, One, Two, Few, Many, Other }
+
+/// How a locale writes an integer. Groups are sized from the right.
+pub struct IntegerStyle {
+    pub separator: str,
+    pub minus: str,
+    pub first: u64,
+    pub rest: u64,
+    /// Digits needed before the first separator: Italian writes 1000, but 10.000.
+    pub min_leading: u64,
+}
+
+/// `value` without its sign.
+pub fn magnitude(value: i64) -> u64 {
+    // Negating the lowest i64 would trap.
+    if value < 0 { (-(value + 1)).to_u64() + 1 } else { value.to_u64() }
+}
+
+pub fn integer(value: i64, style: IntegerStyle) -> str {
+    let digits = "${magnitude(value)}"
+    let len = digits.len()
+    let out = ""
+    if value < 0 { out.push(style.minus) }
+    if len < style.first + style.min_leading {
+        out.push(digits)
+        return out
+    }
+    for i in 0..len {
+        let left = len - i
+        if i > 0 && left >= style.first && (left - style.first) % style.rest == 0 {
+            out.push(style.separator)
+        }
+        out.push(digits[i..i + 1])
+    }
+    out
+}

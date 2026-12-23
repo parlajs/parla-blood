@@ -1,0 +1,6 @@
+/// The catalogs in `locales/`, compiled by `generate.ts` and read by `main.blood`.
+Package {
+    name: "example"
+    entry: "example.main"
+    deps: [Dep { name: "vena" }]
+}

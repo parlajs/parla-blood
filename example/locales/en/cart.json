@@ -1,0 +1,10 @@
+{
+  "title": "Your cart",
+  "greeting": "Hi {name}!",
+  "items": "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
+  "place": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} in line",
+  "shipping": {
+    "sentBy": "{gender, select, female {She sent} male {He sent} other {They sent}} {count, plural, one {# parcel} other {# parcels}}",
+    "note": "Prices in US$"
+  }
+}

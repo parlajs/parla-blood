@@ -1,0 +1,19 @@
+namespace example
+
+/// Prints every message in the locale given first, or in English.
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let tag = if args.len() > 0 { args[0].clone() } else { "en" }
+    let locale = messages.Locale.from_tag(tag) ?? .En
+    let lines = [
+        messages.cart.title(locale),
+        messages.cart.greeting(locale, name: "Ada"),
+        messages.cart.items(locale, count: 0),
+        messages.cart.items(locale, count: 1),
+        messages.cart.items(locale, count: 12345),
+        messages.cart.place(locale, rank: 8),
+        messages.cart.shipping.sent_by(locale, gender: "female", count: 3),
+        messages.cart.shipping.note(locale),
+    ]
+    for line in lines { std.sys.Stdio.write_out("$line\n")? }
+}
