@@ -13,7 +13,7 @@ import { Code } from '@astrojs/starlight/components';
 import en from '../../../demo/locales/en/cart.blood?raw';
 import it from '../../../demo/locales/it/cart.blood?raw';
 import messages from '../../../demo/messages.blood?raw';
-import FeatureCard from '../../components/FeatureCard.astro';
+import FeatureCard from '@parlajs/site-kit/FeatureCard.astro';
 import Showcase from '../../components/Showcase.astro';
 import '../../home/home.css';
 
@@ -36,7 +36,7 @@ The texts above come from Blood, compiled to WebAssembly. The first two come fro
 
 ## How each part works
 
-<div class="home-cards">
+<div class="feature-cards">
   <FeatureCard icon="puzzle" title="Cart" href="/guide/messages/">
     A message is an enum variant with typed fields.
   </FeatureCard>

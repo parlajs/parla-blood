@@ -1,9 +1,12 @@
+import { siteLinks } from '@parlajs/site-kit/sites.js';
+
 export const site = 'https://parlajs.github.io';
 export const base = '/parla-blood';
 export const description =
   'Typed, localized messages for Blood: a macro reads ICU and MessageFormat 2 while it compiles.';
 export const repo = 'https://github.com/parlajs/parla-blood';
-export const parla = 'https://parlajs.github.io/parla/';
+export const dev = import.meta.env.DEV;
+export const { blog, parla } = siteLinks({ dev });
 
 // `slug` fails the build for a page that does not exist
 export const sidebar = [
@@ -39,6 +42,7 @@ export const sidebar = [
     items: [
       { label: 'GitHub', link: repo },
       { label: 'Showcase', slug: 'showcase' },
+      { label: 'Blog', link: blog },
       { label: 'Parla for TypeScript', link: parla },
       { label: 'Blood', link: 'https://blood-lang.org' },
     ],
