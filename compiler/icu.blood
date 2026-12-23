@@ -1,0 +1,167 @@
+namespace vena.compiler
+
+priv struct Icu { source: str, at: u64, variables: Vec<Variable> }
+
+/// Reads an ICU message, quoting as FormatJS does.
+pub fn parse_icu(source: str) -> Message fails { Error } {
+    let p = Icu { source: source.clone(), at: 0, variables: [] }
+    let parts = icu_pattern(mut p, .None, false)?
+    let Icu { variables, .. } = move p
+    Message { variables, parts }
+}
+
+priv fn icu_error(p: Icu, what: str) -> Error { Error { message: "ICU ${what}, at ${p.at}" } }
+
+priv fn icu_peek(p: Icu) -> u8 { if p.at < p.source.len() { p.source.byte(p.at) } else { 0 } }
+
+priv fn icu_space(mut p: Icu) {
+    while p.at < p.source.len() && std.text.is_ascii_space(p.source.byte(p.at)) { p.at += 1 }
+}
+
+priv fn icu_name(mut p: Icu) -> str fails { Error } {
+    icu_space(mut p)
+    let start = p.at
+    while p.at < p.source.len() {
+        let c = p.source.byte(p.at)
+        if std.text.is_ascii_space(c) || (c < 128 && c != '_' && !is_alphanumeric(c)) { break }
+        p.at += 1
+    }
+    if p.at == start { fail icu_error(p, "needs a name: write {name}, or '{' for the character") }
+    let name = p.source[start..p.at].clone()
+    icu_space(mut p)
+    name
+}
+
+priv fn icu_expect(mut p: Icu, c: u8, what: str) fails { Error } {
+    icu_space(mut p)
+    if icu_peek(p) != c { fail icu_error(p, "needs $what") }
+    p.at += 1
+}
+
+/// Text and arguments: a case's up to its `}`, a message's up to the end, where `}` is text.
+/// `number` is what `#` stands for.
+priv fn icu_pattern(mut p: Icu, number: Option<str>, nested: bool) -> Vec<Part> fails { Error } {
+    let parts: Vec<Part> = []
+    let start = p.at
+    while p.at < p.source.len() {
+        let c = p.source.byte(p.at)
+        let next: u8 = if p.at + 1 < p.source.len() { p.source.byte(p.at + 1) } else { 0 }
+        if c == '}' && nested { break }
+        let quotes = c == '\'' && (next == '{' || next == '}' || next == '<' || next == '>' || (next == '#' && number.is_some()))
+        let doubled = c == '\'' && next == '\''
+        let counts = c == '#' && number.is_some()
+        if c == '<' && (next == '/' || is_letter(next)) { fail icu_error(p, "tags are not supported yet") }
+        if !(quotes || doubled || counts || c == '{') { p.at += 1; continue }
+
+        push_text(mut parts, p.source[start..p.at].clone())
+        if c == '{' {
+            p.at += 1
+            parts.push(icu_argument(mut p)?)
+        } else if quotes {
+            push_text(mut parts, icu_quote(mut p)?)
+        } else if doubled {
+            push_text(mut parts, "'")
+            p.at += 2
+        } else if number is .Some(name) {
+            parts.push(Part.Variable(name.clone()))
+            p.at += 1
+        }
+        start = p.at
+    }
+    push_text(mut parts, p.source[start..p.at].clone())
+    parts
+}
+
+/// The text of a quote, whose `''` is an apostrophe.
+priv fn icu_quote(mut p: Icu) -> str fails { Error } {
+    let text = ""
+    let start = p.at + 1
+    let at = start
+    while at < p.source.len() {
+        if p.source.byte(at) != '\'' { at += 1; continue }
+        text.push(p.source[start..at])
+        if at + 1 == p.source.len() || p.source.byte(at + 1) != '\'' {
+            p.at = at + 1
+            return text
+        }
+        text.push("'")
+        at += 2
+        start = at
+    }
+    fail icu_error(p, "' quotes the rest of the message: close it, or write '' for an apostrophe")
+}
+
+priv fn icu_argument(mut p: Icu) -> Part fails { Error } {
+    let name = icu_name(mut p)?
+    if icu_peek(p) == '}' {
+        p.at += 1
+        note_variable(mut p.variables, name, .None)?
+        return Part.Variable(name)
+    }
+    icu_expect(mut p, ',', "\"}\" or \",\" after {$name")?
+    let type = icu_name(mut p)?
+    let by: Matcher = match type {
+        "number" => {
+            icu_number(mut p)?
+            note_variable(mut p.variables, name, .Some(.Integer))?
+            return Part.Variable(name)
+        }
+        "plural" => .Cardinal,
+        "selectordinal" => .Ordinal,
+        "select" => .Text,
+        _ => fail icu_error(p, "$type is not supported yet"),
+    }
+    note_variable(mut p.variables, name, .Some(by.kind()))?
+    icu_expect(mut p, ',', "\",\" after $type")?
+    icu_cases(mut p, name, by)?
+}
+
+/// The end of `{n, number}` or `{n, number, integer}`.
+priv fn icu_number(mut p: Icu) fails { Error } {
+    if icu_peek(p) == ',' {
+        p.at += 1
+        icu_space(mut p)
+        let start = p.at
+        while p.at < p.source.len() && icu_peek(p) != '}' { p.at += 1 }
+        let style = p.source[start..p.at].trim()
+        if style != "integer" { fail icu_error(p, "the number style \"$style\" is not supported yet") }
+    }
+    icu_expect(mut p, '}', "\"}\" after number")?
+}
+
+priv fn icu_cases(mut p: Icu, name: str, by: Matcher) -> Part fails { Error } {
+    let variants: Vec<Variant> = []
+    let number: Option<str> = if by == .Text { .None } else { .Some(name.clone()) }
+    icu_space(mut p)
+    while icu_peek(p) != '}' {
+        let key = icu_key(mut p, by)?
+        for known in variants {
+            if known.keys[0] == key { fail icu_error(p, "has a case of {$name} twice") }
+        }
+        icu_expect(mut p, '{', "\"{\" before the text of a case")?
+        let parts = icu_pattern(mut p, number, true)?
+        icu_expect(mut p, '}', "\"}\" after the text of a case")?
+        variants.push(Variant { keys: [move key], parts })
+        icu_space(mut p)
+    }
+    p.at += 1
+    let selectors: Vec<Selector> = [Selector { variable: name.clone(), by }]
+    let sorted = sort_variants(selectors, move variants)
+    if sorted.is_empty() || sorted[sorted.len() - 1].keys[0].is_some() { fail icu_error(p, "{$name} has no \"other\"") }
+    Part.Choice { selectors, variants: sorted }
+}
+
+/// `.None` for `other`.
+priv fn icu_key(mut p: Icu, by: Matcher) -> Option<str> fails { Error } {
+    if icu_peek(p) == '=' && by != .Text {
+        p.at += 1
+        let digits = icu_name(mut p)?
+        let value = std.text.parse_i64(digits) catch { _ => fail icu_error(p, "=$digits matches no integer") }
+        return .Some("$value")
+    }
+    let key = icu_name(mut p)?
+    if key == "other" { return .None }
+    if by != .Text && icu_peek(p) == ':' { fail icu_error(p, "$key is not supported yet") }
+    if by != .Text && !is_category(key) { fail icu_error(p, "\"$key\" is no plural category") }
+    .Some(key)
+}

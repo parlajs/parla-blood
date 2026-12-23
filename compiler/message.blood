@@ -1,0 +1,84 @@
+namespace vena.compiler
+
+/// Why a catalog cannot be compiled, for the person who writes it.
+pub struct Error { pub message: str }
+
+@derive(Copy, Eq) pub enum Kind { Integer, Text }
+
+/// What picks a variant: the variable's own value, or its plural category.
+@derive(Copy, Eq) pub enum Matcher { Cardinal, Ordinal, Exact, Text }
+
+@derive(Eq) pub struct Selector { pub variable: str, pub by: Matcher }
+
+pub struct Variant {
+    /// One per selector; `.None` takes anything.
+    pub keys: Vec<Option<str>>,
+    pub parts: Vec<Part>,
+}
+
+pub enum Part {
+    Text { value: str },
+    Variable { name: str },
+    /// The variants go from the best match to the one that takes anything.
+    Choice { selectors: Vec<Selector>, variants: Vec<Variant> },
+}
+
+/// `kind` is `.None` for a variable no function types.
+pub struct Variable { pub name: str, pub kind: Option<Kind> }
+
+pub struct Message { pub variables: Vec<Variable>, pub parts: Vec<Part> }
+
+pub fn Matcher.kind(by: Matcher) -> Kind {
+    match by { .Text => .Text, .Cardinal | .Ordinal | .Exact => .Integer }
+}
+
+/// Adds a variable, or what is now known of its kind.
+pub fn note_variable(mut variables: Vec<Variable>, name: str, kind: Option<Kind>) fails { Error } {
+    for known in mut variables {
+        if known.name != name { continue }
+        if known.kind is .None { known.kind = kind }
+        else if kind is .Some(wanted) && known.kind != .Some(wanted) {
+            fail Error { message: "$$$name is read both as a string and as a number" }
+        }
+        return
+    }
+    variables.push(Variable { name: name.clone(), kind })
+}
+
+pub fn is_category(key: str) -> bool {
+    match key { "zero" | "one" | "two" | "few" | "many" | "other" => true, _ => false }
+}
+
+/// An exact key beats a category, and a category beats anything.
+priv fn rank(key: Option<str>, by: Matcher) -> u64 {
+    match key {
+        .None => 2,
+        .Some(value) => if by != .Text && by != .Exact && is_category(value) { 1 } else { 0 },
+    }
+}
+
+/// Puts the best match first: the first selector counts most, then the order written.
+pub fn sort_variants(selectors: Vec<Selector>, move variants: Vec<Variant>) -> Vec<Variant> {
+    variants.sort_by { (a: Variant, b: Variant) -> Ordering => compare(selectors, a, b) }
+    variants
+}
+
+priv fn compare(selectors: Vec<Selector>, a: Variant, b: Variant) -> Ordering {
+    for i in 0..selectors.len() {
+        let by = selectors[i].by
+        let order = rank(a.keys[i], by).cmp(rank(b.keys[i], by))
+        if order != .Equal { return order }
+    }
+    .Equal
+}
+
+/// Joins `text` to the text before it, so a pattern never holds two in a row.
+pub fn push_text(mut parts: Vec<Part>, text: str) {
+    if text.is_empty() { return }
+    let last = parts.len()
+    if last > 0 && parts[last - 1] is .Text(before) {
+        parts[last - 1] = Part.Text("${before}${text}")
+        return
+    }
+    parts.push(Part.Text(text.clone()))
+}

@@ -1,0 +1,7 @@
+/// Compares what generated code prints with JavaScript's, natively and in WebAssembly. Not named `tests`:
+/// Blood exports nothing from such a folder.
+Package {
+    name: "vena.conformance"
+    deps: [Dep { name: "vena" }]
+    ffi: Ffi { symbols: ["mismatch_count"] }
+}

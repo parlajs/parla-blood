@@ -1,24 +1,26 @@
 # AGENTS.md
 
-Compiles ICU and MF2 catalogs to typed Blood functions.
+Compiles ICU and MF2 catalogs to typed Blood functions. Everything is Blood: no JavaScript or TypeScript.
 
 ## Layout
 
-| Path       |                                                              |
-| ---------- | ------------------------------------------------------------ |
-| `src/`     | The generator, in TypeScript: catalogs → one `.blood` file   |
-| `runtime/` | The Blood package `vena`, which the generated code calls     |
-| `example/` | Catalogs, their generated `messages.blood`, and a `main`     |
-| `tests/`   | Specs that compile and run Blood projects written in `.tmp/` |
+| Path           |                                                                      |
+| -------------- | -------------------------------------------------------------------- |
+| `compiler/`    | The package `vena.compiler`: a `vena.json` → one `.blood` file       |
+| `runtime/`     | The package `vena`, which the generated code calls                   |
+| `tools/cldr/`  | Writes `compiler/cldr_data.blood` from Unicode's JSON                |
+| `example/`     | Catalogs, their generated `messages.blood`, and a `main`             |
+| `conformance/` | Generated code against JavaScript's output, native and WebAssembly   |
 
 ## Rules
 
-- **Run `pnpm validate` before handing work over.**
-- **Never hand-edit `example/messages.blood`**: run `node example/generate.ts`.
-- **Nothing is dropped silently**: what the generator cannot compile throws, naming the file and the key.
-- **The output is compared with JavaScript's**: messages with `messageformat`, plurals and integers with `Intl`.
-- **Every comparison runs natively and in WebAssembly**, from the same program (`tests/runBlood.ts`).
-- **CLDR stays at the version of Node's ICU**, so `.nvmrc` pins Node exactly: another may fail that comparison. `process.versions.cldr` may say less: Node 26.15 says 48.0 and has 48.2's data.
+- **Run `./validate.sh` before handing work over.** It generates the code again: commit what changes.
+- **Never hand-edit generated code**: `messages.blood`, `languages.blood`, `numbers.blood`, `cldr_data.blood`.
+- **Generated code that does not compile stops `blood build` too**, as the workspace loads whole: `git checkout` it, then fix the compiler.
+- **Nothing is dropped silently**: what the compiler cannot compile fails, naming the file and the key.
+- **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1 and `Intl` with ICU 78.3: an expectation changes only for what those print.
+- **CLDR is 48.2.0**, the data of that ICU. To update it, clone `unicode-org/cldr-json` at a tag and run
+  `blood run vena.cldr.main -- <clone>/cldr-json compiler/cldr_data.blood`.
 - **Arguments are one trailing struct**, as Blood fills it from named arguments: `items(.En, count: 3)`.
 - **A name that is a keyword gets a `_`**, not `r#`: callers write it without escaping.
 - **The runtime holds what no locale changes**; what one does is generated, only where a message uses it.

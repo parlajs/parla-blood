@@ -1,0 +1,4 @@
+{
+  "cardinal": "{n, plural, zero {z} one {1} two {2} few {f} many {m} other {.}}",
+  "ordinal": "{n, selectordinal, zero {z} one {1} two {2} few {f} many {m} other {.}}"
+}

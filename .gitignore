@@ -1,4 +1,3 @@
-node_modules
-.tmp
 .blood
 .DS_Store
+/build

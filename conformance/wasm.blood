@@ -1,0 +1,4 @@
+namespace vena.conformance
+
+/// How many outputs are not JavaScript's, for a WebAssembly host to ask.
+@export("mismatch_count") pub fn mismatch_count() -> u32 { mismatches().len().to_u32() }

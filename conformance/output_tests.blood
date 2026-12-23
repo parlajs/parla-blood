@@ -1,0 +1,6 @@
+namespace vena.conformance
+
+test "generated code prints what JavaScript does" {
+    let wrong = mismatches()
+    assert std.text.join(wrong, "\n") == ""
+}

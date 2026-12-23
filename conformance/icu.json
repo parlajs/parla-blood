@@ -1,0 +1,21 @@
+{
+  "text": "It's 5$ — $name $5 \"quoted\" \\ back space\nline",
+  "plain": "Hi {name}!",
+  "spaced": "{ name } and {  count , number , integer  }",
+  "plural": "{count, plural, =0 {none} =1 {just one} one {# file} few {# pliki} many {# plików} other {# files}}",
+  "ordinal": "{rank, selectordinal, one {#st} two {#nd} few {#rd} many {#º} other {#th}}",
+  "select": "{name, select, male {He} other {They}}",
+  "both": "{name, select, male {He has {count, plural, one {# x} other {# xs}}} other {{name}: {count, plural, =2 {two} other {# ys}}}}",
+  "nested": "{count, plural, one {{name, select, male {he #} other {they {count}}}} other {{rank, plural, one {a #} other {b # of {count}}}}}",
+  "two": "{count, plural, one {a} other {# as}} and {rank, plural, =1 {b} one {one} other {# bs}}.",
+  "number": "{count, number}",
+  "mixed": "{count} is {count, plural, one {one} other {#}}",
+  "quoted": "'{name}' it''s '{'{name}'}' 5 o'clock '<b>' # '#'",
+  "quotedHash": "{count, plural, one {'#' is #} other {it''s '{#}' #}}",
+  "empty": "",
+  "emptyCase": "x{count, plural, one {} other {s}}",
+  "emptyOther": "x{count, plural, one {s} other {}}y",
+  "orderly": "{count, plural, other {o} one {1} =1 {exact}}",
+  "lt": "a < b > c",
+  "userName": "{name}{count, plural, other {#}}"
+}

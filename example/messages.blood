@@ -140,15 +140,29 @@ pub fn place(locale: example.messages.Locale, args: PlaceArgs) -> str {
     match locale {
         .En => {
             let rank_ordinal = example.messages.ordinal_en(args.rank)
-            if rank_ordinal == .One { "${example.messages.integer_en(args.rank)}st in line" }
-            else if rank_ordinal == .Two { "${example.messages.integer_en(args.rank)}nd in line" }
-            else if rank_ordinal == .Few { "${example.messages.integer_en(args.rank)}rd in line" }
-            else { "${example.messages.integer_en(args.rank)}th in line" }
+            let out = ""
+            if rank_ordinal == .One {
+                out.push("${example.messages.integer_en(args.rank)}st")
+            } else if rank_ordinal == .Two {
+                out.push("${example.messages.integer_en(args.rank)}nd")
+            } else if rank_ordinal == .Few {
+                out.push("${example.messages.integer_en(args.rank)}rd")
+            } else {
+                out.push("${example.messages.integer_en(args.rank)}th")
+            }
+            out.push(" in line")
+            out
         },
         .It => {
             let rank_ordinal = example.messages.ordinal_it(args.rank)
-            if rank_ordinal == .Many { "L’${example.messages.integer_it(args.rank)}º in fila" }
-            else { "Il ${example.messages.integer_it(args.rank)}º in fila" }
+            let out = ""
+            if rank_ordinal == .Many {
+                out.push("L’${example.messages.integer_it(args.rank)}º")
+            } else {
+                out.push("Il ${example.messages.integer_it(args.rank)}º")
+            }
+            out.push(" in fila")
+            out
         },
         .Pl => "${example.messages.integer_pl(args.rank)}. w kolejce",
     }
@@ -166,30 +180,57 @@ pub fn sent_by(locale: example.messages.Locale, args: SentByArgs) -> str {
     match locale {
         .En => {
             let count_cardinal = example.messages.cardinal_en(args.count)
-            if args.gender == "female" && count_cardinal == .One { "She sent ${example.messages.integer_en(args.count)} parcel" }
-            else if args.gender == "male" && count_cardinal == .One { "He sent ${example.messages.integer_en(args.count)} parcel" }
-            else if args.gender == "female" { "She sent ${example.messages.integer_en(args.count)} parcels" }
-            else if args.gender == "male" { "He sent ${example.messages.integer_en(args.count)} parcels" }
-            else if count_cardinal == .One { "They sent ${example.messages.integer_en(args.count)} parcel" }
-            else { "They sent ${example.messages.integer_en(args.count)} parcels" }
+            let out = ""
+            if args.gender == "female" {
+                out.push("She sent")
+            } else if args.gender == "male" {
+                out.push("He sent")
+            } else {
+                out.push("They sent")
+            }
+            out.push(" ")
+            if count_cardinal == .One {
+                out.push("${example.messages.integer_en(args.count)} parcel")
+            } else {
+                out.push("${example.messages.integer_en(args.count)} parcels")
+            }
+            out
         },
         .It => {
             let count_cardinal = example.messages.cardinal_it(args.count)
-            if args.gender == "female" && count_cardinal == .One { "Lei ha spedito ${example.messages.integer_it(args.count)} pacco" }
-            else if args.gender == "male" && count_cardinal == .One { "Lui ha spedito ${example.messages.integer_it(args.count)} pacco" }
-            else if args.gender == "female" { "Lei ha spedito ${example.messages.integer_it(args.count)} pacchi" }
-            else if args.gender == "male" { "Lui ha spedito ${example.messages.integer_it(args.count)} pacchi" }
-            else if count_cardinal == .One { "Hanno spedito ${example.messages.integer_it(args.count)} pacco" }
-            else { "Hanno spedito ${example.messages.integer_it(args.count)} pacchi" }
+            let out = ""
+            if args.gender == "female" {
+                out.push("Lei ha spedito")
+            } else if args.gender == "male" {
+                out.push("Lui ha spedito")
+            } else {
+                out.push("Hanno spedito")
+            }
+            out.push(" ")
+            if count_cardinal == .One {
+                out.push("${example.messages.integer_it(args.count)} pacco")
+            } else {
+                out.push("${example.messages.integer_it(args.count)} pacchi")
+            }
+            out
         },
         .Pl => {
             let count_cardinal = example.messages.cardinal_en(args.count)
-            if args.gender == "female" && count_cardinal == .One { "She sent ${example.messages.integer_pl(args.count)} parcel" }
-            else if args.gender == "male" && count_cardinal == .One { "He sent ${example.messages.integer_pl(args.count)} parcel" }
-            else if args.gender == "female" { "She sent ${example.messages.integer_pl(args.count)} parcels" }
-            else if args.gender == "male" { "He sent ${example.messages.integer_pl(args.count)} parcels" }
-            else if count_cardinal == .One { "They sent ${example.messages.integer_pl(args.count)} parcel" }
-            else { "They sent ${example.messages.integer_pl(args.count)} parcels" }
+            let out = ""
+            if args.gender == "female" {
+                out.push("She sent")
+            } else if args.gender == "male" {
+                out.push("He sent")
+            } else {
+                out.push("They sent")
+            }
+            out.push(" ")
+            if count_cardinal == .One {
+                out.push("${example.messages.integer_pl(args.count)} parcel")
+            } else {
+                out.push("${example.messages.integer_pl(args.count)} parcels")
+            }
+            out
         },
     }
 }

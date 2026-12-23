@@ -1,0 +1,58 @@
+namespace vena.compiler
+
+/// Generates from an `en` and an `it` catalog, for the code or the error.
+priv fn generated(en: str, it: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let namespaces = "[{\"name\":\"shop\",\"format\":\"icu\",\"path\":\"{locale}.json\"}]"
+    std.sys.write_text("vena.json", "{\"locales\":[\"en\",\"it\"],\"source_locale\":\"en\",\"out_file\":\"out.blood\",\"blood_namespace\":\"app\",\"namespaces\":$namespaces}")?
+    std.sys.write_text("en.json", en)?
+    std.sys.write_text("it.json", it)?
+    try { generate("vena.json")? } catch { Error { message } => return message }
+    std.sys.Fs.read_text("out.blood")?
+}
+
+test "a message a locale lacks keeps its language's plurals" {
+    provide { std.sys.MemFs } {
+        let code = generated("{\"a\":\"{n, plural, one {# day} other {# days}}\"}", "{}")?
+        assert code.contains("cardinal_en(")
+        assert !code.contains("cardinal_it(")
+        assert code.contains("integer_it(")
+    }
+}
+
+test "names what it refuses by file and key" {
+    provide { std.sys.MemFs } {
+        let error = generated("{\"a\":{\"b\":\"{d, date}\"}}", "{}")?
+        assert error.contains("en.json: a.b: ")
+        assert error.contains("date is not supported yet")
+    }
+}
+
+test "refuses catalogs that do not fit each other" {
+    provide { std.sys.MemFs } {
+        assert generated("{\"a\":\"x\"}", "{\"a\":\"x\",\"b\":\"y\"}")?.contains("shop: b is in it, but not in en")
+        assert generated("{\"a\":\"x\",\"a\":\"y\"}", "{}")?.contains("a is there twice")
+        assert generated("{\"a\":1}", "{}")?.contains("a is neither a message nor a group")
+        assert generated("{\"a\":\"{x}\"}", "{\"a\":\"{x, number}\"}")?.contains("integer_it(")
+        assert generated("{\"a\":\"{x, select, y {1} other {2}}\"}", "{\"a\":\"{x, number}\"}")?.contains("both as a string and as a number")
+        assert generated("[", "{}")?.contains("en.json is not JSON")
+    }
+}
+
+test "refuses names that meet in Blood" {
+    provide { std.sys.MemFs } {
+        assert generated("{\"sentBy\":\"x\",\"sent_by\":\"y\"}", "{}")?.contains("rename one")
+        assert generated("{\"città\":\"x\"}", "{}")?.contains("cannot name anything in Blood")
+    }
+}
+
+test "names follow Blood's style" {
+    assert snake("sentBy")? == "sent_by"
+    assert snake("HTMLPage")? == "htmlpage"
+    assert snake("match")? == "match_"
+    assert snake("2nd")? == "n2nd"
+    assert pascal("ar-DZ")? == "ArDz"
+}
+
+test "a literal escapes what Blood reads" {
+    assert literal("$$x \"q\" \\ \n") == "\"$$$$x \\\"q\\\" \\\\ \\n\""
+}

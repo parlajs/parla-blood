@@ -1,4 +1,4 @@
-/// The catalogs in `locales/`, compiled by `generate.ts` and read by `main.blood`.
+/// The catalogs in `locales/`, compiled as `vena.json` says, and read by `main.blood`.
 Package {
     name: "example"
     entry: "example.main"

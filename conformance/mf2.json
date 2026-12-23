@@ -1,0 +1,16 @@
+{
+  "plain": "Hi {$name} {|literal|} {bare} {|a \\| b \\\\|}",
+  "escaped": "a \\{ b \\} \\\\ c \\| |d| .local",
+  "integer": "{$count :integer} {$rank :number}",
+  "match": ".input {$count :number} .match $count * {{{$count} files}} one {{{$count} file}} 0 {{none}}",
+  "order": ".input {$count :number} .input {$rank :integer} .match $count $rank * 1 {{any-1}} one * {{one-any}} 1 one {{1-one}} * * {{{$count} {$rank}}}",
+  "local": ".input {$rank :integer} .local $place = {$rank :integer select=ordinal} .match $place one {{{$rank}st}} * {{{$place}th}}",
+  "exact": ".input {$count :integer select=exact} .match $count 1 {{1}} * {{{$count}}}",
+  "alias": ".input {$name :string} .local $who = {$name} .match $who male {{he}} * {{{$who}}}",
+  "quotedPattern": "{{ spaced {$name} }}",
+  "textLocal": ".local $x = {|hello|} {{{$x} {$name}}}",
+  "attributes": "{$name @translate=no @x} {$count :integer @y=|z|}",
+  "tight": ".input{$count :number}.match $count 1{{a}}*{{b}}",
+  "quotedKey": ".input {$name :string} .match $name |male| {{he}} |a b| {{ab}} * {{any}}",
+  "negative": ".input {$count :number} .match $count -1 {{minus}} * {{{$count}}}"
+}

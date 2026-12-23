@@ -1,0 +1,108 @@
+namespace vena.compiler
+
+/// `pt` of `pt-BR`.
+pub fn parent_locale(locale: str) -> Option<str> {
+    let at = locale.rfind("-") catch { std.NotFound { .. } => return .None }
+    .Some(locale[..at].clone())
+}
+
+/// The fields after the locales, in the first line of `table` that has `locale` and starts with
+/// `type`, or its closest parent's.
+priv fn row(table: str, locale: str, type: str) -> Option<Vec<str>> {
+    let tag = locale.clone()
+    loop {
+        for line in table.lines() {
+            let fields = line.split("\t")
+            if fields.len() < 2 || (!type.is_empty() && fields[1] != type) { continue }
+            if fields[0].split(" ").contains(tag) { return .Some(fields) }
+        }
+        tag = match parent_locale(tag) { .Some(parent) => parent, .None => return .None }
+    }
+}
+
+/// A condition on an integer: a Blood expression, or its answer.
+priv enum Test { Always, Never, When { code: str } }
+
+/// `n % 10 = 2..4`
+priv fn relation(text: str) -> Test fails { Error } {
+    let words = text.trim().split(" ")
+    let modulo = words.len() == 5 && words[1] == "%"
+    if !modulo && words.len() != 3 { fail Error { message: "unknown plural rule: $text" } }
+    let operand = words[0].clone()
+    let sign = words[words.len() - 2].clone()
+    let ranges = words[words.len() - 1].split(",")
+    let equal = sign == "="
+    if !"nivwftce".contains(operand) || !(equal || sign == "!=") { fail Error { message: "unknown plural rule: $text" } }
+    // An integer has no decimals and no exponent, so every operand but `n` and `i` is 0.
+    if operand != "n" && operand != "i" {
+        let zero = false
+        for range in ranges { zero = zero || range == "0" || range.starts_with("0..") }
+        return if zero == equal { .Always } else { .Never }
+    }
+    let value = if modulo { "n % ${words[2]}" } else { "n" }
+    let tests: Vec<str> = []
+    for range in ranges {
+        let ends = range.split("..")
+        if ends.len() == 1 { tests.push("$value == $range") }
+        else if ends[0] == "0" { tests.push("$value <= ${ends[1]}") }
+        else { tests.push("($value >= ${ends[0]} && $value <= ${ends[1]})") }
+    }
+    let any = if tests.len() == 1 { tests[0].clone() } else { "(${std.text.join(tests, " || ")})" }
+    .When { code: if equal { any } else { "!($any)" } }
+}
+
+/// `a and b`
+priv fn conjunction(text: str) -> Test fails { Error } {
+    let codes: Vec<str> = []
+    for part in text.split(" and ") {
+        match relation(part)? { .Never => return .Never, .Always => {}, .When(code) => codes.push(code.clone()) }
+    }
+    if codes.is_empty() { .Always } else { .When { code: std.text.join(codes, " && ") } }
+}
+
+/// A rule up to its samples: `a and b or c @integer 1, 2`.
+priv fn rule_test(rule: str) -> Test fails { Error } {
+    let text = rule.split("@")[0].trim()
+    if text.is_empty() { return .Always }
+    let codes: Vec<str> = []
+    for part in text.split(" or ") {
+        match conjunction(part)? { .Always => return .Always, .Never => {}, .When(code) => codes.push(code.clone()) }
+    }
+    if codes.is_empty() { .Never } else { .When { code: std.text.join(codes, " || ") } }
+}
+
+pub fn plural_name(locale: str, type: str) -> str fails { Error } { "${type}_${snake(locale)?}" }
+
+/// The Blood function that gives an integer's plural category. `type` is `cardinal` or `ordinal`.
+pub fn plural_function(locale: str, type: str) -> str fails { Error } {
+    let fields = row(PLURALS, locale, type) ?? { fail Error { message: "CLDR has no $type plurals for $locale" } }
+    let branches: Vec<str> = []
+    let only: Option<str> = .None
+    for at in 0..(fields.len() - 2) / 2 {
+        let category = ".${pascal(fields[2 + at * 2])?}"
+        match rule_test(fields[3 + at * 2])? {
+            .Never => {}
+            .Always => {
+                if branches.is_empty() { only = .Some(category) } else { branches.push("{ $category }") }
+                break
+            }
+            .When(code) => branches.push("if $code { $category }"),
+        }
+    }
+    let body = match only {
+        .Some(category) => "    $category",
+        .None => "    let n = vena.magnitude(value)\n    ${std.text.join(branches, "\n    else ")}",
+    }
+    "pub fn ${plural_name(locale, type)?}(value: i64) -> vena.Category {\n$body\n}"
+}
+
+pub fn integer_name(locale: str) -> str fails { Error } { "integer_${snake(locale)?}" }
+
+/// The Blood function that writes an integer as the locale does.
+pub fn integer_function(locale: str) -> str fails { Error } {
+    let fields = row(NUMBERS, locale, "") ?? { fail Error { message: "CLDR has no numbers for $locale" } }
+    if fields[1] != "latn" { fail Error { message: "the digits of $locale (${fields[1]}) are not supported yet" } }
+    if fields[4] == "0" { fail Error { message: "how $locale groups digits is not supported yet" } }
+    let style = "separator: ${literal(fields[2])}, minus: ${literal(fields[3])}\n        first: ${fields[4]}, rest: ${fields[5]}, min_leading: ${fields[6]}"
+    "pub fn ${integer_name(locale)?}(value: i64) -> str {\n    vena.integer(value, vena.IntegerStyle {\n        $style\n    })\n}"
+}

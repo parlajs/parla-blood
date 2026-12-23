@@ -1,0 +1,24 @@
+{
+  "locales": [
+    "en",
+    "it",
+    "pl",
+    "ar-DZ",
+    "ru"
+  ],
+  "source_locale": "en",
+  "out_file": "messages.blood",
+  "blood_namespace": "vena.conformance.messages",
+  "namespaces": [
+    {
+      "name": "icu",
+      "format": "icu",
+      "path": "icu.json"
+    },
+    {
+      "name": "mf2",
+      "format": "mf2",
+      "path": "mf2.json"
+    }
+  ]
+}

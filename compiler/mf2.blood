@@ -1,0 +1,325 @@
+namespace vena.compiler
+
+/// What a name stands for: a text, or a variable and how it selects.
+priv enum Value {
+    Text { value: str },
+    Variable { name: str, by: Option<Matcher> },
+}
+
+priv struct Declared { name: str, value: Value }
+
+priv struct Mf2 {
+    source: str,
+    at: u64,
+    variables: Vec<Variable>,
+    declared: Vec<Declared>,
+    /// Every name a declaration declares or reads, which none may declare after.
+    taken: Vec<str>,
+}
+
+/// Reads a MessageFormat 2 message.
+pub fn parse_mf2(source: str) -> Message fails { Error } {
+    let p = Mf2 { source: source.clone(), at: 0, variables: [], declared: [], taken: [] }
+    mf2_space(mut p)
+    let parts = if mf2_starts(p, ".") || mf2_starts(p, "{{") {
+        let body = mf2_complex(mut p)?
+        mf2_space(mut p)
+        if p.at < p.source.len() { fail mf2_error(p, "text follows the message: after a declaration it goes in {{…}}") }
+        body
+    } else {
+        p.at = 0
+        mf2_pattern(mut p, false)?
+    }
+    let Mf2 { variables, .. } = move p
+    Message { variables, parts }
+}
+
+priv fn mf2_error(p: Mf2, what: str) -> Error { Error { message: "MF2 ${what}, at ${p.at}" } }
+
+priv fn mf2_starts(p: Mf2, text: str) -> bool { p.source.matches_at(p.at, text) }
+
+priv fn mf2_peek(p: Mf2) -> u8 { if p.at < p.source.len() { p.source.byte(p.at) } else { 0 } }
+
+/// Moves past spaces and marks of direction, and says whether there was a space.
+priv fn mf2_space(mut p: Mf2) -> bool {
+    let spaced = false
+    while p.at < p.source.len() {
+        let c = std.text.decode_char(p.source, p.at)
+        let space = c.c == ' ' || c.c == '\t' || c.c == '\n' || c.c == '\r' || c.c == 0x3000
+        if !space && !is_direction(c.c) { break }
+        spaced = spaced || space
+        p.at += c.len
+    }
+    spaced
+}
+
+priv fn is_direction(c: u32) -> bool { c == 0x61c || c == 0x200e || c == 0x200f || (c >= 0x2066 && c <= 0x2069) }
+
+priv fn mf2_expect(mut p: Mf2, text: str) fails { Error } {
+    if !mf2_starts(p, text) { fail mf2_error(p, "\"$text\" is missing") }
+    p.at += text.len()
+}
+
+/// A name, or a literal written without `|`.
+priv fn mf2_name(mut p: Mf2) -> str fails { Error } {
+    let start = p.at
+    while p.at < p.source.len() {
+        let c = std.text.decode_char(p.source, p.at)
+        let ascii = c.c == '_' || c.c == '-' || c.c == '.' || c.c == '+'
+            || (c.c < 128 && is_alphanumeric(c.c.to_u8()))
+        if !ascii && (c.c < 0xa1 || c.c == 0x3000 || is_direction(c.c)) { break }
+        p.at += c.len
+    }
+    if p.at == start { fail mf2_error(p, "a name or a value is missing") }
+    let name = p.source[start..p.at].clone()
+    name
+}
+
+priv fn mf2_variable(mut p: Mf2) -> str fails { Error } {
+    mf2_space(mut p)
+    mf2_expect(mut p, "$$")?
+    let name = mf2_name(mut p)?
+    mf2_space(mut p)
+    name
+}
+
+/// `|quoted|` or a bare value.
+priv fn mf2_literal(mut p: Mf2) -> str fails { Error } {
+    if mf2_peek(p) != '|' { return mf2_name(mut p)? }
+    let opened = p.at
+    p.at += 1
+    let text = ""
+    let start = p.at
+    while p.at < p.source.len() {
+        let c = p.source.byte(p.at)
+        if c == '|' {
+            text.push(p.source[start..p.at])
+            p.at += 1
+            return text
+        }
+        if c == '\\' {
+            text.push(p.source[start..p.at])
+            text.push(mf2_escaped(mut p)?)
+            start = p.at
+        } else { p.at += 1 }
+    }
+    p.at = opened
+    fail mf2_error(p, "\"|\" is not closed")
+}
+
+priv fn mf2_escaped(mut p: Mf2) -> str fails { Error } {
+    let next: u8 = if p.at + 1 < p.source.len() { p.source.byte(p.at + 1) } else { 0 }
+    let text = match next {
+        '\\' => "\\", '{' => "{", '}' => "}", '|' => "|",
+        _ => fail mf2_error(p, "\"\\\" escapes only \"\\\", \"{\", \"}\" and \"|\""),
+    }
+    p.at += 2
+    text
+}
+
+/// Text and expressions: a quoted pattern up to its `}}`, a simple one up to the end.
+priv fn mf2_pattern(mut p: Mf2, quoted: bool) -> Vec<Part> fails { Error } {
+    let parts: Vec<Part> = []
+    let start = p.at
+    while p.at < p.source.len() {
+        let c = p.source.byte(p.at)
+        if c != '{' && c != '}' && c != '\\' { p.at += 1; continue }
+        push_text(mut parts, p.source[start..p.at].clone())
+        if c == '\\' { push_text(mut parts, mf2_escaped(mut p)?) }
+        else if c == '{' {
+            match mf2_expression(mut p, .None)? {
+                .Text(value) => push_text(mut parts, value),
+                .Variable { name, .. } => parts.push(Part.Variable(name.clone())),
+            }
+        }
+        else if quoted && mf2_starts(p, "}}") {
+            p.at += 2
+            return parts
+        }
+        else { fail mf2_error(p, "\"}\" closes nothing: write \\} for the character") }
+        start = p.at
+    }
+    if quoted { fail mf2_error(p, "\"}}\" is missing") }
+    push_text(mut parts, p.source[start..p.at].clone())
+    parts
+}
+
+/// `{…}`. `input` is the name `.input` declares, which must not find itself.
+priv fn mf2_expression(mut p: Mf2, input: Option<str>) -> Value fails { Error } {
+    mf2_expect(mut p, "{")?
+    mf2_space(mut p)
+    let c = mf2_peek(p)
+    if c == '#' || c == '/' { fail mf2_error(p, "markup is not supported yet") }
+    if c == ':' { fail mf2_error(p, "a function without a value is not supported yet") }
+    let text: Option<str> = if c == '$' { .None } else { .Some(mf2_literal(mut p)?) }
+    let name = if text.is_none() { p.at += 1; mf2_name(mut p)? } else { "" }
+    let spaced = mf2_space(mut p)
+    let by: Option<Matcher> = if mf2_peek(p) == ':' {
+        if !spaced { fail mf2_error(p, "a space is missing before \":\"") }
+        .Some(mf2_function(mut p)?)
+    } else { .None }
+    mf2_attributes(mut p)?
+    mf2_expect(mut p, "}")?
+
+    if text is .Some(value) {
+        if by.is_some() && by != .Some(.Text) { fail mf2_error(p, "a number needs a variable") }
+        return Value.Text(value.clone())
+    }
+    let known: Value = if input.is_some() { Value.Variable { name: name.clone(), by: .None } } else { mf2_lookup(p, name) }
+    match known {
+        .Text(value) => {
+            if by.is_some() { fail mf2_error(p, "a function needs a variable, and $$$name is a text") }
+            Value.Text(value.clone())
+        }
+        .Variable { name: variable, by: inherited } => {
+            let matcher = if by.is_some() { by } else { inherited }
+            let kind: Option<Kind> = if matcher is .Some(m) { .Some(m.kind()) } else { .None }
+            note_variable(mut p.variables, variable, kind)?
+            Value.Variable { name: variable.clone(), by: matcher }
+        }
+    }
+}
+
+priv fn mf2_lookup(p: Mf2, name: str) -> Value {
+    for known in p.declared {
+        if known.name == name { return known.value.clone() }
+    }
+    Value.Variable { name: name.clone(), by: .None }
+}
+
+/// `:number select=ordinal`
+priv fn mf2_function(mut p: Mf2) -> Matcher fails { Error } {
+    p.at += 1
+    let name = mf2_name(mut p)?
+    let by: Matcher = match name {
+        "string" => .Text,
+        "number" | "integer" => .Cardinal,
+        _ => fail mf2_error(p, ":$name is not supported yet"),
+    }
+    let selects = false
+    loop {
+        let before = p.at
+        let spaced = mf2_space(mut p)
+        let c = mf2_peek(p)
+        if c == '}' || c == '@' { p.at = before; return by }
+        if !spaced || c == 0 { fail mf2_error(p, "\"}\" is missing") }
+        let option = mf2_name(mut p)?
+        if option != "select" || by == .Text { fail mf2_error(p, "the option $option of :$name is not supported yet") }
+        if selects { fail mf2_error(p, "select is given twice") }
+        selects = true
+        mf2_space(mut p)
+        mf2_expect(mut p, "=")?
+        mf2_space(mut p)
+        if mf2_peek(p) == '$' { fail mf2_error(p, "select takes no variable") }
+        by = match mf2_literal(mut p)? {
+            "plural" => .Cardinal,
+            "ordinal" => .Ordinal,
+            "exact" => .Exact,
+            _ => fail mf2_error(p, "select takes plural, ordinal or exact"),
+        }
+    }
+}
+
+/// `@name=value`, which changes no output.
+priv fn mf2_attributes(mut p: Mf2) fails { Error } {
+    mf2_space(mut p)
+    while mf2_peek(p) == '@' {
+        p.at += 1
+        mf2_name(mut p)?
+        mf2_space(mut p)
+        if mf2_peek(p) == '=' {
+            p.at += 1
+            mf2_space(mut p)
+            mf2_literal(mut p)?
+            mf2_space(mut p)
+        }
+    }
+}
+
+priv fn mf2_complex(mut p: Mf2) -> Vec<Part> fails { Error } {
+    loop {
+        mf2_space(mut p)
+        if mf2_starts(p, ".input") {
+            p.at += 6
+            mf2_space(mut p)
+            let start = p.at
+            mf2_expect(mut p, "{")?
+            let name = mf2_variable(mut p)?
+            p.at = start
+            let value = mf2_expression(mut p, .Some(name.clone()))?
+            mf2_declare(mut p, name, value)?
+        } else if mf2_starts(p, ".local") {
+            p.at += 6
+            let name = mf2_variable(mut p)?
+            mf2_expect(mut p, "=")?
+            mf2_space(mut p)
+            let value = mf2_expression(mut p, .None)?
+            if value is .Variable { name: read, .. } { p.taken.push(read.clone()) }
+            mf2_declare(mut p, name, value)?
+        } else if mf2_starts(p, ".match") {
+            p.at += 6
+            return mf2_match(mut p)?
+        } else {
+            mf2_expect(mut p, "{{")?
+            return mf2_pattern(mut p, true)?
+        }
+    }
+}
+
+priv fn mf2_declare(mut p: Mf2, name: str, value: Value) fails { Error } {
+    if p.taken.contains(name) { fail mf2_error(p, "$$$name is declared twice, or after its use") }
+    p.taken.push(name.clone())
+    p.declared.push(Declared { name: name.clone(), value: value.clone() })
+}
+
+priv fn mf2_match(mut p: Mf2) -> Vec<Part> fails { Error } {
+    let selectors: Vec<Selector> = []
+    mf2_space(mut p)
+    while mf2_peek(p) == '$' {
+        let name = mf2_variable(mut p)?
+        match mf2_lookup(p, name) {
+            .Variable { name: variable, by: .Some(by) } => selectors.push(Selector { variable: variable.clone(), by }),
+            _ => fail mf2_error(p, ".match needs $$$name declared with a function"),
+        }
+    }
+    if selectors.is_empty() { fail mf2_error(p, ".match needs a variable") }
+
+    let variants: Vec<Variant> = []
+    while p.at < p.source.len() {
+        let keys: Vec<Option<str>> = []
+        while !mf2_starts(p, "{{") {
+            if p.at == p.source.len() { fail mf2_error(p, "\"{{\" is missing") }
+            if keys.len() == selectors.len() { fail mf2_error(p, "a variant has more keys than .match has variables") }
+            keys.push(mf2_key(mut p, selectors[keys.len()].by)?)
+            mf2_space(mut p)
+        }
+        if keys.len() < selectors.len() { fail mf2_error(p, "a variant has fewer keys than .match has variables") }
+        for known in variants {
+            if known.keys == keys { fail mf2_error(p, "two variants have the same keys") }
+        }
+        p.at += 2
+        let parts = mf2_pattern(mut p, true)?
+        variants.push(Variant { keys, parts })
+        mf2_space(mut p)
+    }
+    let sorted = sort_variants(selectors, move variants)
+    if sorted.is_empty() || !all_none(sorted[sorted.len() - 1].keys) { fail mf2_error(p, ".match needs a variant of * only") }
+    [Part.Choice { selectors, variants: sorted }]
+}
+
+priv fn all_none(keys: Vec<Option<str>>) -> bool {
+    for key in keys { if key.is_some() { return false } }
+    true
+}
+
+priv fn mf2_key(mut p: Mf2, by: Matcher) -> Option<str> fails { Error } {
+    if mf2_peek(p) == '*' {
+        p.at += 1
+        return .None
+    }
+    let key = mf2_literal(mut p)?
+    if by == .Text || (by != .Exact && is_category(key)) { return .Some(key) }
+    let value = std.text.parse_i64(key) catch { _ => fail mf2_error(p, "the key $key matches no integer") }
+    if "$value" != key { fail mf2_error(p, "the key $key matches no integer") }
+    .Some(key)
+}

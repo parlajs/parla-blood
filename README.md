@@ -18,25 +18,24 @@ A missing, misspelled or mistyped argument does not compile.
 
 ## Use
 
-`generate` reads the catalogs with Parla's format packages and writes one Blood file ([example](example/generate.ts)):
+`vena.compiler` reads a `vena.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
 
-```ts
-import { icu } from '@parlajs/format-icu';
-import { generate } from '@parlajs/vena';
-
-generate({
-  root: import.meta.dirname,
-  locales: ['en', 'it', 'pl'],
-  sourceLocale: 'en',
-  outFile: 'messages.blood',
-  bloodNamespace: 'example.messages',
-  namespaces: {
-    cart: { format: icu, path: 'locales/{locale}/cart.json' },
-  },
-});
+```json
+{
+  "locales": ["en", "it", "pl"],
+  "source_locale": "en",
+  "out_file": "messages.blood",
+  "blood_namespace": "example.messages",
+  "namespaces": [{ "name": "cart", "format": "icu", "path": "locales/{locale}/cart.json" }]
+}
 ```
 
-The generated code calls the Blood package in `runtime/`.
+```sh
+blood build vena.compiler.main -o build/vena
+./build/vena example/vena.json
+```
+
+`format` is `icu` or `mf2`. The generated code calls the Blood package in `runtime/`.
 
 - **A key is a function**, a group a namespace, and `sentBy` is `sent_by`. A name that is a Blood keyword gets a `_`.
 - **A message a locale lacks** is the source locale's, with that language's plurals and the page's numbers.
@@ -54,17 +53,15 @@ The generated code calls the Blood package in `runtime/`.
 
 The same code runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
 
-Anything refused fails `generate`, naming the file and the key.
+Anything refused fails the build of the catalogs, naming the file and the key.
 
 ## Develop
 
-Needs Node 26, pnpm, Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasm-ld`, which `brew install lld` or a Rust toolchain has:
+Needs Blood 0.0.19 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime` and a Rust toolchain, whose `wasm-ld` links it (`BLOOD_WASM_LD` names another).
 
 ```sh
-export BLOOD_WASM_LD="$(rustc --print target-libdir)/../bin/gcc-ld/wasm-ld"
+blood run example.main -- it   # prints the example in Italian
+./validate.sh                  # every check
 ```
 
-```sh
-pnpm example    # generates and runs example/, `-- it` for Italian
-pnpm validate   # every check
-```
+Plural rules and number formats are Unicode's, under [its license](UNICODE-LICENSE.txt).

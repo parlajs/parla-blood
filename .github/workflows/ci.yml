@@ -21,32 +21,6 @@ defaults:
     shell: bash
 
 jobs:
-  code-checks:
-    name: Code checks
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install Dependencies
-        uses: marcalexiei/github-actions/setup-node-and-pnpm@202034e58f261f22076013cc79dac8aa57546b57 # v5.0.0
-
-      - name: Format
-        run: pnpm run format:check
-
-      - name: Typecheck
-        run: pnpm run typecheck
-
-      - name: Lint
-        run: pnpm run lint --format=github
-
   test:
     name: Test on ${{ matrix.os }}
 
@@ -67,27 +41,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Dependencies
-        uses: marcalexiei/github-actions/setup-node-and-pnpm@202034e58f261f22076013cc79dac8aa57546b57 # v5.0.0
-
       - name: Setup Blood
         uses: marcalexiei/setup-blood@ae16dfd7ff4e9871830345f4cafb9e9d2ed6bd5d # main
 
-      # Blood links WebAssembly with wasm-ld, which the runners have only inside Rust.
-      - name: Find wasm-ld
-        run: |
-          linker="$(rustc --print target-libdir)/../bin/gcc-ld/wasm-ld"
-          "${linker}" --version
-          echo "BLOOD_WASM_LD=${linker}" >> "${GITHUB_ENV}"
+      - name: Setup wasmtime
+        uses: bytecodealliance/actions/wasmtime/setup@9152e710e9f7182e4c29ad218e4f335a7b203613 # v1.1.3
+        with:
+          version: 52.0.0
 
-      - name: Test, natively and in WebAssembly
-        run: pnpm run test
+      - name: Validate, natively and in WebAssembly
+        run: ./validate.sh
 
-      - name: Check, lint and test the Blood packages
-        run: pnpm run test:blood
-
-      - name: The example is up to date
-        run: git diff --exit-code -- example
+      - name: Generated code is up to date
+        run: git diff --exit-code
 
   github-actions-audit:
     name: GitHub Actions audit
@@ -129,7 +95,6 @@ jobs:
     timeout-minutes: 1
     if: ${{ always() }}
     needs:
-      - code-checks
       - test
       - github-actions-audit
     permissions:
