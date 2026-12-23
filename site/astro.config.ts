@@ -10,6 +10,8 @@ import { base, description, repo, sidebar, site } from './src/site.ts';
 export default defineConfig({
   site,
   base,
+  // The logos are in the repository's .github, which the dev server refuses otherwise
+  vite: { server: { fs: { allow: ['..'] } } },
   markdown: { processor: unified({ rehypePlugins: [[baseLinks, { base }]] }) },
   integrations: [
     starlight({
