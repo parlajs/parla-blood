@@ -1,6 +1,6 @@
 /// Compiles ICU and MessageFormat 2 catalogs to typed Blood functions.
 Package {
     name: "vena.compiler"
-    version: "0.0.0"
+    version: "0.1.0"
     entry: "vena.compiler.main"
 }

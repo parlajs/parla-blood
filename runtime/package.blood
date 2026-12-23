@@ -1,5 +1,5 @@
 /// What the code vena generates calls: plural categories and integers as text.
 Package {
     name: "vena"
-    version: "0.0.0"
+    version: "0.1.0"
 }

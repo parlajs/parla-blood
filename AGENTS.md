@@ -25,3 +25,4 @@ Compiles ICU and MF2 catalogs to typed Blood functions. Everything is Blood: no 
 - **A name that is a keyword gets a `_`**, not `r#`: callers write it without escaping.
 - **The runtime holds what no locale changes**; what one does is generated, only where a message uses it.
 - **Blood is pinned** in `workspace.blood`: a pre-1.0 update may change its syntax.
+- **A release** changes `version` in `runtime/` and `compiler/` and the tag in the README's install commands, then tags `vX.Y.Z`.

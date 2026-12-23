@@ -3,7 +3,7 @@
 Compiles ICU and MessageFormat 2 catalogs to typed [Blood](https://blood-lang.org) functions: [Parla](https://github.com/parlajs/parla)'s messages for native code and WebAssembly.
 
 > [!WARNING]
-> An experiment, not published yet. Blood is pre-alpha, so an update of it may break the generated code.
+> An experiment. Blood is pre-alpha, so an update of it may break the generated code.
 
 ```json
 { "items": "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}" }
@@ -16,9 +16,26 @@ messages.cart.items(.Pl, count: 12345) // 12 345 produktów
 
 A missing, misspelled or mistyped argument does not compile.
 
+## Install
+
+The compiler, built from a clone, with Blood 0.0.19:
+
+```sh
+git clone --branch v0.1.0 https://github.com/parlajs/vena
+cd vena
+blood build vena.compiler.main -o build/vena
+```
+
+The runtime the generated code calls, in your package:
+
+```sh
+blood pkg add github:parlajs/vena@v0.1.0 --path runtime
+blood pkg lock
+```
+
 ## Use
 
-`vena.compiler` reads a `vena.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
+`vena` reads a `vena.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
 
 ```json
 {
@@ -31,11 +48,10 @@ A missing, misspelled or mistyped argument does not compile.
 ```
 
 ```sh
-blood build vena.compiler.main -o build/vena
 ./build/vena example/vena.json
 ```
 
-`format` is `icu` or `mf2`. The generated code calls the Blood package in `runtime/`.
+`format` is `icu` or `mf2`.
 
 - **A key is a function**, a group a namespace, and `sentBy` is `sent_by`. A name that is a Blood keyword gets a `_`.
 - **A message a locale lacks** is the source locale's, with that language's plurals and the page's numbers.
