@@ -1,5 +1,0 @@
-/// What the code parla generates calls: plural categories and integers as text.
-Package {
-    name: "parla"
-    version: "0.1.0"
-}

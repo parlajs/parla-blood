@@ -1,0 +1,291 @@
+namespace parla
+
+/// The impl being written, and what CLDR said so far: reading its tables is most of the work.
+priv struct Writer {
+    b: std.meta.Builder,
+    runtime: std.meta.Def,
+    styles: Vec<Style>,
+    plurals: Vec<Plurals>,
+}
+
+priv struct Style { locale: str, style: IntegerStyle }
+
+priv struct Plurals { locale: str, type: str, rules: u64 }
+
+/// The text being written, in one locale.
+priv struct Scope {
+    /// Writes the numbers.
+    page: str,
+    /// Its rules pick the plurals: borrowed text keeps its own language's.
+    language: str,
+    fields: Vec<Field>,
+}
+
+priv struct Field { name: str, kind: Kind }
+
+/// One of the trait's locales.
+priv struct Target { variant: str, key: str, tag: str }
+
+@derive(Copy) priv enum Format { Icu, Mf2 }
+
+priv fn parse(format: Format, source: str) -> Message fails { Error } {
+    match format { .Icu => parse_icu(source)?, .Mf2 => parse_mf2(source)? }
+}
+
+/// Derives messages from their ICU MessageFormat text.
+@budget(max_steps: 500000000)
+pub fn icu(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Icu) }
+
+/// Derives messages from their MessageFormat 2 text.
+@budget(max_steps: 500000000)
+pub fn mf2(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Mf2) }
+
+priv fn derive(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan {
+    try { plan(s, format)? } catch {
+        std.meta.Refused { field, reason } => std.meta.DerivePlan.Refuse { field, reason },
+    }
+}
+
+priv fn refused(field: str, reason: str) -> std.meta.Refused {
+    std.meta.Refused { field: field.clone(), reason: reason.clone() }
+}
+
+/// The locales of `text`'s second parameter.
+priv fn read_locales(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Target> fails { std.meta.Refused } {
+    let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else {
+        fail refused("", "the locale is an enum")
+    }
+    let targets: Vec<Target> = []
+    for v in variants { targets.push(Target { variant: v.name.clone(), key: locale_key(v.name), tag: locale_tag(v.name) }) }
+    if targets.is_empty() { fail refused("", "the locale has no variants") }
+    targets
+}
+
+priv fn read_fields(s: std.meta.Schema, v: std.meta.Variant) -> Vec<Field> fails { std.meta.Refused } {
+    let fields: Vec<Field> = []
+    for f in v.fields {
+        let kind: Kind = if std.meta.is_str(s, f.ty) { .Text }
+            else if std.meta.ty_node(s, f.ty) is std.meta.TyNode.Scalar { kind: std.meta.Scalar.I64 } { .Integer }
+            else { fail refused(v.name, "${f.name} is neither an i64 nor a str") }
+        fields.push(Field { name: f.name.clone(), kind })
+    }
+    fields
+}
+
+priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { std.meta.Refused } {
+    let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, s.target).shape else {
+        fail refused("", "messages are the variants of an enum")
+    }
+    let fns = std.meta.trait_fns(s)?
+    if fns.len() != 1 || fns[0].params.len() != 2 { fail refused("", "the trait has one function, of a message and a locale") }
+    let std.meta.TyNode.Named { def: locale, .. } = std.meta.ty_node(s, fns[0].params[1].ty) else {
+        fail refused("", "the locale is an enum")
+    }
+    let targets = read_locales(s, locale)?
+    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, styles: [], plurals: [] }
+    let arms: Vec<std.meta.MatchArm> = []
+    for v in variants {
+        let fields = read_fields(s, v)?
+        let messages = read_messages(v, targets, fields, format)?
+        let texts: Vec<std.meta.MatchArm> = []
+        for i in 0..targets.len() {
+            // A locale that lacks the text borrows the first one's.
+            let from: u64 = if messages[i].is_some() { i } else { 0 }
+            let .Some(message) = messages[from] else { fail refused(v.name, "has no text in ${targets[0].key}") }
+            let scope = Scope { page: targets[i].tag.clone(), language: targets[from].tag.clone(), fields: fields.clone() }
+            let body = try { write_message(mut w, scope, message.parts)? } catch {
+                Error { message: why } => fail refused(v.name, "${targets[from].key}: $why"),
+            }
+            let pat = std.meta.push_pat(mut w.b, std.meta.PatNode.Variant { ty: locale, variant: targets[i].variant.clone(), fields: [] })
+            texts.push(std.meta.arm(mut w.b, pat, body))
+        }
+        let by_locale = std.meta.param(mut w.b, 1u32)
+        let body = std.meta.match_expr(mut w.b, by_locale, texts)
+        let pat = std.meta.variant_bind_pat(mut w.b, s.target, v.name, "field_", v.fields)
+        arms.push(std.meta.arm(mut w.b, pat, body))
+    }
+    let message = std.meta.param(mut w.b, 0u32)
+    let body = std.meta.match_expr(mut w.b, message, arms)
+    std.meta.emit_one(w.b, fns[0].name, std.meta.OverflowMode.Default, body)
+}
+
+/// The variant's text in each locale, `.None` where it has none.
+priv fn read_messages(v: std.meta.Variant, targets: Vec<Target>, fields: Vec<Field>, format: Format) -> Vec<Option<Message>> fails { std.meta.Refused } {
+    for attr in v.attrs {
+        let known = false
+        for target in targets { known = known || target.key == attr.key }
+        if !known { fail refused(v.name, "${attr.key} is no locale") }
+    }
+    let messages: Vec<Option<Message>> = []
+    let read: Vec<str> = []
+    for target in targets {
+        if !std.meta.has_attr(v.attrs, target.key)? { messages.push(.None); continue }
+        let source = std.meta.attr_str(v.attrs, target.key, "")?
+        let message = try { parse(format, source)? } catch {
+            Error { message: why } => fail refused(v.name, "${target.key}: $why"),
+        }
+        for variable in message.variables {
+            check_variable(variable, fields) catch { Error { message: why } => fail refused(v.name, "${target.key}: $why") }
+            read.push(variable.name.clone())
+        }
+        messages.push(.Some(message))
+    }
+    for f in fields {
+        if !read.contains(f.name) { fail refused(v.name, "no text reads ${f.name}") }
+    }
+    messages
+}
+
+priv fn check_variable(variable: Variable, fields: Vec<Field>) fails { Error } {
+    let name = variable.name
+    for f in fields {
+        if f.name != name { continue }
+        if variable.kind == .Some(.Integer) && f.kind != .Integer { fail Error { message: "the text reads $name as a number, and it is a str" } }
+        if variable.kind == .Some(.Text) && f.kind != .Text { fail Error { message: "the text reads $name as a string, and it is an i64" } }
+        return
+    }
+    fail Error { message: "the text reads $name, which is no field" }
+}
+
+priv fn read_style(mut w: Writer, locale: str) -> IntegerStyle fails { Error } {
+    for known in w.styles { if known.locale == locale { return known.style.clone() } }
+    let style = integer_style(locale)?
+    w.styles.push(Style { locale: locale.clone(), style: style.clone() })
+    style
+}
+
+priv fn read_rules(mut w: Writer, locale: str, type: str) -> u64 fails { Error } {
+    for known in w.plurals { if known.locale == locale && known.type == type { return known.rules } }
+    let rules = plural_rules(locale, type)?
+    w.plurals.push(Plurals { locale: locale.clone(), type: type.clone(), rules })
+    rules
+}
+
+priv fn call(mut w: Writer, member: str, args: Vec<std.meta.CallArg>) -> std.meta.Expr {
+    let runtime = w.runtime
+    let unit = std.meta.push_ty(mut w.b, std.meta.TyNode.Unit)
+    std.meta.trait_call_typed(mut w.b, runtime, member, [unit], args)
+}
+
+priv fn field_local(mut w: Writer, name: str) -> std.meta.Expr { std.meta.local(mut w.b, "field_$name") }
+
+/// The text itself, or a string that statements add to.
+priv fn write_message(mut w: Writer, scope: Scope, parts: Vec<Part>) -> std.meta.Expr fails { Error } {
+    if parts.is_empty() { return std.meta.str_lit(mut w.b, "") }
+    if parts.len() == 1 && parts[0] is .Text(value) { return std.meta.str_lit(mut w.b, value) }
+    let plurals: Vec<Selector> = []
+    collect_plurals(parts, mut plurals)
+    let out = std.meta.local(mut w.b, "out")
+    let body = write_parts(mut w, scope, parts, out)?
+    let str_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Str)
+    let empty = std.meta.str_lit(mut w.b, "")
+    body = std.meta.let_expr(mut w.b, "out", str_ty, empty, body)
+    for selector in plurals {
+        let rules = std.meta.u64_lit(mut w.b, read_rules(mut w, scope.language, plural_type(selector))?)
+        let value = field_local(mut w, selector.variable)
+        let category = call(mut w, "plural", [std.meta.read_arg(rules), std.meta.read_arg(value)])
+        let u64_ty = std.meta.u64_ty(mut w.b)
+        body = std.meta.let_expr(mut w.b, plural_local(selector), u64_ty, category, body)
+    }
+    body
+}
+
+/// `parts` added to `out`, then `tail`.
+priv fn write_parts(mut w: Writer, scope: Scope, parts: Vec<Part>, tail: std.meta.Expr) -> std.meta.Expr fails { Error } {
+    let stmts: Vec<std.meta.Expr> = []
+    for part in parts { stmts.push(write_part(mut w, scope, part)?) }
+    std.meta.block_tail(mut w.b, stmts, tail)
+}
+
+priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fails { Error } {
+    let out = std.meta.local(mut w.b, "out")
+    match part {
+        .Text(value) => {
+            let text = std.meta.str_lit(mut w.b, value)
+            call(mut w, "push", [std.meta.inout_arg(out), std.meta.read_arg(text)])
+        }
+        .Variable(name) => {
+            let value = field_local(mut w, name)
+            let args: Vec<std.meta.CallArg> = [std.meta.inout_arg(out), std.meta.read_arg(value)]
+            let integer = false
+            for f in scope.fields { integer = integer || (f.name == name && f.kind == .Integer) }
+            if !integer { return call(mut w, "push", args) }
+            let style = read_style(mut w, scope.page)?
+            for text in [style.separator.clone(), style.minus.clone()] {
+                args.push(std.meta.read_arg(std.meta.str_lit(mut w.b, text)))
+            }
+            for size in [style.first, style.rest, style.min_leading] {
+                args.push(std.meta.read_arg(std.meta.u64_lit(mut w.b, size)))
+            }
+            call(mut w, "push_integer", args)
+        }
+        .Choice { selectors, variants } => {
+            // From the last variant, which takes anything, back to the best match.
+            let choice = std.meta.unit(mut w.b)
+            for back in 0..variants.len() {
+                let variant = variants[variants.len() - 1 - back]
+                let done = std.meta.unit(mut w.b)
+                let body = write_parts(mut w, scope, variant.parts, done)?
+                choice = match write_match(mut w, selectors, variant.keys)? {
+                    .Some(when) => std.meta.if_expr(mut w.b, when, body, choice),
+                    .None => body,
+                }
+            }
+            choice
+        }
+    }
+}
+
+priv fn both(mut w: Writer, op: std.meta.BinOp, before: Option<std.meta.Expr>, next: std.meta.Expr) -> Option<std.meta.Expr> {
+    match before { .None => .Some(next), .Some(first) => .Some(std.meta.bin(mut w.b, op, first, next)) }
+}
+
+/// Whether the keys match, `.None` for the variant that takes anything.
+priv fn write_match(mut w: Writer, selectors: Vec<Selector>, keys: Vec<Option<str>>) -> Option<std.meta.Expr> fails { Error } {
+    let all: Option<std.meta.Expr> = .None
+    for i in 0..selectors.len() {
+        if keys[i] is .Some(key) {
+            let one = write_key(mut w, selectors[i], key)?
+            all = both(mut w, std.meta.BinOp.And, all, one)
+        }
+    }
+    all
+}
+
+priv fn write_key(mut w: Writer, selector: Selector, key: str) -> std.meta.Expr fails { Error } {
+    let (value, want) = if by_category(selector, key) {
+        (std.meta.local(mut w.b, plural_local(selector)), std.meta.u64_lit(mut w.b, category_index(key)))
+    } else if selector.by == .Text {
+        (field_local(mut w, selector.variable), std.meta.str_lit(mut w.b, key))
+    } else {
+        let whole = std.text.parse_i64(key) catch { _ => fail Error { message: "the key $key matches no integer" } }
+        (field_local(mut w, selector.variable), std.meta.push_expr(mut w.b, std.meta.ExprNode.LitI64 { value: whole }))
+    }
+    std.meta.bin(mut w.b, std.meta.BinOp.Eq, value, want)
+}
+
+/// The local that holds a plural category.
+priv fn plural_local(selector: Selector) -> str { "${plural_type(selector)}_${selector.variable}" }
+
+priv fn plural_type(selector: Selector) -> str { if selector.by == .Ordinal { "ordinal" } else { "cardinal" } }
+
+/// Whether `selector` compares `key` with a plural category.
+priv fn by_category(selector: Selector, key: str) -> bool {
+    selector.by != .Text && selector.by != .Exact && is_category(key)
+}
+
+/// Every plural category the choices in `parts` ask for, once.
+priv fn collect_plurals(parts: Vec<Part>, mut found: Vec<Selector>) {
+    for part in parts {
+        if part is .Choice { selectors, variants } {
+            for variant in variants {
+                for i in 0..selectors.len() {
+                    if variant.keys[i] is .Some(key) && by_category(selectors[i], key) && !found.contains(selectors[i]) {
+                        found.push(selectors[i].clone())
+                    }
+                }
+                collect_plurals(variant.parts, mut found)
+            }
+        }
+    }
+}

@@ -1,28 +1,27 @@
 # AGENTS.md
 
-Compiles ICU and MF2 catalogs to typed Blood functions. Everything is Blood: no JavaScript or TypeScript.
+Typed, localized messages for Blood: a macro reads ICU and MF2 text while it compiles. Everything but `site/` is Blood.
 
 ## Layout
 
-| Path           |                                                                    |
-| -------------- | ------------------------------------------------------------------ |
-| `compiler/`    | The package `parla.compiler`: a `parla.json` → one `.blood` file   |
-| `runtime/`     | The package `parla`, which the generated code calls                |
-| `tools/cldr/`  | Writes `compiler/cldr_data.blood` from Unicode's JSON              |
-| `example/`     | Catalogs, their generated `messages.blood`, and a `main`           |
-| `conformance/` | Generated code against JavaScript's output, native and WebAssembly |
+| Path           |                                                                         |
+| -------------- | ----------------------------------------------------------------------- |
+| `parla/`       | The package: the derivers, the parsers, CLDR, and what derived code calls |
+| `tools/cldr/`  | Writes `parla/cldr_data.blood` from Unicode's JSON                      |
+| `example/`     | Messages in three languages, and a `main`                               |
+| `conformance/` | Derived code against JavaScript's output, native and WebAssembly        |
+| `refusals/`    | Enums that must not compile, against their errors                       |
+| `site/`        | The docs (Starlight) and the showcase, whose messages run as WebAssembly |
 
 ## Rules
 
-- **Run `./validate.sh` before handing work over.** It generates the code again: commit what changes.
-- **Never hand-edit generated code**: `messages.blood`, `languages.blood`, `numbers.blood`, `cldr_data.blood`.
-- **Generated code that does not compile stops `blood build` too**, as the workspace loads whole: `git checkout` it, then fix the compiler.
-- **Nothing is dropped silently**: what the compiler cannot compile fails, naming the file and the key.
+- **Run `./validate.sh` before handing work over.**
+- **Never hand-edit `parla/cldr_data.blood`.** CLDR is 48.2.0. To update it, clone `unicode-org/cldr-json` at a tag and run
+  `blood run parla.cldr.main -- <clone>/cldr-json parla/cldr_data.blood`.
+- **Nothing is dropped silently**: what a deriver cannot compile it refuses, naming the message and the locale.
+  A new refusal goes in `refusals/`: `./refusals/check.sh --write` writes the errors, so read the diff.
 - **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1 and `Intl` with ICU 78.3: an expectation changes only for what those print.
-- **CLDR is 48.2.0**, the data of that ICU. To update it, clone `unicode-org/cldr-json` at a tag and run
-  `blood run parla.cldr.main -- <clone>/cldr-json compiler/cldr_data.blood`.
-- **Arguments are one trailing struct**, as Blood fills it from named arguments: `items(.En, count: 3)`.
-- **A name that is a keyword gets a `_`**, not `r#`: callers write it without escaping.
-- **The runtime holds what no locale changes**; what one does is generated, only where a message uses it.
-- **Blood is pinned** in `workspace.blood`: a pre-1.0 update may change its syntax.
-- **A release** changes `version` in `runtime/` and `compiler/` and the tag in the README's install commands, then tags `vX.Y.Z`.
+- **The app declares the trait**: only it knows its locales, and a deriver's attributes are a struct.
+- **A derive may use 64 MiB while it compiles**, about 1,000 texts. In `parla/`, keep what runs per text small: a plural rule is a call, not its conditions.
+- **Blood is pinned** in `workspace.blood`: a pre-1.0 update may change its syntax and its macros.
+- **A release** changes `version` in `parla/` and the tag in the install commands of the README and the site, then tags `vX.Y.Z`.

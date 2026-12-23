@@ -1,4 +1,4 @@
-namespace parla.compiler
+namespace parla
 
 priv struct Icu { source: str, at: u64, variables: Vec<Variable> }
 

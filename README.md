@@ -5,76 +5,70 @@
   </picture>
 </h1>
 
-Compiles ICU and MessageFormat 2 catalogs to typed [Blood](https://blood-lang.org) functions: [Parla](https://github.com/parlajs/parla)'s messages for native code and WebAssembly.
+Typed, localized messages for [Blood](https://blood-lang.org), after [Parla](https://github.com/parlajs/parla): a macro reads their ICU or MessageFormat 2 text while it compiles.
 
 > [!WARNING]
-> An experiment. Blood is pre-alpha, so an update of it may break the generated code.
-
-```json
-{ "items": "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}" }
-```
+> An experiment. Blood is pre-alpha, so an update of it may break this package.
 
 ```blood
-messages.cart.items(.En, count: 12345) // 12,345 items
-messages.cart.items(.Pl, count: 12345) // 12 345 produktów
+@derive(app.Messages)
+pub enum Cart {
+    @app.Messages(
+        en: "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
+        it: "{count, plural, =0 {Il carrello è vuoto} one {# articolo} other {# articoli}}",
+    )
+    Items { count: i64 },
+}
+
+Cart.Items { count: 12345 }.text(.It) // 12.345 articoli
 ```
 
-A missing, misspelled or mistyped argument does not compile.
+- **No build step**: no generator, no generated files, no catalogs to load.
+- **A mistake does not compile**: a missing translation, a misspelled variable, a broken plural.
+- **A message is a value**: return it, store it, or make it an error that speaks every language.
 
 ## Install
 
-The compiler, built from a clone, with Blood 0.0.19:
+With Blood 0.0.19:
 
 ```sh
-git clone --branch v0.1.0 https://github.com/parlajs/parla-blood
-cd parla-blood
-blood build parla.compiler.main -o build/parla
-```
-
-The runtime the generated code calls, in your package:
-
-```sh
-blood pkg add github:parlajs/parla-blood@v0.1.0 --path runtime --name parla
+blood pkg add github:parlajs/parla-blood@v0.1.0 --path parla
 blood pkg lock
 ```
 
-## Use
+## Set up
 
-`parla` reads a `parla.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
+Once per app, name its locales:
 
-```json
-{
-  "locales": ["en", "it", "pl"],
-  "source_locale": "en",
-  "out_file": "messages.blood",
-  "blood_namespace": "example.messages",
-  "namespaces": [{ "name": "cart", "format": "icu", "path": "locales/{locale}/cart.json" }]
-}
+```blood
+namespace app
+
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, PtBr }
+
+/// One field per locale. Without a default, a missing text does not compile.
+pub struct Texts { pub en: str, pub it: str, pub pt_br: str = "" }
+
+@deriver(parla.icu, attrs: app.Texts, uses: [parla.Runtime])
+pub trait Messages { fn text(message: Self, locale: Locale) -> str }
 ```
 
-```sh
-./build/parla example/parla.json
-```
+- `parla.mf2` instead of `parla.icu` reads MessageFormat 2, best in raw strings: `r"Hi {$name}"`.
+- A text that a locale lacks is the first locale's, with that language's plurals and the page's numbers.
+- `Locale.from_tag("pt-BR")` and `.tag()` come from `parla.Locale`.
 
-`format` is `icu` or `mf2`.
+## What it reads
 
-- **A key is a function**, a group a namespace, and `sentBy` is `sent_by`. A name that is a Blood keyword gets a `_`.
-- **A message a locale lacks** is the source locale's, with that language's plurals and the page's numbers.
-- **Plural rules and separators** come from CLDR, only for the locales and rules the messages use.
-
-## What it compiles
-
-| Compiled                                     | Refused, for now                  |
+| Read                                         | Refused, for now                  |
 | -------------------------------------------- | --------------------------------- |
 | Text and variables                           | Dates, times, currencies, units   |
-| `:string` selects                            | Markup                            |
+| `select`                                     | Markup                            |
 | Cardinal, ordinal and exact plurals          | `offset`                          |
 | Integers (`i64`), grouped as the locale does | Decimals, and every number option |
 | Locales written with Latin digits            | Other digits, as Persian's        |
 
-The same code runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
-
-Anything refused fails the build of the catalogs, naming the file and the key.
+- Fields are `i64` or `str`, named as the text names them.
+- An enum holds about 1,000 texts, as 125 messages in 8 languages: Blood limits what a macro may use.
+- It runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
 
 ## Develop
 

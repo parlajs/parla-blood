@@ -1,0 +1,58 @@
+namespace parla
+
+/// The error of parsing `source`, or nothing where it parses.
+priv fn refusal(format: Format, source: str) -> str {
+    try { parse(format, source)?; "" } catch { Error { message } => message }
+}
+
+/// Fails the test unless `source` is refused for `reason`.
+priv fn refuses(format: Format, source: str, reason: str) needs { std.test.Asserts } {
+    let got = refusal(format, source)
+    if !got.contains(reason) { std.test.assert_eq(source, got, reason) }
+}
+
+test "refuses the ICU it cannot compile" {
+    refuses(.Icu, "{n, number, ::percent}", "not supported yet")
+    refuses(.Icu, "{n, number, percent}", "not supported yet")
+    refuses(.Icu, "{d, date}", "not supported yet")
+    refuses(.Icu, "<b>x</b>", "tags are not supported yet")
+    refuses(.Icu, "{n, plural, offset:1 other {#}}", "not supported yet")
+}
+
+test "refuses broken ICU" {
+    refuses(.Icu, "{", "needs a name")
+    refuses(.Icu, "{name", "needs")
+    refuses(.Icu, "it '{never closes", "quotes the rest")
+    refuses(.Icu, "{n, plural, one {#}}", "no \"other\"")
+    refuses(.Icu, "{n, plural, single {#} other {#}}", "no plural category")
+    refuses(.Icu, "{n, plural, =x {#} other {#}}", "matches no integer")
+    refuses(.Icu, "{n, select, a {1} a {2} other {3}}", "twice")
+    refuses(.Icu, "{n, select, a {1} other {{n, number}}}", "both as a string and as a number")
+}
+
+test "a brace that closes nothing is ICU text" {
+    let message = parse(.Icu, "a } b")?
+    assert message.parts.len() == 1
+    assert message.parts[0] is .Text { value } && value == "a } b"
+}
+
+test "refuses the MF2 it cannot compile" {
+    refuses(.Mf2, "{$$d :datetime}", ":datetime is not supported yet")
+    refuses(.Mf2, "{$$n :number style=percent}", "option style of :number is not supported yet")
+    refuses(.Mf2, "{$$n :integer minimumFractionDigits=1}", "not supported yet")
+    refuses(.Mf2, "{#b}x{/b}", "markup is not supported yet")
+}
+
+test "refuses broken MF2" {
+    refuses(.Mf2, "{$$name", "\"}\" is missing")
+    refuses(.Mf2, "a } b", "closes nothing")
+    refuses(.Mf2, "{|a}", "not closed")
+    refuses(.Mf2, "\\n", "escapes only")
+    refuses(.Mf2, "{{a}} b", "text follows the message")
+    refuses(.Mf2, ".input {$$n :integer} .input {$$n :integer} {{x}}", "declared twice")
+    refuses(.Mf2, ".match $$n * {{x}}", "needs $$n declared")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n one {{x}}", "a variant of * only")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n * * {{x}}", "more keys")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n 1 {{x}} 1 {{y}} * {{z}}", "the same keys")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n 1.5 {{x}} * {{z}}", "matches no integer")
+}

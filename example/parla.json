@@ -1,7 +1,0 @@
-{
-  "locales": ["en", "it", "pl"],
-  "source_locale": "en",
-  "out_file": "messages.blood",
-  "blood_namespace": "example.messages",
-  "namespaces": [{ "name": "cart", "format": "icu", "path": "locales/{locale}/cart.json" }]
-}

@@ -1,0 +1,5 @@
+/// Typed, localized messages: `@derive` reads their ICU or MessageFormat 2 text while it compiles.
+Package {
+    name: "parla"
+    version: "0.1.0"
+}

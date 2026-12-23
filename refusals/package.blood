@@ -1,0 +1,5 @@
+/// Enums that do not compile, whose errors `validate.sh` compares with `expected.txt`.
+Package {
+    name: "refusals"
+    deps: [Dep { name: "parla" }]
+}

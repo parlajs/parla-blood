@@ -1,4 +1,4 @@
-namespace parla.compiler
+namespace parla
 
 /// Why a catalog cannot be compiled, for the person who writes it.
 pub struct Error { pub message: str }

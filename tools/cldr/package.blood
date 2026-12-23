@@ -1,6 +1,6 @@
-/// Turns Unicode's CLDR JSON into the table the compiler reads.
+/// Turns Unicode's CLDR JSON into the table `parla` reads.
 Package {
     name: "parla.cldr"
     entry: "parla.cldr.main"
-    deps: [Dep { name: "parla.compiler" }]
+    deps: [Dep { name: "parla" }]
 }

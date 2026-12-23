@@ -1,0 +1,163 @@
+/// Unicode's CLDR 48.2.0, as `tools/cldr` writes it: do not edit.
+namespace parla
+
+/// Type and `plural_category` rules, after the locales that share them.
+pub const PLURALS: str = """
+af an asa ast az bal bem bez bg brx ce cgg chr ckb da de dv ee el en eo et eu fi fo fur fy gl gsw ha haw hu ia ie io jgo jmc ka kaj kcg kk kkj kl ks ksb ku ky lb lg lij mas mgo ml mn mr nah nb nd ne nl nn nnh no nr ny nyn om or os pap ps rm rof rwk saq sc sd sdh seh sn so sq ss ssy st sv sw syr ta te teo tig tk tn tr ts ug ur uz ve vo vun wae xh xog yi	cardinal	0
+ak bho csw guw ln mg nso pa ti wa	cardinal	1
+am as bn doi fa gu hi kn kok kok-Latn pcm zu	cardinal	2
+ar ars	cardinal	3
+be ru uk	cardinal	4
+blo cv ksh	cardinal	5
+bm bo dz hnj id ig ii ja jbo jv jw kde kea km ko lkt lo ms my nqo osa sah ses sg su th to tpi und vi wo yo yue zh	cardinal	6
+br	cardinal	7
+bs hr sh sr	cardinal	8
+ca es it lld pt-PT scn vec	cardinal	9
+ceb fil tl	cardinal	10
+cs sk	cardinal	11
+cy	cardinal	12
+dsb hsb sl	cardinal	13
+ff hy kab si	cardinal	14
+fr	cardinal	15
+ga	cardinal	16
+gd	cardinal	17
+gv	cardinal	18
+he iu naq sat se sma smi smj smn sms	cardinal	19
+is mk	cardinal	20
+kw	cardinal	21
+lag	cardinal	22
+lt	cardinal	23
+lv prg	cardinal	24
+mo ro	cardinal	25
+mt	cardinal	26
+pl	cardinal	27
+pt	cardinal	28
+sgs	cardinal	29
+shi	cardinal	30
+tzm	cardinal	31
+af am an ar ast bg bs ce cs cv da de dsb el es et eu fa fi fy gl gsw he hr hsb ia id ie is ja km kn ko ky lt lv ml mn my nb nl no pa pl prg ps pt ru sd sh si sk sl sr sw ta te th tpi tr und ur uz yue zh zu	ordinal	6
+as bn	ordinal	32
+az	ordinal	33
+bal fil fr ga hy lo mo ms ro tl vi	ordinal	0
+be	ordinal	34
+blo	ordinal	35
+ca	ordinal	36
+cy	ordinal	37
+en	ordinal	38
+gd	ordinal	39
+gu hi	ordinal	40
+hu	ordinal	41
+it lld sc vec	ordinal	42
+ka	ordinal	43
+kk	ordinal	44
+kok kok-Latn mr	ordinal	45
+kw	ordinal	46
+lij scn	ordinal	47
+mk	ordinal	48
+ne	ordinal	49
+or	ordinal	50
+sq	ordinal	51
+sv	ordinal	52
+tk	ordinal	53
+uk	ordinal	54
+"""
+
+/// Digits, separator, minus, first group, other groups and leading digits, after the locales. A
+/// locale that writes as its parent is left out.
+pub const NUMBERS: str = """
+aa ab ak am an ann apc arn asa bal bem bew bez blt bm bo bqi bss byn cad cch ce ceb cgg cho chr cic co cop csw cu cy dav doi dv ebu en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-SV es-US fil frr ga gaa gd gez gn guz gv ha ha-Arab-SD haw ig ii io iu ja jbo jmc kaa kaj kam kcg kde kek ken ki kk-Arab kln km kn ko kpe ks-Deva ksb ku-Arab kw la lag lg lkt ltg luo luy lzz mai mas mdf mer mg mgo mhn mi mic mn mn-Mong-MN moh ms mt mus myv naq nd nso nus nv ny nyn oka om osa pap pcm pi pis qu quc rhg rhg-Rohg-BD rif rof rwk saq sbp sd-Deva sgs shn si sid skr sma smj sms sn so ssy st suz sw syr ta-MY ta-SG teo th ti tig to tpi trv trw ug und vai vo vun wa wal wbp xog yi yo yue yue-Hant-CN yue-Hant-MO za zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zh-Hant-HK zh-Hant-MO zh-Hant-MY zu	latn	,	-	3	3	1
+af agq ba bas blo br bua cs cv de-AT dje dua dyo en-CZ en-EE en-FI en-HU en-LT en-LV en-NO en-PT en-SE en-SK en-UA en-ZA es-CR ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CA ht kab kea khq kk ksf ky mfe nmg nr oc os prg pt-AO ru sah ses shi sk smn ss szl tg tk ts tt twq tyv tzm uk uz ve xh yav zgh	latn	\u{a0}	-	3	3	1
+ar he ur	latn	,	\u{200e}-	3	3	1
+ar-BH ar-DJ ar-EG ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-YE sd sdh	arab	٬	\u{61c}-	3	3	1
+ar-DZ ar-LY ar-MA ar-TN	latn	.	\u{200e}-	3	3	1
+as bn	beng	,	-	3	2	1
+ast az bs ca ca-ES-valencia da de dsb el en-AT en-BE en-DE en-DK en-ES en-ID en-IT en-NL en-PL en-RO en-SI es-AR es-BO es-CL es-CO es-EC es-PY es-UY es-VE fr-LU fr-MA fur fy gl hsb id is jgo jv kgp kkj kl ku ku-Latn-IQ ku-Latn-SY lb lij lld ln lo lu mgh mk ms-Arab-BN ms-BN ms-ID mua nds nl nnh pms pt qu-BO rn ro rw sc scn seh sg sr sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn-BA sr-Latn-ME sr-Latn-XK su sw-CD tr vi vmw wo yrl	latn	.	-	3	3	1
+az-Arab bgn ks lrc mzn pa-Arab ps ur-IN uz-Arab	arabext	٬	\u{200e}-\u{200e}	3	3	1
+be bg hu hy ie ka lv pl pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-PT pt-ST pt-TL ru-UA sq	latn	\u{a0}	-	3	3	2
+bgc bho raj sat-Deva	deva	,	-	3	3	1
+brx en-IN gu hi kok kxv ml or pa ta te xnr	latn	,	-	3	2	1
+ccp	cakm	,	-	3	2	1
+ckb	arab	٬	\u{200f}-	3	3	1
+de-CH de-LI en-CH fr-CH lmo tn wae	latn	'	-	3	3	1
+dz	tibt	,	-	3	2	1
+ee	latn	,	-	3	3	3
+en-FR en-GE eo fr rm vec	latn	\u{202f}	-	3	3	1
+es ia it	latn	.	-	3	3	2
+et	latn	\u{a0}	−	3	3	2
+eu fo hr	latn	.	−	3	3	1
+fa	arabext	٬	\u{200e}−	3	3	1
+ff-Adlm	adlm	⹁	-	3	3	1
+fi ksh lt nb nn no se sv	latn	\u{a0}	−	3	3	1
+gsw	latn	'	−	3	3	1
+hnj mww	hmnp	,	-	3	3	1
+it-CH	latn	'	-	3	3	2
+mni	beng	,	-	3	3	1
+mni-Mtei	mtei	,	-	3	3	1
+mr ne sa	deva	,	-	3	2	1
+my	mymr	,	-	3	3	1
+nqo	nkoo	،	-	3	3	1
+sat	olck	,	-	3	3	1
+sl	latn	.	−	3	3	2
+tok	latn	\u{a0}	-	2	2	1
+"""
+
+/// The category of an integer without its sign, as its `category_index`.
+pub fn plural_category(rules: u64, n: u64) -> u64 {
+    match rules {
+        0 => if n == 1 { 1 } else { 5 },
+        1 => if n <= 1 { 1 } else { 5 },
+        2 => if n == 0 || n == 1 { 1 } else { 5 },
+        3 => if n == 0 { 0 } else if n == 1 { 1 } else if n == 2 { 2 } else if (n % 100 >= 3 && n % 100 <= 10) { 3 } else if (n % 100 >= 11 && n % 100 <= 99) { 4 } else { 5 },
+        4 => if n % 10 == 1 && !(n % 100 == 11) { 1 } else if (n % 10 >= 2 && n % 10 <= 4) && !((n % 100 >= 12 && n % 100 <= 14)) { 3 } else if n % 10 == 0 || (n % 10 >= 5 && n % 10 <= 9) || (n % 100 >= 11 && n % 100 <= 14) { 4 } else { 5 },
+        5 => if n == 0 { 0 } else if n == 1 { 1 } else { 5 },
+        6 => 5,
+        7 => if n % 10 == 1 && !((n % 100 == 11 || n % 100 == 71 || n % 100 == 91)) { 1 } else if n % 10 == 2 && !((n % 100 == 12 || n % 100 == 72 || n % 100 == 92)) { 2 } else if ((n % 10 >= 3 && n % 10 <= 4) || n % 10 == 9) && !(((n % 100 >= 10 && n % 100 <= 19) || (n % 100 >= 70 && n % 100 <= 79) || (n % 100 >= 90 && n % 100 <= 99))) { 3 } else if !(n == 0) && n % 1000000 == 0 { 4 } else { 5 },
+        8 => if n % 10 == 1 && !(n % 100 == 11) { 1 } else if (n % 10 >= 2 && n % 10 <= 4) && !((n % 100 >= 12 && n % 100 <= 14)) { 3 } else { 5 },
+        9 => if n == 1 { 1 } else if !(n == 0) && n % 1000000 == 0 { 4 } else { 5 },
+        10 => if (n == 1 || n == 2 || n == 3) || !((n % 10 == 4 || n % 10 == 6 || n % 10 == 9)) { 1 } else { 5 },
+        11 => if n == 1 { 1 } else if (n >= 2 && n <= 4) { 3 } else { 5 },
+        12 => if n == 0 { 0 } else if n == 1 { 1 } else if n == 2 { 2 } else if n == 3 { 3 } else if n == 6 { 4 } else { 5 },
+        13 => if n % 100 == 1 { 1 } else if n % 100 == 2 { 2 } else if (n % 100 >= 3 && n % 100 <= 4) { 3 } else { 5 },
+        14 => if (n == 0 || n == 1) { 1 } else { 5 },
+        15 => if (n == 0 || n == 1) { 1 } else if !(n == 0) && n % 1000000 == 0 { 4 } else { 5 },
+        16 => if n == 1 { 1 } else if n == 2 { 2 } else if (n >= 3 && n <= 6) { 3 } else if (n >= 7 && n <= 10) { 4 } else { 5 },
+        17 => if (n == 1 || n == 11) { 1 } else if (n == 2 || n == 12) { 2 } else if ((n >= 3 && n <= 10) || (n >= 13 && n <= 19)) { 3 } else { 5 },
+        18 => if n % 10 == 1 { 1 } else if n % 10 == 2 { 2 } else if (n % 100 == 0 || n % 100 == 20 || n % 100 == 40 || n % 100 == 60 || n % 100 == 80) { 3 } else { 5 },
+        19 => if n == 1 { 1 } else if n == 2 { 2 } else { 5 },
+        20 => if n % 10 == 1 && !(n % 100 == 11) { 1 } else { 5 },
+        21 => if n == 0 { 0 } else if n == 1 { 1 } else if (n % 100 == 2 || n % 100 == 22 || n % 100 == 42 || n % 100 == 62 || n % 100 == 82) || n % 1000 == 0 && ((n % 100000 >= 1000 && n % 100000 <= 20000) || n % 100000 == 40000 || n % 100000 == 60000 || n % 100000 == 80000) || !(n == 0) && n % 1000000 == 100000 { 2 } else if (n % 100 == 3 || n % 100 == 23 || n % 100 == 43 || n % 100 == 63 || n % 100 == 83) { 3 } else if !(n == 1) && (n % 100 == 1 || n % 100 == 21 || n % 100 == 41 || n % 100 == 61 || n % 100 == 81) { 4 } else { 5 },
+        22 => if n == 0 { 0 } else if (n == 0 || n == 1) && !(n == 0) { 1 } else { 5 },
+        23 => if n % 10 == 1 && !((n % 100 >= 11 && n % 100 <= 19)) { 1 } else if (n % 10 >= 2 && n % 10 <= 9) && !((n % 100 >= 11 && n % 100 <= 19)) { 3 } else { 5 },
+        24 => if n % 10 == 0 || (n % 100 >= 11 && n % 100 <= 19) { 0 } else if n % 10 == 1 && !(n % 100 == 11) { 1 } else { 5 },
+        25 => if n == 1 { 1 } else if n == 0 || !(n == 1) && (n % 100 >= 1 && n % 100 <= 19) { 3 } else { 5 },
+        26 => if n == 1 { 1 } else if n == 2 { 2 } else if n == 0 || (n % 100 >= 3 && n % 100 <= 10) { 3 } else if (n % 100 >= 11 && n % 100 <= 19) { 4 } else { 5 },
+        27 => if n == 1 { 1 } else if (n % 10 >= 2 && n % 10 <= 4) && !((n % 100 >= 12 && n % 100 <= 14)) { 3 } else if !(n == 1) && n % 10 <= 1 || (n % 10 >= 5 && n % 10 <= 9) || (n % 100 >= 12 && n % 100 <= 14) { 4 } else { 5 },
+        28 => if n <= 1 { 1 } else if !(n == 0) && n % 1000000 == 0 { 4 } else { 5 },
+        29 => if n % 10 == 1 && !(n % 100 == 11) { 1 } else if n == 2 { 2 } else if !(n == 2) && (n % 10 >= 2 && n % 10 <= 9) && !((n % 100 >= 11 && n % 100 <= 19)) { 3 } else { 5 },
+        30 => if n == 0 || n == 1 { 1 } else if (n >= 2 && n <= 10) { 3 } else { 5 },
+        31 => if n <= 1 || (n >= 11 && n <= 99) { 1 } else { 5 },
+        32 => if (n == 1 || n == 5 || n == 7 || n == 8 || n == 9 || n == 10) { 1 } else if (n == 2 || n == 3) { 2 } else if n == 4 { 3 } else if n == 6 { 4 } else { 5 },
+        33 => if (n % 10 == 1 || n % 10 == 2 || n % 10 == 5 || n % 10 == 7 || n % 10 == 8) || (n % 100 == 20 || n % 100 == 50 || n % 100 == 70 || n % 100 == 80) { 1 } else if (n % 10 == 3 || n % 10 == 4) || (n % 1000 == 100 || n % 1000 == 200 || n % 1000 == 300 || n % 1000 == 400 || n % 1000 == 500 || n % 1000 == 600 || n % 1000 == 700 || n % 1000 == 800 || n % 1000 == 900) { 3 } else if n == 0 || n % 10 == 6 || (n % 100 == 40 || n % 100 == 60 || n % 100 == 90) { 4 } else { 5 },
+        34 => if (n % 10 == 2 || n % 10 == 3) && !((n % 100 == 12 || n % 100 == 13)) { 3 } else { 5 },
+        35 => if n == 0 { 0 } else if n == 1 { 1 } else if (n == 2 || n == 3 || n == 4 || n == 5 || n == 6) { 3 } else { 5 },
+        36 => if (n == 1 || n == 3) { 1 } else if n == 2 { 2 } else if n == 4 { 3 } else { 5 },
+        37 => if (n == 0 || n == 7 || n == 8 || n == 9) { 0 } else if n == 1 { 1 } else if n == 2 { 2 } else if (n == 3 || n == 4) { 3 } else if (n == 5 || n == 6) { 4 } else { 5 },
+        38 => if n % 10 == 1 && !(n % 100 == 11) { 1 } else if n % 10 == 2 && !(n % 100 == 12) { 2 } else if n % 10 == 3 && !(n % 100 == 13) { 3 } else { 5 },
+        39 => if (n == 1 || n == 11) { 1 } else if (n == 2 || n == 12) { 2 } else if (n == 3 || n == 13) { 3 } else { 5 },
+        40 => if n == 1 { 1 } else if (n == 2 || n == 3) { 2 } else if n == 4 { 3 } else if n == 6 { 4 } else { 5 },
+        41 => if (n == 1 || n == 5) { 1 } else { 5 },
+        42 => if (n == 11 || n == 8 || n == 80 || n == 800) { 4 } else { 5 },
+        43 => if n == 1 { 1 } else if n == 0 || ((n % 100 >= 2 && n % 100 <= 20) || n % 100 == 40 || n % 100 == 60 || n % 100 == 80) { 4 } else { 5 },
+        44 => if n % 10 == 6 || n % 10 == 9 || n % 10 == 0 && !(n == 0) { 4 } else { 5 },
+        45 => if n == 1 { 1 } else if (n == 2 || n == 3) { 2 } else if n == 4 { 3 } else { 5 },
+        46 => if (n >= 1 && n <= 4) || ((n % 100 >= 1 && n % 100 <= 4) || (n % 100 >= 21 && n % 100 <= 24) || (n % 100 >= 41 && n % 100 <= 44) || (n % 100 >= 61 && n % 100 <= 64) || (n % 100 >= 81 && n % 100 <= 84)) { 1 } else if n == 5 || n % 100 == 5 { 4 } else { 5 },
+        47 => if (n == 11 || n == 8 || (n >= 80 && n <= 89) || (n >= 800 && n <= 899)) { 4 } else { 5 },
+        48 => if n % 10 == 1 && !(n % 100 == 11) { 1 } else if n % 10 == 2 && !(n % 100 == 12) { 2 } else if (n % 10 == 7 || n % 10 == 8) && !((n % 100 == 17 || n % 100 == 18)) { 4 } else { 5 },
+        49 => if (n >= 1 && n <= 4) { 1 } else { 5 },
+        50 => if (n == 1 || n == 5 || (n >= 7 && n <= 9)) { 1 } else if (n == 2 || n == 3) { 2 } else if n == 4 { 3 } else if n == 6 { 4 } else { 5 },
+        51 => if n == 1 { 1 } else if n % 10 == 4 && !(n % 100 == 14) { 4 } else { 5 },
+        52 => if (n % 10 == 1 || n % 10 == 2) && !((n % 100 == 11 || n % 100 == 12)) { 1 } else { 5 },
+        53 => if (n % 10 == 6 || n % 10 == 9) || n == 10 { 3 } else { 5 },
+        _ => if n % 10 == 3 && !(n % 100 == 13) { 3 } else { 5 },
+    }
+}

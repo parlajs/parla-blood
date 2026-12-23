@@ -1,0 +1,14 @@
+BrokenIcu: Hello: en: ICU needs "}" or "," after {name, at 8
+BrokenMf2: Hello: en: MF2 "}" is missing, at 9
+Missing: Missing field Hello omits required key en
+NoSuchNumbers: Count: tlh: CLDR has no numbers for tlh
+NoSuchPlurals: Count: tlh: CLDR has no cardinal plurals for tlh
+NotANumber: Items: en: the text reads count as a number, and it is a str
+NotAString: Whose: en: the text reads who as a string, and it is an i64
+NotAnEnum: messages are the variants of an enum
+OtherType: Done: ok is neither an i64 nor a str
+UnknownLocale: Hello: fr is no locale
+UnknownVariable: Hello: it: the text reads nome, which is no field
+Unread: Hello: no text reads name
+Unsupported: On: en: ICU date is not supported yet, at 10
+Untranslated: Hello: has no text in en

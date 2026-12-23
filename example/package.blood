@@ -1,4 +1,4 @@
-/// The catalogs in `locales/`, compiled as `parla.json` says, and read by `main.blood`.
+/// Localized messages, and a `main` that prints them.
 Package {
     name: "example"
     entry: "example.main"

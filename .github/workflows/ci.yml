@@ -57,10 +57,6 @@ jobs:
         name: Validate, natively and in WebAssembly
         run: ./validate.sh
 
-      - &generated
-        name: Generated code is up to date
-        run: git diff --exit-code
-
   # Not in CI OK's needs: GitHub often has no macOS runner to give
   test-macos:
     name: Test on macOS
@@ -84,7 +80,6 @@ jobs:
           echo "BLOOD_CC=$(brew --prefix llvm@20)/bin/clang" >> "${GITHUB_ENV}"
 
       - *validate
-      - *generated
 
   github-actions-audit:
     name: GitHub Actions audit

@@ -1,0 +1,47 @@
+namespace refusals
+
+@derive(Copy, parla.Locale) pub enum Locale { En, It }
+
+/// `fr` has no variant in `Locale`.
+pub struct Texts { pub en: str, pub it: str = "", pub fr: str = "" }
+
+@deriver(parla.icu, attrs: refusals.Texts, uses: [parla.Runtime])
+pub trait Icu { fn text(message: Self, locale: Locale) -> str }
+
+@deriver(parla.mf2, attrs: refusals.Texts, uses: [parla.Runtime])
+pub trait Mf2 { fn text(message: Self, locale: Locale) -> str }
+
+@derive(refusals.Icu) pub enum Missing { @refusals.Icu(it: "Ciao") Hello }
+
+@derive(refusals.Icu) pub enum Untranslated { Hello }
+
+@derive(refusals.Icu) pub enum UnknownLocale { @refusals.Icu(en: "Hi", fr: "Salut") Hello }
+
+@derive(refusals.Icu) pub enum UnknownVariable { @refusals.Icu(en: "Hi {name}", it: "Ciao {nome}") Hello { name: str } }
+
+@derive(refusals.Icu) pub enum Unread { @refusals.Icu(en: "Hi") Hello { name: str } }
+
+@derive(refusals.Icu) pub enum NotANumber { @refusals.Icu(en: "{count, plural, other {#}}") Items { count: str } }
+
+@derive(refusals.Icu) pub enum NotAString { @refusals.Icu(en: "{who, select, she {her} other {them}}") Whose { who: i64 } }
+
+@derive(refusals.Icu) pub enum OtherType { @refusals.Icu(en: "{ok}") Done { ok: bool } }
+
+@derive(refusals.Icu) pub enum BrokenIcu { @refusals.Icu(en: "Hi {name") Hello { name: str } }
+
+@derive(refusals.Mf2) pub enum BrokenMf2 { @refusals.Mf2(en: r"Hi {$name") Hello { name: str } }
+
+@derive(refusals.Icu) pub enum Unsupported { @refusals.Icu(en: "{day, date}") On { day: str } }
+
+@derive(refusals.Icu) pub struct NotAnEnum { pub name: str }
+
+@derive(Copy, parla.Locale) pub enum Klingon { Tlh }
+
+pub struct KlingonTexts { pub tlh: str }
+
+@deriver(parla.icu, attrs: refusals.KlingonTexts, uses: [parla.Runtime])
+pub trait KlingonMessages { fn text(message: Self, locale: Klingon) -> str }
+
+@derive(refusals.KlingonMessages) pub enum NoSuchPlurals { @refusals.KlingonMessages(tlh: "{n, plural, one {1} other {2}}") Count { n: i64 } }
+
+@derive(refusals.KlingonMessages) pub enum NoSuchNumbers { @refusals.KlingonMessages(tlh: "{n, number}") Count { n: i64 } }

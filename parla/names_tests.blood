@@ -1,0 +1,18 @@
+namespace parla
+
+@derive(Copy, Eq, Locale) priv enum Sample { En, PtBr, ZhHantTw, Es419, Is, Fil }
+
+test "a locale's name gives its tag and its key" {
+    assert locale_tag("ZhHantTw") == "zh-Hant-TW"
+    assert locale_key("ZhHantTw") == "zh_hant_tw"
+    assert locale_key("Es419") == "es_419"
+    assert locale_key("Is") == "is_"
+}
+
+test "a derived locale reads and writes its tag" {
+    assert Sample.PtBr.tag() == "pt-BR"
+    assert Sample.Es419.tag() == "es-419"
+    assert Sample.Fil.tag() == "fil"
+    assert Sample.from_tag("zh-Hant-TW") == .Some(.ZhHantTw)
+    assert Sample.from_tag("pt") == .None
+}

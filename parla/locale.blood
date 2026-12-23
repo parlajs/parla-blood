@@ -1,0 +1,43 @@
+namespace parla
+
+/// The BCP 47 tags of an enum of locales: `PtBr` is `pt-BR`.
+@deriver(parla.derive_locale)
+pub trait Locale {
+    fn tag(locale: Self) -> str
+    /// The locale whose tag is exactly `tag`.
+    fn from_tag(tag: str) -> Option<Self>
+}
+
+@budget(max_steps: 50000000)
+pub fn derive_locale(s: std.meta.Schema) -> std.meta.DerivePlan {
+    let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, s.target).shape else {
+        return std.meta.DerivePlan.Refuse { field: "", reason: "locales are the variants of an enum" }
+    }
+    let b = std.meta.builder(s)
+    let target = s.target
+    let tags: Vec<std.meta.MatchArm> = []
+    let locales: Vec<std.meta.MatchArm> = []
+    for v in variants {
+        if !v.fields.is_empty() {
+            return std.meta.DerivePlan.Refuse { field: v.name.clone(), reason: "a locale has no fields" }
+        }
+        let name = v.name
+        let pat = std.meta.push_pat(mut b, std.meta.PatNode.Variant { ty: target, variant: name.clone(), fields: [] })
+        let tag = std.meta.str_lit(mut b, locale_tag(name))
+        tags.push(std.meta.arm(mut b, pat, tag))
+        let text = std.meta.str_pat(mut b, locale_tag(name))
+        let locale = quote { std.Option.Some { value: $target.$name {} } }
+        locales.push(std.meta.arm(mut b, text, locale))
+    }
+    let rest = std.meta.wild_pat(mut b)
+    let none = quote { std.Option.None }
+    locales.push(std.meta.arm(mut b, rest, none))
+    let locale = std.meta.param(mut b, 0u32)
+    let tag = std.meta.param(mut b, 0u32)
+    let tag_body = std.meta.match_expr(mut b, locale, tags)
+    let from_tag_body = std.meta.match_expr(mut b, tag, locales)
+    std.meta.emit(b, [
+        std.meta.ImplFn { name: "tag", overflow: std.meta.OverflowMode.Default, body: tag_body },
+        std.meta.ImplFn { name: "from_tag", overflow: std.meta.OverflowMode.Default, body: from_tag_body },
+    ])
+}

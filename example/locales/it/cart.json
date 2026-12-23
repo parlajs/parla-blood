@@ -1,9 +1,0 @@
-{
-  "title": "Il tuo carrello",
-  "greeting": "Ciao {name}!",
-  "items": "{count, plural, =0 {Il carrello è vuoto} one {# articolo} other {# articoli}}",
-  "place": "{rank, selectordinal, many {L’#º} other {Il #º}} in fila",
-  "shipping": {
-    "sentBy": "{gender, select, female {Lei ha spedito} male {Lui ha spedito} other {Hanno spedito}} {count, plural, one {# pacco} other {# pacchi}}"
-  }
-}

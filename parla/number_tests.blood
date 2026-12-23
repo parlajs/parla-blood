@@ -4,6 +4,12 @@ priv fn western(min_leading: u64) -> IntegerStyle {
     IntegerStyle { separator: ".", minus: "-", first: 3, rest: 3, min_leading }
 }
 
+priv fn integer(value: i64, style: IntegerStyle) -> str {
+    let out = ""
+    Runtime.push_integer<()>(mut out, value, style.separator, style.minus, style.first, style.rest, style.min_leading)
+    out
+}
+
 test "groups by three" {
     assert integer(0, western(1)) == "0"
     assert integer(999, western(1)) == "999"

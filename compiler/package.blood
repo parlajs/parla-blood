@@ -1,6 +1,0 @@
-/// Compiles ICU and MessageFormat 2 catalogs to typed Blood functions.
-Package {
-    name: "parla.compiler"
-    version: "0.1.0"
-    entry: "parla.compiler.main"
-}

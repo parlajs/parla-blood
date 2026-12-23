@@ -1,0 +1,11 @@
+namespace example
+
+test "a text a locale lacks is the first locale's, with that language's plurals" {
+    assert Cart.Place { rank: 3 }.text(.Pl) == "3rd in line"
+}
+
+test "a message is a value" {
+    let same: Vec<Cart> = [.Items { count: 2 }, .Title]
+    assert same[0].text(.Pl) == "2 produkty"
+    assert same[1].text(.It) == "Il tuo carrello"
+}

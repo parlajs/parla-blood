@@ -1,0 +1,47 @@
+namespace parla
+
+/// What derived messages call: name it in the trait's `uses`.
+pub trait Runtime {
+    /// The plural category of `value`, as its `category_index`.
+    fn plural(rules: u64, value: i64) -> u64
+    fn push(mut out: str, text: str)
+    fn push_integer(mut out: str, value: i64, separator: str, minus: str, first: u64, rest: u64, min_leading: u64)
+}
+
+/// How a locale writes an integer. Groups are sized from the right.
+pub struct IntegerStyle {
+    pub separator: str,
+    pub minus: str,
+    pub first: u64,
+    pub rest: u64,
+    /// Digits needed before the first separator: Italian writes 1000, but 10.000.
+    pub min_leading: u64,
+}
+
+/// `value` without its sign.
+pub fn magnitude(value: i64) -> u64 {
+    // Negating the lowest i64 would trap.
+    if value < 0 { (-(value + 1)).to_u64() + 1 } else { value.to_u64() }
+}
+
+impl Runtime for () {
+    fn plural(rules: u64, value: i64) -> u64 { plural_category(rules, magnitude(value)) }
+
+    fn push(mut out: str, text: str) { out.push(text) }
+
+    /// Adds `value` as an `IntegerStyle` writes it, whose fields these are.
+    fn push_integer(mut out: str, value: i64, separator: str, minus: str, first: u64, rest: u64, min_leading: u64) {
+        let digits = "${magnitude(value)}"
+        let len = digits.len()
+        if value < 0 { out.push(minus) }
+        if len < first + min_leading {
+            out.push(digits)
+            return
+        }
+        for i in 0..len {
+            let left = len - i
+            if i > 0 && left >= first && (left - first) % rest == 0 { out.push(separator) }
+            out.push(digits[i..i + 1])
+        }
+    }
+}
