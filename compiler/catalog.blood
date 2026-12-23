@@ -1,4 +1,4 @@
-namespace vena.compiler
+namespace rossetto.compiler
 
 /// The configuration file. Its paths start from its folder.
 @derive(std.Json) pub struct Config {

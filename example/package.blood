@@ -1,6 +1,6 @@
-/// The catalogs in `locales/`, compiled as `vena.json` says, and read by `main.blood`.
+/// The catalogs in `locales/`, compiled as `rossetto.json` says, and read by `main.blood`.
 Package {
     name: "example"
     entry: "example.main"
-    deps: [Dep { name: "vena" }]
+    deps: [Dep { name: "rossetto" }]
 }

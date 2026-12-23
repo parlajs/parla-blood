@@ -1,5 +1,5 @@
-/// What the code vena generates calls: plural categories and integers as text.
+/// What the code rossetto generates calls: plural categories and integers as text.
 Package {
-    name: "vena"
+    name: "rossetto"
     version: "0.1.0"
 }

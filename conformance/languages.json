@@ -110,7 +110,7 @@
   ],
   "source_locale": "af",
   "out_file": "languages.blood",
-  "blood_namespace": "vena.conformance.languages",
+  "blood_namespace": "rossetto.conformance.languages",
   "namespaces": [
     {
       "name": "plurals",

@@ -1,4 +1,4 @@
-namespace vena
+namespace rossetto
 
 /// CLDR's plural categories.
 @derive(Copy, Eq) pub enum Category { Zero, One, Two, Few, Many, Other }

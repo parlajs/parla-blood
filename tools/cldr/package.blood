@@ -1,6 +1,6 @@
 /// Turns Unicode's CLDR JSON into the table the compiler reads.
 Package {
-    name: "vena.cldr"
-    entry: "vena.cldr.main"
-    deps: [Dep { name: "vena.compiler" }]
+    name: "rossetto.cldr"
+    entry: "rossetto.cldr.main"
+    deps: [Dep { name: "rossetto.compiler" }]
 }

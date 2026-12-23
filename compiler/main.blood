@@ -1,15 +1,15 @@
-namespace vena.compiler
+namespace rossetto.compiler
 
-/// `vena.compiler [vena.json]` writes the configuration's Blood file.
+/// `rossetto.compiler [rossetto.json]` writes the configuration's Blood file.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     let args = std.os.args()
     if args.len() > 1 {
-        std.sys.Stdio.eprintln("usage: vena.compiler [CONFIG], vena.json by default")
+        std.sys.Stdio.eprintln("usage: rossetto.compiler [CONFIG], rossetto.json by default")
         return 2
     }
-    let path = if args.is_empty() { "vena.json" } else { args[0].clone() }
+    let path = if args.is_empty() { "rossetto.json" } else { args[0].clone() }
     try { generate(path)?; 0 } catch {
-        Error { message } => { std.sys.Stdio.eprintln("vena: $message"); 1 }
+        Error { message } => { std.sys.Stdio.eprintln("rossetto: $message"); 1 }
     }
 }
 

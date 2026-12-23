@@ -33,7 +33,7 @@
   ],
   "source_locale": "ak",
   "out_file": "numbers.blood",
-  "blood_namespace": "vena.conformance.numbers",
+  "blood_namespace": "rossetto.conformance.numbers",
   "namespaces": [
     {
       "name": "amounts",

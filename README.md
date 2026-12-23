@@ -1,4 +1,4 @@
-# vena
+# rossetto
 
 Compiles ICU and MessageFormat 2 catalogs to typed [Blood](https://blood-lang.org) functions: [Parla](https://github.com/parlajs/parla)'s messages for native code and WebAssembly.
 
@@ -21,21 +21,21 @@ A missing, misspelled or mistyped argument does not compile.
 The compiler, built from a clone, with Blood 0.0.19:
 
 ```sh
-git clone --branch v0.1.0 https://github.com/parlajs/vena
-cd vena
-blood build vena.compiler.main -o build/vena
+git clone --branch v0.1.0 https://github.com/parlajs/rossetto
+cd rossetto
+blood build rossetto.compiler.main -o build/rossetto
 ```
 
 The runtime the generated code calls, in your package:
 
 ```sh
-blood pkg add github:parlajs/vena@v0.1.0 --path runtime --name vena
+blood pkg add github:parlajs/rossetto@v0.1.0 --path runtime --name rossetto
 blood pkg lock
 ```
 
 ## Use
 
-`vena` reads a `vena.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
+`rossetto` reads a `rossetto.json`, whose paths start from its folder, and writes one Blood file ([example](example)):
 
 ```json
 {
@@ -48,7 +48,7 @@ blood pkg lock
 ```
 
 ```sh
-./build/vena example/vena.json
+./build/rossetto example/rossetto.json
 ```
 
 `format` is `icu` or `mf2`.
