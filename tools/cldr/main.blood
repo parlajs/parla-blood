@@ -28,6 +28,7 @@ priv fn write_table(root: str, out_file: str) needs { std.sys.Fs } fails { Error
     out.push("\"\"\"\n\n/// The category of an integer without its sign, as its `category_index`.\npub fn plural_category(rules: u64, n: u64) -> u64 {\n    match rules {\n")
     for i in 0..rules.codes.len() - 1 { out.push("        $i => ${rules.codes[i]},\n") }
     out.push("        _ => ${rules.codes[rules.codes.len() - 1]},\n    }\n}\n")
+    scripts(root, mut out)?
     try { std.sys.write_text(out_file, out)? } catch {
         std.sys.IoError { .. } => fail Error { message: "$out_file cannot be written" },
     }
