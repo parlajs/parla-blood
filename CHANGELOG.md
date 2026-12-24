@@ -1,0 +1,54 @@
+# @parlajs/blood
+
+## 0.3.0
+
+### ✨ Features
+
+- Decimals and percentages ([#5](https://github.com/parlajs/parla-blood/pull/5) by [@marcalexiei](https://github.com/marcalexiei))
+
+  A text that asks for them makes its field an `f64`:
+
+  ```blood
+  namespace app.locales.it
+  pub struct Cart { total: str = "{weight, number, ::.00} kg, {done, number, percent}" }
+
+  Cart.Message.Total { weight: 1234.5, done: 0.25 }.text(.It) // 1234,50 kg, 25%
+  ```
+
+  - ICU takes `percent`, `::percent`, `::.00`, `::.0#` and `::.`; MessageFormat 2 takes `:percent`, and `minimumFractionDigits` and `maximumFractionDigits`.
+  - `{n, number}` is still an `i64`, unless another text of the same message asks for decimals of `n`.
+  - Plurals of a decimal and currencies are still refused with a compile error.
+
+## 0.2.0
+
+### 💥 Breaking changes
+
+- A namespace is a catalog per language, as Parla's ([`2a91cab`](https://github.com/parlajs/parla-blood/commit/2a91cabe56311128ed1335a52280988ec976804d) by [@marcalexiei](https://github.com/marcalexiei))
+
+  Each catalog has the same keys, and the macro writes the typed messages from them:
+
+  ```blood
+  namespace app.locales.it
+  pub struct Cart { items: str = "{count, plural, one {# articolo} other {# articoli}}" }
+
+  namespace app
+  @derive(parla.Icu) pub struct Cart { locale: Locale, en: locales.en.Cart, it: locales.it.Cart }
+
+  Cart.Message.Items { count: 12345 }.text(.It) // 12.345 articoli
+  ```
+
+  - Move each text from its variant's attribute to a catalog: a struct per language, whose defaults are the texts. The key `out_of_stock` makes the variant `OutOfStock`.
+  - Replace each enum of messages with a struct that derives `parla.Icu` or `parla.Mf2`, and drop your `Texts` struct and `Messages` trait.
+  - `Cart.Items` is now `Cart.Message.Items`. A field is an `i64` where a text counts or formats it, and a `str` elsewhere.
+  - A default of `""` in `Texts` is now `@parla.Icu(partial: true)` on the catalog's field.
+
+## 0.1.0
+
+### ✨ Features
+
+- Typed, localized messages, whose ICU or MessageFormat 2 text a macro reads while your app compiles ([`71cb394`](https://github.com/parlajs/parla-blood/commit/71cb39419ac92ddbc1e025bd6affa7192cd69bfc) by [@marcalexiei](https://github.com/marcalexiei))
+
+  - Text, variables, selects, cardinal, ordinal and exact plurals, and integers grouped as each locale writes them.
+  - A missing translation, a misspelled variable or anything it cannot read yet, such as dates, currencies, decimals and markup, does not compile. The error names the message and the locale.
+  - It runs natively and in WebAssembly.
+  - Needs Blood 0.0.19. Blood is pre-alpha, so an update of it may break this package.
