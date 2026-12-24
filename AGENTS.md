@@ -22,6 +22,7 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
   A new refusal goes in `refusals/`: `./refusals/check.sh --write` writes the errors, so read the diff.
 - **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1, `intl-messageformat` 12.2 and `Intl` with ICU 78.3 (dates are its `dateStyle` and `timeStyle`, as in Parla): an expectation changes only for what those print.
 - **A namespace is Parla's**: a catalog per locale with the same keys, and types that come from the texts. A catalog is a struct whose defaults are the texts, as a macro sees those and cannot read a file.
+- **Only `parla.Icu`, `parla.Mf2` and `parla.Locale` are public**: what derived code calls is `priv` and listed in a deriver's `uses`.
 - **The generated enum is `{T}.Message`**: Blood cannot name an output by an attribute yet.
 - **Blood caps a derive**: 64 MiB, 50 million steps, and the size of what it writes, whatever `@budget` says. In `parla/`, keep what runs per text small: a plural rule is a call, not its conditions.
 - **The site shows real source**: `site/demo/` runs in its showcase, and its pages import `refusals/`. `pnpm site:dev` and `pnpm site:build` compile the demo first.

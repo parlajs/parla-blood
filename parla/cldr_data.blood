@@ -376,7 +376,7 @@ ZWG	2	ZWG	ZiG	nl	IZWG	xh
 """
 
 /// The category of an integer without its sign, as its `category_index`.
-pub fn plural_category(rules: u64, n: u64) -> u64 {
+priv fn plural_category(rules: u64, n: u64) -> u64 {
     match rules {
         0 => if n == 1 { 1 } else { 5 },
         1 => if n <= 1 { 1 } else { 5 },

@@ -2,5 +2,4 @@
 Package {
     name: "parla.cldr"
     entry: "parla.cldr.main"
-    deps: [Dep { name: "parla" }]
 }
