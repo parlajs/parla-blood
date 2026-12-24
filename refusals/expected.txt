@@ -8,18 +8,23 @@ LocaleWithFields: Other: a locale has no fields
 NoCatalog: no field `it`, for the locale `It`
 NoDateStyle: due: it: $day is a date, and this text does not say how to write it
 NoDefault: hello: en: a text is a str with a default
+NoFieldName: hello: en: $user-name cannot name a field: use letters, digits and _, and no digit first
 NoLocale: no field locale, whose type is the enum of locales
+NoMessageName: _1: names no message: it needs a letter first
 NoSourceText: hello: `it` has a text, and `en` has none
 NoSuchCurrency: price: en: "EURO" is no currency in use
 NoSuchLocale: fr: is no locale
 NoSuchNumbers: count: tlh: CLDR has no numbers for tlh
 NoSuchPlurals: count: tlh: CLDR has no cardinal plurals for tlh
 NoText: hello: has no text in `it`
+NoTexts: `en` has no texts
 NotACatalog: it: is neither the enum of locales nor a catalog
 NotAStruct: a namespace is a struct, and so is a catalog
 NotAText: hello: en: a text is a str with a default
 NotGregorian: due: fa: the calendar of fa is not supported yet
+NumberedVariable: hello: en: $0 cannot name a field: use letters, digits and _, and no digit first
 PartialSource: En: the first locale has every text
+SameMessage: step1: is the message `Step1`, as `step_1` is
 TwoKinds: whose: it: $who is read both as a string and as a number
 UnknownVariable: hello: it: the text reads nome, which the first locale's does not
 Unsupported: hello: en: ICU duration is not supported yet, at 15

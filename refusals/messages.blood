@@ -94,3 +94,23 @@ pub struct NoDateStyleIt { due: str = "{day}" }
 @derive(Copy, parla.Locale) pub enum Calendars { En, Fa }
 
 @derive(parla.Icu) pub struct NotGregorian { locale: Calendars, en: NoDateStyleEn, fa: NoDateStyleEn }
+
+@derive(Copy, parla.Locale) pub enum One { En }
+
+pub struct NumberedVariableEn { hello: str = "Hi {0}" }
+
+@derive(parla.Icu) pub struct NumberedVariable { locale: One, en: NumberedVariableEn }
+
+pub struct NoFieldNameEn { hello: str = r"Hi {$user-name}" }
+
+@derive(parla.Mf2) pub struct NoFieldName { locale: One, en: NoFieldNameEn }
+
+pub struct SameMessageEn { step_1: str = "One", step1: str = "Uno" }
+
+@derive(parla.Icu) pub struct SameMessage { locale: One, en: SameMessageEn }
+
+pub struct NoMessageNameEn { _1: str = "One" }
+
+@derive(parla.Icu) pub struct NoMessageName { locale: One, en: NoMessageNameEn }
+
+@derive(parla.Icu) pub struct NoTexts { locale: One, en: Empty }
