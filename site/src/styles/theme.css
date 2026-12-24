@@ -2,4 +2,5 @@
   /* The logo's drop: it marks the section in the header's links. */
   --blood: light-dark(#c1121f, #f87171);
   --site-links-mark: var(--blood);
+  --speaks-drop: var(--blood);
 }

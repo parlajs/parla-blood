@@ -12,8 +12,9 @@ import { Aside, Code, Icon } from '@astrojs/starlight/components';
 import catalog from '../../../demo/locales/en/cart.blood?raw';
 import Demo from '../../components/Demo.astro';
 import FeatureCard from '@parlajs/site-kit/FeatureCard.astro';
-import HeroArt from '../../components/HeroArt.astro';
+import Speaks from '@parlajs/site-kit/Speaks.astro';
 import HomeLogo from '../../components/HomeLogo.astro';
+import TypedCall from '../../components/TypedCall.astro';
 
 <div class="home">
 
@@ -46,7 +47,10 @@ No generator, nothing to load: a macro reads your ICU or MessageFormat 2 text.
 
 </div>
 
-<HeroArt />
+<div>
+  <Speaks drop />
+  <TypedCall />
+</div>
 
 </div>
 

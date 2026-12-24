@@ -1,66 +1,36 @@
 ---
+import HomeBrand from '@parlajs/site-kit/HomeBrand.astro';
+
 import logo from '../../../.github/assets/logo.svg?raw';
 
 // Inlined, so a click can make it bleed. The gap's own path comes first: it is the drop's.
 const [, , bubble, drop, wordmark] = Array.from(logo.matchAll(/ d="(?<d>[^"]+)"/g), (match) => match.groups?.d);
 ---
 
-<div class="home-brand">
-  <button type="button" class="home-bleed">
-    <svg viewBox="0 -8 362 130" role="img" aria-label="Parla for Blood" class="home-logo">
-      <mask id="home-gap">
-        <path fill="#fff" d="M0 0H120V120H0Z"></path>
-        <path stroke="#000" stroke-width="12" d={drop}></path>
-      </mask>
-      <path fill="currentColor" fill-rule="evenodd" mask="url(#home-gap)" d={bubble}></path>
-      <path class="wordmark" stroke="currentColor" d={wordmark}></path>
-      <path class="drop" d={drop}></path>
-    </svg>
-  </button>
-</div>
+<HomeBrand class="home-bleed">
+  <svg viewBox="0 -8 362 130" role="img" aria-label="Parla for Blood" class="home-logo">
+    <mask id="home-gap">
+      <path fill="#fff" d="M0 0H120V120H0Z"></path>
+      <path stroke="#000" stroke-width="12" d={drop}></path>
+    </mask>
+    <path fill="currentColor" fill-rule="evenodd" mask="url(#home-gap)" d={bubble}></path>
+    <path class="wordmark" stroke="currentColor" d={wordmark}></path>
+    <path class="drop" d={drop}></path>
+  </svg>
+</HomeBrand>
 
 <script>
-  import { watchBrand } from '@parlajs/site-kit/logo/brand.ts';
-
   import { bleedOnClick } from '../home/bleed.ts';
 
-  const brand = document.querySelector('.home-brand');
-  if (brand) {
-    watchBrand(brand);
-  }
   const logo = document.querySelector<HTMLElement>('.home-bleed');
   if (logo) {
     bleedOnClick(logo);
   }
 </script>
 
-<style is:global>
-  header .site-title {
-    transition:
-      opacity 0.2s,
-      visibility 0.2s;
-  }
-
-  :root[data-home-brand] header .site-title {
-    visibility: hidden;
-    opacity: 0;
-  }
-</style>
-
 <style>
-  .home-bleed {
-    display: block;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    /* Quick taps are the easter egg, not a double-tap zoom */
-    touch-action: manipulation;
-  }
-
   .home-logo {
     aspect-ratio: 362 / 130;
-    color: var(--parla-accent);
   }
 
   .wordmark {
@@ -76,8 +46,8 @@ const [, , bubble, drop, wordmark] = Array.from(logo.matchAll(/ d="(?<d>[^"]+)"/
     transform-origin: top;
   }
 
-  /* Without motion, it only turns red */
-  .home-bleed[data-bled] .home-logo {
+  /* Without motion, it only turns red. Global, as the button is the kit's */
+  :global(.home-bleed[data-bled]) .home-logo {
     color: var(--blood);
   }
 </style>
