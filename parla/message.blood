@@ -4,12 +4,20 @@ namespace parla
 priv struct Error { pub message: str }
 
 /// `Number` is an integer unless another text needs a decimal.
-@derive(Copy, Eq) priv enum Kind { Number, Integer, Decimal, Text }
+@derive(Copy, Eq) priv enum Kind { Number, Integer, Decimal, Text, Date, Time, DateTime }
 
 @derive(Eq) priv enum Unit { Plain, Percent, Currency { code: str } }
 
 /// How a decimal is written: at least `min` digits after the point, and at most `max`.
 priv struct NumberFormat { pub unit: Unit, pub min: Option<u64>, pub max: Option<u64> }
+
+@derive(Copy, Eq) priv enum Length { Full, Long, Medium, Short }
+
+/// How a text asks for a variable to be written: a number, or a date, a time or both, each of a length.
+priv enum Style {
+    Number { format: NumberFormat },
+    Moment { date: Option<Length>, time: Option<Length> },
+}
 
 /// What picks a variant: the variable's own value, or its plural category.
 @derive(Copy, Eq) priv enum Matcher { Cardinal, Ordinal, Exact, Text }
@@ -25,7 +33,7 @@ priv struct Variant {
 priv enum Part {
     Text { value: str },
     /// `format` is `.None` where the text asks for none.
-    Variable { name: str, format: Option<NumberFormat> },
+    Variable { name: str, format: Option<Style> },
     /// The variants go from the best match to the one that takes anything.
     Choice { selectors: Vec<Selector>, variants: Vec<Variant> },
 }
@@ -44,15 +52,39 @@ priv fn note_variable(mut variables: Vec<Variable>, name: str, kind: Option<Kind
     for known in mut variables {
         if known.name != name { continue }
         let .Some(wanted) = kind else { return }
-        let before = known.kind ?? wanted
-        if before != wanted {
-            if before == .Text || wanted == .Text { fail Error { message: "$$$name is read both as a string and as a number" } }
-            if before != .Number && wanted != .Number { fail Error { message: "$$$name is read both as an integer and as a decimal" } }
-        }
-        known.kind = .Some(if before == .Number { wanted } else { before })
+        known.kind = .Some(both_kinds(name, known.kind ?? wanted, wanted)?)
         return
     }
     variables.push(Variable { name: name.clone(), kind })
+}
+
+/// The kind of a variable that one text reads as `a` and another as `b`.
+priv fn both_kinds(name: str, a: Kind, b: Kind) -> Kind fails { Error } {
+    if a == b || b == .Number && is_number(a) { return a }
+    if a == .Number && is_number(b) { return b }
+    if is_date(a) && is_date(b) { return .DateTime }
+    let how = if is_number(a) && is_number(b) { "an integer and as a decimal" }
+        else if !is_date(a) && !is_date(b) { "a string and as a number" }
+        else if a == .Text || b == .Text { "a date and as a string" }
+        else { "a date and as a number" }
+    fail Error { message: "$$$name is read both as $how" }
+}
+
+priv fn is_number(kind: Kind) -> bool { kind == .Number || kind == .Integer || kind == .Decimal }
+
+priv fn is_date(kind: Kind) -> bool { kind == .Date || kind == .Time || kind == .DateTime }
+
+/// The length a text names, for a date or, where `time`, for a time.
+priv fn length_named(name: str, time: bool) -> Length fails { Error } {
+    match name {
+        "medium" => .Medium,
+        "short" => .Short,
+        "full" | "long" => {
+            if time { fail Error { message: "a $name time names its zone, which is not supported yet: use short or medium" } }
+            if name == "full" { .Full } else { .Long }
+        }
+        _ => fail Error { message: "the length \"$name\" is not supported yet: use ${if time { "short or medium" } else { "short, medium, long or full" }}" },
+    }
 }
 
 /// The most digits `Intl` writes after the point.

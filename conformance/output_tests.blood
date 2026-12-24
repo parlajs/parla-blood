@@ -4,3 +4,14 @@ test "derived code prints what JavaScript does" {
     let wrong = mismatches()
     assert std.text.join(wrong, "\n") == ""
 }
+
+test "messages are equal when their dates and times are" {
+    let when = std.time.DateTime { date: day(2026, 7, 5), time: clock(18, 4, 9) }
+    let later = std.time.DateTime { date: day(2026, 7, 5), time: clock(18, 4, 10) }
+    let tomorrow = std.time.DateTime { date: day(2026, 7, 6), time: clock(18, 4, 9) }
+    assert dates.Icu.Message.Both { when } == dates.Icu.Message.Both { when }
+    assert dates.Icu.Message.Both { when } != dates.Icu.Message.Both { when: later }
+    assert dates.Icu.Message.Both { when } != dates.Icu.Message.Both { when: tomorrow }
+    assert dates.Icu.Message.Full { d: when.date } != dates.Icu.Message.Full { d: tomorrow.date }
+    assert dates.Icu.Message.Clock { t: when.time } != dates.Icu.Message.Clock { t: later.time }
+}

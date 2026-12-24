@@ -15,7 +15,8 @@ description: How the Blood package differs from Parla for TypeScript, and why.
 | The locale is         | The instance's, and it can switch      | An argument of each call               |
 | Loading               | Lazy, per locale and namespace         | None: every text is in the binary      |
 | A missing translation | Falls back, or fails a strict build    | Does not compile, or falls back where `partial` |
-| Dates, rich text      | Yes                                    | Not yet                                |
+| A date is             | A `Date`, in the instance's time zone  | A `std.time` value, in the zone you pick |
+| Rich text             | Yes                                    | Not yet                                |
 
 ## The trade
 

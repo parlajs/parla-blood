@@ -3,11 +3,11 @@ namespace parla
 /// What a name stands for: a text, or a variable, how it selects and how it is written.
 priv enum Value {
     Text { value: str },
-    Variable { name: str, by: Option<Matcher>, format: Option<NumberFormat> },
+    Variable { name: str, by: Option<Matcher>, format: Option<Style> },
 }
 
-/// `:number` with its options.
-priv struct Function { by: Matcher, kind: Kind, format: Option<NumberFormat> }
+/// `:number` with its options. `by` is `.None` where it selects nothing.
+priv struct Function { by: Option<Matcher>, kind: Kind, format: Option<Style> }
 
 priv struct Declared { name: str, value: Value }
 
@@ -165,7 +165,7 @@ priv fn mf2_expression(mut p: Mf2Reader, input: Option<str>) -> Value fails { Er
     mf2_expect(mut p, "}")?
 
     if text is .Some(value) {
-        if function is .Some(f) && f.by != .Text { fail mf2_error(p, "a number needs a variable") }
+        if function is .Some(f) && f.kind != .Text { fail mf2_error(p, "${if is_date(f.kind) { "a date" } else { "a number" }} needs a variable") }
         return Value.Text(value.clone())
     }
     let known: Value = if input.is_some() { Value.Variable { name: name.clone(), by: .None, format: .None } } else { mf2_lookup(p, name) }
@@ -180,8 +180,8 @@ priv fn mf2_expression(mut p: Mf2Reader, input: Option<str>) -> Value fails { Er
                 return known
             }
             note_variable(mut p.variables, variable, .Some(f.kind))?
-            if f.format.is_some() && declared.is_some() { fail mf2_error(p, "$$$name has number options already") }
-            Value.Variable { name: variable.clone(), by: .Some(f.by), format: if f.format.is_some() { f.format.clone() } else { declared.clone() } }
+            if f.format.is_some() && declared.is_some() { fail mf2_error(p, "$$$name has ${if is_date(f.kind) { "a length" } else { "number options" }} already") }
+            Value.Variable { name: variable.clone(), by: f.by, format: if f.format.is_some() { f.format.clone() } else { declared.clone() } }
         }
     }
 }
@@ -197,58 +197,98 @@ priv fn mf2_lookup(p: Mf2Reader, name: str) -> Value {
 priv fn mf2_function(mut p: Mf2Reader) -> Function fails { Error } {
     p.at += 1
     let name = mf2_name(mut p)?
-    let by: Matcher = match name {
-        "string" => .Text,
-        "number" | "integer" | "percent" | "currency" => .Cardinal,
+    match name {
+        "string" => { mf2_options(mut p, name)?; Function { by: .Some(.Text), kind: .Text, format: .None } }
+        "number" | "integer" | "percent" | "currency" => mf2_number(mut p, name)?,
+        "date" | "time" | "datetime" => mf2_moment(mut p, name)?,
         _ => fail mf2_error(p, ":$name is not supported yet"),
     }
-    let given: Vec<str> = []
-    let min: Option<u64> = .None
-    let max: Option<u64> = .None
-    let unit: Unit = if name == "percent" { .Percent } else { .Plain }
+}
+
+priv struct Given { name: str, value: str }
+
+priv fn takes(function: str, option: str) -> bool {
+    match option {
+        "select" => function == "number" || function == "integer",
+        "minimumFractionDigits" | "maximumFractionDigits" => function == "number" || function == "percent",
+        "currency" | "fractionDigits" => function == "currency",
+        "length" => function == "date",
+        "style" => function == "date" || function == "time",
+        "dateLength" | "dateStyle" | "timeStyle" => function == "datetime",
+        _ => false,
+    }
+}
+
+/// The options of `function`, up to the end of its expression.
+priv fn mf2_options(mut p: Mf2Reader, function: str) -> Vec<Given> fails { Error } {
+    let options: Vec<Given> = []
     loop {
         let before = p.at
         let spaced = mf2_space(mut p)
         let c = mf2_peek(p)
         if c == '}' || c == '@' {
             p.at = before
-            if name == "currency" && unit == .Plain { fail mf2_error(p, ":currency needs one, as currency=EUR") }
-            if unit != .Plain || min.is_some() || max.is_some() {
-                return Function { by, kind: .Decimal, format: .Some(number_format(unit, min, max)?) }
-            }
-            return Function { by, kind: match name { "string" => .Text, "integer" => .Integer, _ => .Number }, format: .None }
+            return options
         }
         if !spaced || c == 0 { fail mf2_error(p, "\"}\" is missing") }
-        let option = mf2_name(mut p)?
-        let known = match option {
-            "select" => name == "number" || name == "integer",
-            "minimumFractionDigits" | "maximumFractionDigits" => name == "number" || name == "percent",
-            "currency" | "fractionDigits" => name == "currency",
-            _ => false,
-        }
-        if !known { fail mf2_error(p, "the option $option of :$name is not supported yet") }
-        if given.contains(option) { fail mf2_error(p, "$option is given twice") }
-        given.push(option.clone())
+        let name = mf2_name(mut p)?
+        if !takes(function, name) { fail mf2_error(p, "the option $name of :$function is not supported yet") }
+        for known in options { if known.name == name { fail mf2_error(p, "$name is given twice") } }
         mf2_space(mut p)
         mf2_expect(mut p, "=")?
         mf2_space(mut p)
-        if mf2_peek(p) == '$' { fail mf2_error(p, "$option takes no variable") }
-        let value = mf2_literal(mut p)?
-        if option == "currency" { unit = .Currency { code: value.clone() }; continue }
-        if option == "fractionDigits" && value == "auto" { continue }
-        if option != "select" {
-            let digits: u64 = std.text.parse_u64(value) catch { _ => fail mf2_error(p, "$option takes a whole number") }
-            if option != "maximumFractionDigits" { min = .Some(digits) }
-            if option != "minimumFractionDigits" { max = .Some(digits) }
-            continue
-        }
-        by = match value {
-            "plural" => .Cardinal,
-            "ordinal" => .Ordinal,
-            "exact" => .Exact,
-            _ => fail mf2_error(p, "select takes plural, ordinal or exact"),
+        if mf2_peek(p) == '$' { fail mf2_error(p, "$name takes no variable") }
+        options.push(Given { name, value: mf2_literal(mut p)? })
+    }
+}
+
+priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
+    let by: Matcher = .Cardinal
+    let min: Option<u64> = .None
+    let max: Option<u64> = .None
+    let unit: Unit = if name == "percent" { .Percent } else { .Plain }
+    for option in mf2_options(mut p, name)? {
+        match option.name {
+            "currency" => { unit = .Currency { code: option.value.clone() } }
+            "select" => {
+                by = match option.value {
+                    "plural" => .Cardinal,
+                    "ordinal" => .Ordinal,
+                    "exact" => .Exact,
+                    _ => fail mf2_error(p, "select takes plural, ordinal or exact"),
+                }
+            }
+            _ => {
+                if option.name == "fractionDigits" && option.value == "auto" { continue }
+                let digits: u64 = std.text.parse_u64(option.value) catch { _ => fail mf2_error(p, "${option.name} takes a whole number") }
+                if option.name != "maximumFractionDigits" { min = .Some(digits) }
+                if option.name != "minimumFractionDigits" { max = .Some(digits) }
+            }
         }
     }
+    if name == "currency" && unit == .Plain { fail mf2_error(p, ":currency needs one, as currency=EUR") }
+    if unit != .Plain || min.is_some() || max.is_some() {
+        return Function { by: .Some(by), kind: .Decimal, format: .Some(Style.Number { format: number_format(unit, min, max)? }) }
+    }
+    Function { by: .Some(by), kind: if name == "integer" { .Integer } else { .Number }, format: .None }
+}
+
+/// `:date`, `:time` or `:datetime`, whose lengths are Parla's where none is given.
+priv fn mf2_moment(mut p: Mf2Reader, name: str) -> Function fails { Error } {
+    let date: Length = .Medium
+    let time: Length = .Short
+    let given: u64 = 0
+    for option in mf2_options(mut p, name)? {
+        if name == "time" || option.name == "timeStyle" { time = length_named(option.value, true)? }
+        else { date = length_named(option.value, false)?; given += 1 }
+    }
+    if given > 1 { fail mf2_error(p, ":$name has two lengths for its date") }
+    let (kind, format): (Kind, Style) = match name {
+        "date" => (.Date, .Moment { date: .Some(date), time: .None }),
+        "time" => (.Time, .Moment { date: .None, time: .Some(time) }),
+        _ => (.DateTime, .Moment { date: .Some(date), time: .Some(time) }),
+    }
+    Function { by: .None, kind, format: .Some(format) }
 }
 
 /// `@name=value`, which changes no output.
@@ -313,7 +353,7 @@ priv fn mf2_match(mut p: Mf2Reader) -> Vec<Part> fails { Error } {
                 note_variable(mut p.variables, variable, .Some(kind_of(by)))?
                 selectors.push(Selector { variable: variable.clone(), by })
             }
-            _ => fail mf2_error(p, ".match needs $$$name declared with a function"),
+            _ => fail mf2_error(p, ".match needs $$$name declared with a function that selects"),
         }
     }
     if selectors.is_empty() { fail mf2_error(p, ".match needs a variable") }

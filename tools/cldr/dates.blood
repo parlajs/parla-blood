@@ -1,0 +1,161 @@
+namespace parla.cldr
+
+/// What tells the calendar of a locale, and its parts of the day.
+priv struct Regions { preferred: std.json.Value, likely: std.json.Value, periods: std.json.Value }
+
+/// Writes `date_patterns` and `date_names`.
+priv fn dates(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
+    let folder = "$root/cldr-dates-full/main"
+    let entries = std.sys.Fs.list(folder) catch { _ => fail Error { message: "$folder cannot be read" } }
+    let locales = [entry.name.clone() for entry in entries]
+    locales.sort()
+    let regions = Regions {
+        preferred: read("$root/cldr-core/supplemental/calendarPreferenceData.json")?
+        likely: read("$root/cldr-core/supplemental/likelySubtags.json")?
+        periods: read("$root/cldr-core/supplemental/dayPeriods.json")?
+    }
+    let written: Map<str, str> = Map.new()
+    let named: Map<str, str> = Map.new()
+    let patterns: Vec<Group> = []
+    let names: Vec<Group> = []
+    for locale in locales {
+        let document = read("$folder/$locale/ca-gregorian.json")?
+        let calendars = field(field(field(field(document, "main")?, locale)?, "dates")?, "calendars")?
+        let all = field(calendars, "gregorian")?
+        try {
+            let known = date_row(all, is_gregorian(regions, locale)?)?
+            add_own(mut written, mut patterns, locale, known)
+            add_own(mut named, mut names, locale, name_row(all, known, regions, locale)?)
+        } catch { Error { message } => fail Error { message: "$locale: $message" } }
+    }
+    out.push("\n/// Dates in full, long, medium and short, then times in medium and short, then what joins a date of each length, `{1}`,\n/// to a time, `{0}`. The dates are empty where the calendar is not the Gregorian one. A locale that writes as its parent\n/// is left out.\n")
+    push_match("date_patterns", patterns, mut out)
+    out.push("\n/// The names that `date_patterns` need, after their letters: months, days from Sunday, and AM and PM or each hour's part\n/// of the day.\n")
+    push_match("date_names", names, mut out)
+}
+
+/// Adds `row` to `groups`, unless the parent of `locale` has the same.
+priv fn add_own(mut rows: Map<str, str>, mut groups: Vec<Group>, locale: str, row: str) {
+    let tag = locale.clone()
+    while parla.parent_locale(tag) is .Some(parent) {
+        tag = parent.clone()
+        if rows.get_view(tag) is .Some(inherited) {
+            if inherited == row { return }
+            break
+        }
+    }
+    rows.insert(locale.clone(), row.clone())
+    if !row.is_empty() { add(mut groups, locale, row) }
+}
+
+/// Scanning a string of this size would spend the steps a derive may take.
+priv fn push_match(name: str, groups: Vec<Group>, mut out: str) {
+    out.push("priv fn $name(locale: str) -> str {\n    match locale {\n")
+    for group in groups { out.push("        \"${std.text.join(group.locales, "\" | \"")}\" => \"${group.row}\",\n") }
+    out.push("        _ => \"\",\n    }\n}\n")
+}
+
+/// Whether the region of `locale`, or its likely one, counts years as `Intl` does by default.
+priv fn is_gregorian(regions: Regions, locale: str) -> bool fails { Error } {
+    let likely = field(field(regions.likely, "supplemental")?, "likelySubtags")?
+    let full = text_or(likely, locale, locale)
+    let place = full[(full.rfind("-") catch { std.NotFound { .. } => return true }) + 1..].clone()
+    let preferred = field(field(regions.preferred, "supplemental")?, "calendarPreferenceData")?
+    let .Some(calendars) = preferred.get_view(place) else { return true }
+    if calendars is .List { items } { return (items[0].as_str() ?? "") == "gregorian" }
+    fail Error { message: "the calendars of $place are no list" }
+}
+
+priv fn date_row(all: std.json.Value, gregorian: bool) -> str fails { Error } {
+    let row: Vec<str> = []
+    let formats = field(all, "dateFormats")?
+    for length in ["full", "long", "medium", "short"] {
+        row.push(if gregorian { checked(date_pattern(field(formats, length)?)?, "yMdEc")? } else { "" })
+    }
+    let times = field(all, "timeFormats")?
+    for length in ["medium", "short"] { row.push(checked(text_of(times, length)?, "HhmsaB")?) }
+    let joins = field(field(all, "dateTimeFormats-atTime")?, "standard")?
+    for length in ["full", "long", "medium", "short"] { row.push(escape(unquote(text_of(joins, length)?))) }
+    plain_spaces(std.text.join(row, "\\t"))
+}
+
+/// JavaScript's engines write the narrow space of a date as a common one.
+priv fn plain_spaces(escaped: str) -> str { escaped.replace("\\u{202f}", " ") }
+
+/// A pattern whose months are Roman, as in Hawaiian, reads them as names.
+priv fn date_pattern(value: std.json.Value) -> str fails { Error } {
+    if value.as_str() is .Some(pattern) { return pattern }
+    let numbers = text_of(value, "_numbers")?
+    if numbers != "M=romanlow" { fail Error { message: "the numbers $numbers are unknown" } }
+    text_of(value, "_value")?.replace("M", "MMMMM")
+}
+
+/// `pattern`, escaped, once each of its letters is one that `parla` writes.
+priv fn checked(pattern: str, letters: str) -> str fails { Error } {
+    let quoted = false
+    for i in 0..pattern.len() {
+        let c = pattern.byte(i)
+        if c == '\'' { quoted = !quoted }
+        let letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+        if letter && !quoted && !letters.contains(pattern[i..i + 1]) { fail Error { message: "unknown letters in the pattern $pattern" } }
+    }
+    escape(pattern)
+}
+
+priv fn unquote(pattern: str) -> str { pattern.replace("''", "\u{1}").replace("'", "").replace("\u{1}", "'") }
+
+/// The names that `patterns`, a `date_row`, asks for.
+priv fn name_row(all: std.json.Value, patterns: str, regions: Regions, locale: str) -> str fails { Error } {
+    let lines: Vec<str> = []
+    // The longest first, as `MMMM` has `MMM` in it.
+    if patterns.contains("MMMMM") { lines.push("MMMMM\\ti|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii") }
+    let months = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+    let days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+    if patterns.replace("MMMMM", "").contains("MMMM") { lines.push("MMMM\\t${listed(all, "months", "format", "wide", months)?}") }
+    if patterns.replace("MMMMM", "").replace("MMMM", "").contains("MMM") { lines.push("MMM\\t${listed(all, "months", "format", "abbreviated", months)?}") }
+    if patterns.contains("EEEE") { lines.push("EEEE\\t${listed(all, "days", "format", "wide", days)?}") }
+    else if patterns.contains("EEE") { lines.push("EEE\\t${listed(all, "days", "format", "abbreviated", days)?}") }
+    if patterns.contains("cccc") { lines.push("cccc\\t${listed(all, "days", "stand-alone", "wide", days)?}") }
+    let times = patterns.split("\\t")
+    if times[4].contains("B") { lines.push("B\\t${listed(all, "dayPeriods", "format", "abbreviated", parts_of_day(regions, locale)?)?}") }
+    else if times[4].contains("a") { lines.push("a\\t${listed(all, "dayPeriods", "format", "abbreviated", ["am", "pm"])?}") }
+    plain_spaces(std.text.join(lines, "\\n"))
+}
+
+priv fn listed(all: std.json.Value, kind: str, context: str, width: str, keys: [str]) -> str fails { Error } {
+    let names = field(field(field(all, kind)?, context)?, width)?
+    let found: Vec<str> = []
+    for key in keys {
+        let name = text_of(names, key)?
+        if name.contains("|") { fail Error { message: "| is in the name $name" } }
+        found.push(escape(name))
+    }
+    std.text.join(found, "|")
+}
+
+/// The part of the day of each hour. `Intl` has no name of its own for midnight and noon.
+priv fn parts_of_day(regions: Regions, locale: str) -> Vec<str> fails { Error } {
+    let all = field(field(regions.periods, "supplemental")?, "dayPeriodRuleSet")?
+    let tag = locale.clone()
+    while all.get_view(tag).is_none() { tag = parla.parent_locale(tag) ?? { fail Error { message: "the day has no parts" } } }
+    let rules = field(all, tag)?
+    let parts: Vec<str> = []
+    if rules is .Object { keys, values } {
+        for hour in 0..24 {
+            for i in 0..keys.len() {
+                if values[i].get_view("_at").is_some() { continue }
+                let from = hour_of(text_of(values[i], "_from")?)?
+                let before = hour_of(text_of(values[i], "_before")?)?
+                let inside = if from < before { hour >= from && hour < before } else { hour >= from || hour < before }
+                if inside { parts.push(keys[i].clone()) }
+            }
+        }
+    }
+    if parts.len() != 24 { fail Error { message: "the parts of the day are not one an hour" } }
+    parts
+}
+
+priv fn hour_of(time: str) -> u64 fails { Error } {
+    if !time.ends_with(":00") { fail Error { message: "$time is no whole hour" } }
+    std.text.parse_u64(time[..2]) catch { _ => fail Error { message: "$time is no hour" } }
+}

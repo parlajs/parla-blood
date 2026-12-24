@@ -19,7 +19,11 @@ test "refuses the ICU it cannot compile" {
     refuses(.Icu, "{n, number, ::.00*}", "not supported yet")
     refuses(.Icu, "{n, number, ::.00 .0}", "not supported yet")
     refuses(.Icu, "{n, number, ::percent scale/100}", "not supported yet")
-    refuses(.Icu, "{d, date}", "not supported yet")
+    refuses(.Icu, "{d, date, ::yMMMd}", "the length \"::yMMMd\" is not supported yet: use short, medium, long or full")
+    refuses(.Icu, "{t, time, ::Hm}", "the length \"::Hm\" is not supported yet: use short or medium")
+    refuses(.Icu, "{t, time, long}", "a long time names its zone, which is not supported yet")
+    refuses(.Icu, "{t, time, full}", "a full time names its zone")
+    refuses(.Icu, "{n, duration}", "duration is not supported yet")
     refuses(.Icu, "<b>x</b>", "tags are not supported yet")
     refuses(.Icu, "{n, plural, offset:1 other {#}}", "not supported yet")
 }
@@ -36,6 +40,9 @@ test "refuses broken ICU" {
     refuses(.Icu, "{n, select, a {1} other {{n, number}}}", "both as a string and as a number")
     refuses(.Icu, "{n, plural, other {{n, number, ::.0}}}", "both as an integer and as a decimal")
     refuses(.Icu, "{n, number, percent}{n, number, integer}", "both as an integer and as a decimal")
+    refuses(.Icu, "{d, date}{d, number}", "both as a date and as a number")
+    refuses(.Icu, "{d, select, a {1} other {{d, time}}}", "both as a date and as a string")
+    refuses(.Icu, "{d, date, long", "needs \"}\" after date")
 }
 
 test "a plural matches a negative number" {
@@ -50,7 +57,12 @@ test "a brace that closes nothing is ICU text" {
 }
 
 test "refuses the MF2 it cannot compile" {
-    refuses(.Mf2, "{$$d :datetime}", ":datetime is not supported yet")
+    refuses(.Mf2, "{$$n :unit unit=meter}", ":unit is not supported yet")
+    refuses(.Mf2, "{$$d :date fields=month-day}", "option fields of :date is not supported yet")
+    refuses(.Mf2, "{$$t :time precision=second}", "option precision of :time is not supported yet")
+    refuses(.Mf2, "{$$t :time style=long}", "a long time names its zone")
+    refuses(.Mf2, "{$$d :datetime timeZone=UTC}", "option timeZone of :datetime is not supported yet")
+    refuses(.Mf2, ".input {$$d :date} {{{$$d :date length=long}}}", "has a length already")
     refuses(.Mf2, "{$$n :number style=percent}", "option style of :number is not supported yet")
     refuses(.Mf2, "{$$n :integer minimumFractionDigits=1}", "not supported yet")
     refuses(.Mf2, "{$$n :currency currency=$$code}", "currency takes no variable")
@@ -73,6 +85,10 @@ test "refuses broken MF2" {
     refuses(.Mf2, ".input {$$n :integer} .match $$n 1 {{x}} 1 {{y}} * {{z}}", "the same keys")
     refuses(.Mf2, ".input {$$n :integer} .match $$n 1.5 {{x}} * {{z}}", "matches no integer")
     refuses(.Mf2, ".input {$$n :percent} .match $$n 1 {{x}} * {{z}}", "both as an integer and as a decimal")
+    refuses(.Mf2, ".input {$$d :date} .match $$d * {{x}}", "needs $$d declared with a function that selects")
+    refuses(.Mf2, "{|2026-12-24| :date}", "a date needs a variable")
+    refuses(.Mf2, "{$$d :date length=long style=long}", ":date has two lengths")
+    refuses(.Mf2, "{$$d :date length=longest}", "the length \"longest\" is not supported yet")
     refuses(.Mf2, "{$$n :currency}", "needs one, as currency=EUR")
     refuses(.Mf2, "{$$n :currency currency=EUR fractionDigits=x}", "takes a whole number")
     refuses(.Mf2, "{$$n :number maximumFractionDigits=x}", "takes a whole number")
@@ -89,4 +105,11 @@ test "a number is an integer until a text needs a decimal" {
     assert kind_in("{n, number}{n, number, ::.0}")? == .Some(.Decimal)
     assert kind_in("{n, number, ::.0}{n, number}")? == .Some(.Decimal)
     assert kind_in("{n, number}{n, plural, other {}}")? == .Some(.Integer)
+}
+
+test "a variable read as a date and as a time is both" {
+    assert kind_in("{d, date}{d, date, long}")? == .Some(.Date)
+    assert kind_in("{d, time}{d, time, short}")? == .Some(.Time)
+    assert kind_in("{d, date}{d, time}")? == .Some(.DateTime)
+    assert kind_in("{d}{d, time}{d, date}{d, time}")? == .Some(.DateTime)
 }

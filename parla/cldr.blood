@@ -150,3 +150,21 @@ priv fn currency_style(locale: str, move style: DecimalStyle, format: Vec<str>, 
     style.max = style.min
     style
 }
+
+priv fn date_style(locale: str) -> DateStyle fails { Error } {
+    let tag = locale.clone()
+    while date_patterns(tag).is_empty() { tag = wider_locale(tag) ?? { fail Error { message: "CLDR has no dates for $locale" } } }
+    let patterns = date_patterns(tag).split("\t")
+    tag = locale.clone()
+    while date_names(tag).is_empty() { tag = wider_locale(tag) ?? { return DateStyle { patterns, names: "" } } }
+    DateStyle { patterns, names: date_names(tag) }
+}
+
+/// The first names of `style` whose letters are in `pattern` and start with one of `letters`.
+priv fn names_in(style: DateStyle, pattern: str, letters: str) -> str {
+    for line in style.names.lines() {
+        let tab = line.find("\t") catch { std.NotFound { .. } => continue }
+        if letters.contains(line[..1]) && pattern.contains(line[..tab]) { return line[tab + 1..].clone() }
+    }
+    ""
+}

@@ -4,16 +4,19 @@ namespace parla
 priv struct Writer {
     b: std.meta.Builder,
     runtime: std.meta.Def,
-    styles: Vec<Style>,
+    integers: Vec<Integers>,
     decimals: Vec<Decimals>,
     currencies: Vec<Vec<str>>,
+    dates: Vec<Dates>,
     plurals: Vec<Plurals>,
 }
 
-priv struct Style { locale: str, style: IntegerStyle }
+priv struct Integers { locale: str, style: IntegerStyle }
 
 /// A locale's rows of `DECIMALS` and `CURRENCY_FORMATS`, the latter once a text needs it, and the styles made with them.
 priv struct Decimals { locale: str, fields: Vec<str>, format: Option<Vec<str>>, styles: Vec<UnitStyle> }
+
+priv struct Dates { locale: str, style: DateStyle }
 
 priv struct UnitStyle { unit: Unit, style: DecimalStyle }
 
@@ -41,7 +44,7 @@ priv struct Field { name: str, kind: Kind }
 @deriver(
     parla.derive_icu,
     attrs: parla.Catalog,
-    uses: [parla.Runtime, std.Eq],
+    uses: [parla.Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
 )
 pub trait Icu {}
@@ -50,7 +53,7 @@ pub trait Icu {}
 @deriver(
     parla.derive_mf2,
     attrs: parla.Catalog,
-    uses: [parla.Runtime, std.Eq],
+    uses: [parla.Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
 )
 pub trait Mf2 {}
@@ -192,30 +195,39 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     }
     let locale = named(s, locale_field)?
     let catalogs = read_catalogs(s, locale)?
-    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, styles: [], decimals: [], currencies: [], plurals: [] }
+    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, integers: [], decimals: [], currencies: [], dates: [], plurals: [] }
     let message_def = std.meta.emitted_def(0)
     let message_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Emitted { item: 0 })
     let locale_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Named { def: locale, args: [] })
     let str_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Str)
     let i64_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Scalar { kind: std.meta.Scalar.I64 })
     let f64_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Scalar { kind: std.meta.Scalar.F64 })
+    let date_ty = std.meta.named_ty(mut w.b, std.meta.declared_use(s, "std.time.Date")?)
+    let time_ty = std.meta.named_ty(mut w.b, std.meta.declared_use(s, "std.time.TimeOfDay")?)
+    let date_time_ty = std.meta.named_ty(mut w.b, std.meta.declared_use(s, "std.time.DateTime")?)
     let variants: Vec<std.meta.Variant> = []
+    let kinds: Vec<Vec<Field>> = []
     let arms: Vec<std.meta.MatchArm> = []
     for f in catalogs[0].fields {
         let entry = read_entry(catalogs, f.name, format)?
         let name = variant_name(f.name)
         let fields: Vec<std.meta.Field> = []
         for v in entry.fields {
-            fields.push(new_field(v.name, match v.kind { .Text => str_ty, .Decimal => f64_ty, .Integer | .Number => i64_ty }))
+            let ty = match v.kind {
+                .Text => str_ty, .Decimal => f64_ty, .Integer | .Number => i64_ty
+                .Date => date_ty, .Time => time_ty, .DateTime => date_time_ty
+            }
+            fields.push(new_field(v.name, ty))
         }
         let by_locale = write_entry(mut w, catalogs, entry, locale)?
         let pat = std.meta.variant_bind_pat(mut w.b, message_def, name, "field_", fields)
         arms.push(std.meta.arm(mut w.b, pat, by_locale))
         variants.push(std.meta.Variant { name, fields, attrs: [], doc: entry.source.clone() })
+        kinds.push(entry.fields.clone())
     }
     let message = std.meta.param(mut w.b, 0u32)
     let text = std.meta.match_expr(mut w.b, message, arms)
-    let same = write_eq(mut w, message_def, variants)
+    let same = write_eq(mut w, message_def, variants, kinds)
     let name = "${std.meta.def_info(s, s.target).name}.Message"
     let eq = std.meta.declared_use(s, "std.Eq")?
     std.meta.items(w.b, [
@@ -258,14 +270,15 @@ priv fn write_entry(mut w: Writer, catalogs: Vec<Texts>, entry: Entry, locale: s
 }
 
 /// Whether two messages are the same variant with equal fields.
-priv fn write_eq(mut w: Writer, message: std.meta.Def, variants: Vec<std.meta.Variant>) -> std.meta.Expr {
+priv fn write_eq(mut w: Writer, message: std.meta.Def, variants: Vec<std.meta.Variant>, kinds: Vec<Vec<Field>>) -> std.meta.Expr {
     let arms: Vec<std.meta.MatchArm> = []
-    for v in variants {
+    for at in 0..variants.len() {
+        let v = variants[at]
         let all: Option<std.meta.Expr> = .None
-        for f in v.fields {
+        for f in kinds[at] {
             let a = std.meta.local(mut w.b, "a_${f.name}")
             let b = std.meta.local(mut w.b, "b_${f.name}")
-            let same = std.meta.bin(mut w.b, std.meta.BinOp.Eq, a, b)
+            let same = write_same(mut w, f.kind, a, b)
             all = both(mut w, std.meta.BinOp.And, all, same)
         }
         let yes = match all { .Some(e) => e, .None => std.meta.bool_lit(mut w.b, true) }
@@ -285,10 +298,25 @@ priv fn write_eq(mut w: Writer, message: std.meta.Def, variants: Vec<std.meta.Va
     std.meta.match_expr(mut w.b, a, arms)
 }
 
+priv fn write_same(mut w: Writer, kind: Kind, a: std.meta.Expr, b: std.meta.Expr) -> std.meta.Expr {
+    match kind {
+        .Date => call(mut w, "same_date", [std.meta.read_arg(a), std.meta.read_arg(b)]),
+        .Time => call(mut w, "same_time", [std.meta.read_arg(a), std.meta.read_arg(b)]),
+        .DateTime => {
+            let (a_date, b_date) = (std.meta.field_expr(mut w.b, a, "date"), std.meta.field_expr(mut w.b, b, "date"))
+            let (a_time, b_time) = (std.meta.field_expr(mut w.b, a, "time"), std.meta.field_expr(mut w.b, b, "time"))
+            let day = write_same(mut w, .Date, a_date, b_date)
+            let hour = write_same(mut w, .Time, a_time, b_time)
+            std.meta.bin(mut w.b, std.meta.BinOp.And, day, hour)
+        }
+        _ => std.meta.bin(mut w.b, std.meta.BinOp.Eq, a, b),
+    }
+}
+
 priv fn read_style(mut w: Writer, locale: str) -> IntegerStyle fails { Error } {
-    for known in w.styles { if known.locale == locale { return known.style.clone() } }
+    for known in w.integers { if known.locale == locale { return known.style.clone() } }
     let style = integer_style(locale)?
-    w.styles.push(Style { locale: locale.clone(), style: style.clone() })
+    w.integers.push(Integers { locale: locale.clone(), style: style.clone() })
     style
 }
 
@@ -323,6 +351,13 @@ priv fn read_currency(mut w: Writer, code: str) -> Vec<str> fails { Error } {
     let found = currency(code)?
     w.currencies.push(found.clone())
     found
+}
+
+priv fn read_dates(mut w: Writer, locale: str) -> DateStyle fails { Error } {
+    for known in w.dates { if known.locale == locale { return known.style.clone() } }
+    let style = date_style(locale)?
+    w.dates.push(Dates { locale: locale.clone(), style: style.clone() })
+    style
 }
 
 priv fn read_rules(mut w: Writer, locale: str, type: str) -> u64 fails { Error } {
@@ -380,22 +415,27 @@ priv fn write_parts(mut w: Writer, scope: Scope, parts: Vec<Part>, tail: std.met
 priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fails { Error } {
     let out = std.meta.local(mut w.b, "out")
     match part {
-        .Text(value) => {
-            let text = std.meta.str_lit(mut w.b, value)
-            call(mut w, "push", [std.meta.inout_arg(out), std.meta.read_arg(text)])
-        }
+        .Text(value) => write_text(mut w, value),
         .Variable { name, format } => {
             let kind: Kind = .Text
             for f in scope.fields { if f.name == name { kind = f.kind } }
             let value = field_local(mut w, name)
             if kind == .Text { return call(mut w, "push", [std.meta.inout_arg(out), std.meta.read_arg(value)]) }
+            if is_date(kind) {
+                let .Some(.Moment { date, time }) = format else {
+                    fail Error { message: "$$$name is a date, and this text does not say how to write it" }
+                }
+                return write_moment(mut w, scope.page, value, kind, date, time)?
+            }
             if kind != .Decimal {
                 let style = read_style(mut w, scope.page)?
                 return call_format(
                     mut w, "push_integer", value, [style.separator.clone(), style.minus.clone()], [style.first, style.rest, style.min_leading, style.zero],
                 )
             }
-            let NumberFormat { unit, min, max } = format ?? NumberFormat { unit: .Plain, min: .None, max: .None }
+            let number = NumberFormat { unit: .Plain, min: .None, max: .None }
+            if format is .Some(.Number { format: asked }) { number = asked.clone() }
+            let NumberFormat { unit, min, max } = number
             let style = read_decimals(mut w, scope.page, unit)?
             let least = min ?? style.min
             let most = max ?? std.num.max(style.max, least)
@@ -421,6 +461,43 @@ priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fai
             choice
         }
     }
+}
+
+/// A date, a time, or both, joined as the locale does.
+priv fn write_moment(
+    mut w: Writer, locale: str, value: std.meta.Expr, kind: Kind, date: Option<Length>, time: Option<Length>,
+) -> std.meta.Expr fails { Error } {
+    let zero = read_style(mut w, locale)?.zero
+    let style = read_dates(mut w, locale)?
+    let stmts: Vec<std.meta.Expr> = []
+    let join = if date is .Some(length) && time.is_some() { style.patterns[6 + length_index(length)].clone() } else if date.is_some() { "{1}" } else { "{0}" }
+    let start: u64 = 0
+    for at in 0..join.len() {
+        if join.byte(at) != '{' { continue }
+        if at > start { stmts.push(write_text(mut w, join[start..at].clone())) }
+        start = at + 3
+        if join.byte(at + 1) == '1' && date is .Some(length) {
+            let pattern = style.patterns[length_index(length)].clone()
+            if pattern.is_empty() { fail Error { message: "the calendar of $locale is not supported yet" } }
+            let day = if kind == .DateTime { std.meta.field_expr(mut w.b, value, "date") } else { value }
+            stmts.push(call_format(mut w, "push_date", day, [pattern.clone(), names_in(style, pattern, "M"), names_in(style, pattern, "Ec")], [zero]))
+        } else if time is .Some(length) {
+            let pattern = style.patterns[2 + length_index(length)].clone()
+            let hour = if kind == .DateTime { std.meta.field_expr(mut w.b, value, "time") } else { value }
+            stmts.push(call_format(mut w, "push_time", hour, [pattern.clone(), names_in(style, pattern, "aB")], [zero]))
+        }
+    }
+    if start < join.len() { stmts.push(write_text(mut w, join[start..].clone())) }
+    let done = std.meta.unit(mut w.b)
+    std.meta.block_tail(mut w.b, stmts, done)
+}
+
+priv fn length_index(length: Length) -> u64 { match length { .Full => 0, .Long => 1, .Medium => 2, .Short => 3 } }
+
+priv fn write_text(mut w: Writer, value: str) -> std.meta.Expr {
+    let out = std.meta.local(mut w.b, "out")
+    let text = std.meta.str_lit(mut w.b, value)
+    call(mut w, "push", [std.meta.inout_arg(out), std.meta.read_arg(text)])
 }
 
 priv fn both(mut w: Writer, op: std.meta.BinOp, before: Option<std.meta.Expr>, next: std.meta.Expr) -> Option<std.meta.Expr> {
