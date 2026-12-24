@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Typed, localized messages for Blood: a macro reads ICU and MF2 text while it compiles. Everything but `site/` is Blood.
+Typed, localized messages for Blood: a macro reads ICU and MF2 text while it compiles. Everything but `site/` and the release tooling is Blood.
 
 ## Layout
 
@@ -26,4 +26,6 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 - **Blood caps a derive**: 64 MiB, 50 million steps, and the size of what it writes, whatever `@budget` says. In `parla/`, keep what runs per text small: a plural rule is a call, not its conditions.
 - **The site shows real source**: `site/demo/` runs in its showcase, and its pages import `refusals/`. `pnpm site:dev` and `pnpm site:build` compile the demo first.
 - **Blood is pinned** in `workspace.blood`: a pre-1.0 update may change its syntax and its macros.
-- **A release** changes `version` in `parla/` and the tag in the install commands of the README and the site, then tags `vX.Y.Z`.
+- **A change users see adds a changeset**: `pnpm changeset`, for `@parlajs/blood`. Its first line is a conventional commit with no scope (`feat: currencies`),
+  then what a user must do, if anything. Before 1.0, breaking is `minor`, with a `!` (`feat!: …`).
+- **A release is the merge of the `chore: release` PR**, which CI opens and which `version.sh` fills: CI then tags `vX.Y.Z`, writes the GitHub release, and deploys the site.
