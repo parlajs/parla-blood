@@ -81,8 +81,6 @@ pub struct NoSuchPluralsTlh { count: str = "{n, plural, one {1} other {2}}" }
 
 @derive(parla.Icu) pub struct NoSuchNumbers { locale: Klingon, tlh: OtherDigitsEn }
 
-@derive(Copy, parla.Locale) pub enum Anii { Blo }
+pub struct NoSuchCurrencyEn { price: str = "{n, number, ::currency/EURO}" }
 
-pub struct OtherPercentagesBlo { done: str = "{n, number, percent}" }
-
-@derive(parla.Icu) pub struct OtherPercentages { locale: Anii, blo: OtherPercentagesBlo }
+@derive(parla.Icu) pub struct NoSuchCurrency { locale: Locale, en: NoSuchCurrencyEn, @parla.Icu(partial: true) it: Empty }

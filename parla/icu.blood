@@ -127,7 +127,7 @@ priv fn icu_number(mut p: IcuReader) -> (Kind, Option<NumberFormat>) fails { Err
         let style = p.source[start..p.at].trim()
         read = match style {
             "integer" => (.Integer, .None),
-            "percent" => (.Decimal, .Some(number_format(true, .None, .None)?)),
+            "percent" => (.Decimal, .Some(number_format(.Percent, .None, .None)?)),
             _ => (.Decimal, .Some(icu_skeleton(p, style)?)),
         }
     }
@@ -135,16 +135,18 @@ priv fn icu_number(mut p: IcuReader) -> (Kind, Option<NumberFormat>) fails { Err
     read
 }
 
-/// `::.00`, `::percent` or both. As in FormatJS, 0.25 is 25% without `scale/100`.
+/// Digits as `::.00`, `::percent` or `::currency/EUR`, or digits with one of the two. As in FormatJS, 0.25 is
+/// 25% without `scale/100`.
 priv fn icu_skeleton(p: IcuReader, style: str) -> NumberFormat fails { Error } {
     let unsupported = "the number style \"$style\" is not supported yet"
     if !style.starts_with("::") { fail icu_error(p, unsupported) }
-    let percent = false
+    let unit: Unit = .Plain
     let min: Option<u64> = .None
     let max: Option<u64> = .None
     for stem in style[2..].clone().split(" ") {
         if stem.is_empty() { continue }
-        if (stem == "percent" || stem == "%") && !percent { percent = true; continue }
+        if unit == .Plain && (stem == "percent" || stem == "%") { unit = .Percent; continue }
+        if unit == .Plain && stem.starts_with("currency/") { unit = .Currency { code: stem[9..].clone() }; continue }
         if !stem.starts_with(".") || max.is_some() { fail icu_error(p, unsupported) }
         let zeros: u64 = 1
         while zeros < stem.len() && stem.byte(zeros) == '0' { zeros += 1 }
@@ -154,8 +156,8 @@ priv fn icu_skeleton(p: IcuReader, style: str) -> NumberFormat fails { Error } {
         min = .Some(zeros - 1)
         max = .Some(end - 1)
     }
-    if !percent && max.is_none() { fail icu_error(p, unsupported) }
-    number_format(percent, min, max)?
+    if unit == .Plain && max.is_none() { fail icu_error(p, unsupported) }
+    number_format(unit, min, max)?
 }
 
 priv fn icu_cases(mut p: IcuReader, name: str, by: Matcher) -> Part fails { Error } {

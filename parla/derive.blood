@@ -6,12 +6,16 @@ priv struct Writer {
     runtime: std.meta.Def,
     styles: Vec<Style>,
     decimals: Vec<Decimals>,
+    currencies: Vec<Vec<str>>,
     plurals: Vec<Plurals>,
 }
 
 priv struct Style { locale: str, style: IntegerStyle }
 
-priv struct Decimals { locale: str, style: DecimalStyle }
+/// A locale's rows of `DECIMALS` and `CURRENCY_FORMATS`, the latter once a text needs it, and the styles made with them.
+priv struct Decimals { locale: str, fields: Vec<str>, format: Option<Vec<str>>, styles: Vec<UnitStyle> }
+
+priv struct UnitStyle { unit: Unit, style: DecimalStyle }
 
 priv struct Plurals { locale: str, type: str, rules: u64 }
 
@@ -188,7 +192,7 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     }
     let locale = named(s, locale_field)?
     let catalogs = read_catalogs(s, locale)?
-    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, styles: [], decimals: [], plurals: [] }
+    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, styles: [], decimals: [], currencies: [], plurals: [] }
     let message_def = std.meta.emitted_def(0)
     let message_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Emitted { item: 0 })
     let locale_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Named { def: locale, args: [] })
@@ -288,11 +292,37 @@ priv fn read_style(mut w: Writer, locale: str) -> IntegerStyle fails { Error } {
     style
 }
 
-priv fn read_decimals(mut w: Writer, locale: str) -> DecimalStyle fails { Error } {
-    for known in w.decimals { if known.locale == locale { return known.style.clone() } }
-    let style = decimal_style(locale)?
-    w.decimals.push(Decimals { locale: locale.clone(), style: style.clone() })
+priv fn read_decimals(mut w: Writer, locale: str, unit: Unit) -> DecimalStyle fails { Error } {
+    let integer = read_style(mut w, locale)?
+    let at: u64 = 0
+    while at < w.decimals.len() && w.decimals[at].locale != locale { at += 1 }
+    if at == w.decimals.len() {
+        let fields = row(DECIMALS, locale, "") ?? { fail Error { message: "CLDR has no decimals for $locale" } }
+        w.decimals.push(Decimals { locale: locale.clone(), fields, format: .None, styles: [] })
+    }
+    for known in w.decimals[at].styles { if known.unit == unit { return known.style.clone() } }
+    let fields = w.decimals[at].fields.clone()
+    let style = match unit {
+        .Plain => decimal_style(integer, fields),
+        .Percent => percent_style(integer, fields)?,
+        .Currency { code } => {
+            if w.decimals[at].format.is_none() {
+                w.decimals[at].format = .Some(row(CURRENCY_FORMATS, locale, "") ?? { fail Error { message: "CLDR has no currencies for $locale" } })
+            }
+            let format = w.decimals[at].format.clone() ?? []
+            let currency = read_currency(mut w, code)?
+            currency_style(locale, decimal_style(integer, fields), format, currency)?
+        }
+    }
+    w.decimals[at].styles.push(UnitStyle { unit: unit.clone(), style: style.clone() })
     style
+}
+
+priv fn read_currency(mut w: Writer, code: str) -> Vec<str> fails { Error } {
+    for known in w.currencies { if known[0] == code { return known.clone() } }
+    let found = currency(code)?
+    w.currencies.push(found.clone())
+    found
 }
 
 priv fn read_rules(mut w: Writer, locale: str, type: str) -> u64 fails { Error } {
@@ -359,24 +389,22 @@ priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fai
             for f in scope.fields { if f.name == name { kind = f.kind } }
             let value = field_local(mut w, name)
             if kind == .Text { return call(mut w, "push", [std.meta.inout_arg(out), std.meta.read_arg(value)]) }
-            let style = read_style(mut w, scope.page)?
             if kind != .Decimal {
+                let style = read_style(mut w, scope.page)?
                 return call_format(
                     mut w, "push_integer", value, [style.separator.clone(), style.minus.clone()], [style.first, style.rest, style.min_leading],
                 )
             }
-            let NumberFormat { percent, min, max } = format ?? number_format(false, .None, .None)?
-            let decimal = read_decimals(mut w, scope.page)?
-            let texts: Vec<str> = [style.separator.clone(), style.minus.clone(), decimal.point.clone(), decimal.nan.clone()]
-            if !percent {
-                texts.push("")
-                texts.push("")
-                return call_format(mut w, "push_decimal", value, texts, [style.first, style.rest, style.min_leading, 0, min, max])
-            }
-            if decimal.first == 0 { fail Error { message: "how ${scope.page} writes a percentage is not supported yet" } }
-            texts.push(decimal.prefix.clone())
-            texts.push(decimal.suffix.clone())
-            call_format(mut w, "push_decimal", value, texts, [decimal.first, decimal.rest, style.min_leading, 2, min, max])
+            let NumberFormat { unit, min, max } = format ?? NumberFormat { unit: .Plain, min: .None, max: .None }
+            let style = read_decimals(mut w, scope.page, unit)?
+            let least = min ?? style.min
+            let most = max ?? std.num.max(style.max, least)
+            let around = style.affixes.clone()
+            let texts: Vec<str> = [
+                style.separator.clone(), style.point.clone(), style.nan.clone()
+                around.prefix.clone(), around.suffix.clone(), around.minus_prefix.clone(), around.minus_suffix.clone()
+            ]
+            call_format(mut w, "push_decimal", value, texts, [around.first, around.rest, style.min_leading, style.scale, least, most])
         }
         .Choice { selectors, variants } => {
             // From the last variant, which takes anything, back to the best match.

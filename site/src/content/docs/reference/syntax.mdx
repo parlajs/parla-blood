@@ -9,6 +9,7 @@ description: The ICU and MessageFormat 2 that compile, and what is refused.
 | An integer     | `{n, number}`                      | `{$n :integer}`, `{$n :number}`       |
 | Two decimals   | `{n, number, ::.00}`               | `{$n :number minimumFractionDigits=2 maximumFractionDigits=2}` |
 | A percentage   | `{n, number, percent}`             | `{$n :percent}`                       |
+| A currency     | `{n, number, ::currency/EUR}`      | `{$n :currency currency=EUR}`         |
 | A plural       | `{n, plural, one {…} other {…}}`   | `.input {$n :number} .match $n …`     |
 | An ordinal     | `{n, selectordinal, …}`            | `{$n :number select=ordinal}`         |
 | An exact match | `=0`                               | `0`, `select=exact`                   |
@@ -18,7 +19,7 @@ A variable's name becomes a field's, so it takes letters, digits and `_`: `{user
 
 ## Decimals
 
-A text that asks for digits after the point, or for a percentage, makes its field an `f64`:
+A text that asks for digits after the point, a percentage or a currency makes its field an `f64`:
 
 | ICU style                   | 1234.5 in Italian | What it asks for                    |
 | --------------------------- | ----------------- | ----------------------------------- |
@@ -27,8 +28,12 @@ A text that asks for digits after the point, or for a percentage, makes its fiel
 | `::.`                       | `1235`            | None                                |
 | `percent`, `::percent`      | `123.450%`        | A percentage: 0.25 is `25%`         |
 | `::percent .0`              | `123.450,0%`      | A percentage with one digit         |
+| `::currency/EUR`            | `1234,50 €`       | A currency, with the digits it uses |
+| `::currency/EUR .`          | `1235 €`          | A currency without cents            |
 
 - In MF2, `:number` and `:percent` take `minimumFractionDigits` and `maximumFractionDigits`.
+- In MF2, `:currency` takes `currency` and `fractionDigits`.
+- The text names the currency, not the app. Any in use today works, and a code that is not in use does not compile.
 - A half rounds away from zero, as in JavaScript: 1.005 with `::.00` is `1.01`.
 - `{n, number}` takes an integer, unless another text of the same message asks for decimals of `n`: it then writes up to three digits.
 
@@ -36,12 +41,12 @@ A text that asks for digits after the point, or for a percentage, makes its fiel
 
 Each of these is a compile error, never dropped in silence:
 
-- Dates, times, currencies and units
+- Dates, times and units
+- A currency that a variable names, and its narrow symbol, name or code
 - Markup, as `<b>` or `{#b}`
 - A plural of a decimal
 - Number options but the digits after the point
-- Percentages in Anii (`blo`), whose minus follows the sign
 - ICU's `offset`
 - Numbers in a locale that does not write Latin digits, as Persian. Its texts without numbers work.
 
-Plural rules and number formats are Unicode's CLDR 48.2.0. The tests compare the output with JavaScript's, for every plural rule CLDR has.
+Plural rules and number formats are Unicode's CLDR 48.2.0. The tests compare the output with JavaScript's, for every plural rule CLDR has. Where `Intl` writes other currencies as the locale's own, as in `en-DE`, Parla follows CLDR.

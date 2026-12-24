@@ -22,8 +22,9 @@ priv fn write_table(root: str, out_file: str) needs { std.sys.Fs } fails { Error
     plurals(root, "ordinals", "ordinal", mut rules, mut out)?
     out.push("\"\"\"\n\n/// Digits, separator, minus, first group, other groups and leading digits, after the locales. A\n/// locale that writes as its parent is left out.\npriv const NUMBERS: str = \"\"\"\n")
     numbers(root, false, mut out)?
-    out.push("\"\"\"\n\n/// Decimal point, NaN, and a percentage's prefix, suffix, first group and other groups, after the\n/// locales. A locale that writes as its parent is left out.\npriv const DECIMALS: str = \"\"\"\n")
+    out.push("\"\"\"\n\n/// Decimal point, NaN and what `affixes` reads for a percentage, after the locales. A locale that\n/// writes as its parent is left out.\npriv const DECIMALS: str = \"\"\"\n")
     numbers(root, true, mut out)?
+    currencies(root, mut out)?
     out.push("\"\"\"\n\n/// The category of an integer without its sign, as its `category_index`.\npub fn plural_category(rules: u64, n: u64) -> u64 {\n    match rules {\n")
     for i in 0..rules.codes.len() - 1 { out.push("        $i => ${rules.codes[i]},\n") }
     out.push("        _ => ${rules.codes[rules.codes.len() - 1]},\n    }\n}\n")
@@ -197,23 +198,140 @@ priv fn decimal_row(all: std.json.Value) -> str fails { Error } {
     let digits = text_of(all, "defaultNumberingSystem")?
     let symbols = field(all, "symbols-numberSystem-$digits")?
     let pattern = text_of(field(all, "percentFormats-numberSystem-$digits")?, "standard")?
+    let around = pattern_row(pattern.replace("%", text_of(symbols, "percentSign")?), text_of(symbols, "minusSign")?)
+    "${escape(text_of(symbols, "decimal")?)}\t${escape(text_of(symbols, "nan")?)}\t$around"
+}
+
+/// What `affixes` reads: prefix, suffix, both of a negative number, first group and other groups.
+priv fn pattern_row(pattern: str, minus: str) -> str {
+    let signs = pattern.split(";")
+    let (prefix, suffix, number) = around_number(signs[0])
+    let (first, rest) = group_sizes(number.split(".")[0])
+    let (below, after) = if signs.len() > 1 {
+        let (a, b, _) = around_number(signs[1])
+        (a, b)
+    } else { ("-$prefix", suffix.clone()) }
+    "${escape(prefix)}\t${escape(suffix)}\t${escape(below.replace("-", minus))}\t${escape(after.replace("-", minus))}\t$first\t$rest"
+}
+
+/// What is before the number of a pattern, what is after, and the number.
+priv fn around_number(pattern: str) -> (str, str, str) {
     let start = pattern.len()
     let end: u64 = 0
     for i in 0..pattern.len() {
         let c = pattern.byte(i)
-        if c == '#' || c == ',' || c == '0' {
+        if c == '#' || c == ',' || c == '0' || c == '.' {
             start = std.num.min(start, i)
             end = i + 1
         }
     }
-    // A pattern of its own for negatives puts the minus where no `prefix` can.
-    let none: (u64, u64) = (0, 0)
-    let (first, rest) = if pattern.contains(";") { none } else { group_sizes(pattern[start..end]) }
-    let sign = text_of(symbols, "percentSign")?
-    let prefix = escape(pattern[..start].clone().replace("%", sign))
-    let suffix = escape(pattern[end..].clone().replace("%", sign))
-    let point = escape(text_of(symbols, "decimal")?)
-    "$point\t${escape(text_of(symbols, "nan")?)}\t$prefix\t$suffix\t$first\t$rest"
+    (pattern[..start].clone(), pattern[end..].clone(), pattern[start..end].clone())
+}
+
+/// A currency's symbol in each locale, but where it is the parent's.
+priv struct Currency { code: str, symbols: Vec<(str, str)> }
+
+priv fn currencies(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
+    let data = read("$root/cldr-core/supplemental/currencyData.json")?
+    let used = currencies_in_use(field(field(data, "supplemental")?, "currencyData")?)?
+    let folder = "$root/cldr-numbers-full/main"
+    let entries = std.sys.Fs.list(folder) catch { _ => fail Error { message: "$folder cannot be read" } }
+    let locales = [entry.name.clone() for entry in entries]
+    locales.sort()
+    let formats: Map<str, str> = Map.new()
+    let groups: Vec<Group> = []
+    let own_formats: Vec<Group> = []
+    let known: Vec<Currency> = [Currency { code: code.clone(), symbols: [] } for code in used]
+    for locale in locales {
+        let numbers = read("$folder/$locale/numbers.json")?
+        let all = field(field(field(numbers, "main")?, locale)?, "numbers")?
+        let digits = text_of(all, "defaultNumberingSystem")?
+        let symbols = field(all, "symbols-numberSystem-$digits")?
+        let minus = text_of(symbols, "minusSign")?
+        let pattern = text_of(field(all, "currencyFormats-numberSystem-$digits")?, "standard")?
+        let separator = text_or(symbols, "currencyGroup", text_of(symbols, "group")?)
+        let point = text_or(symbols, "currencyDecimal", text_of(symbols, "decimal")?)
+        let row = "${escape(separator)}\t${escape(point)}\t${pattern_row(pattern, minus)}"
+        let parent = parla.parent_locale(locale)
+        if !(parent is .Some(tag) && formats.get_view(tag) is .Some(same) && same == row) {
+            formats.insert(locale.clone(), row.clone())
+            add(mut groups, locale, row)
+        }
+        let names = read("$folder/$locale/currencies.json")?
+        let own = field(field(field(field(names, "main")?, locale)?, "numbers")?, "currencies")?
+        for currency in mut known {
+            let .Some(entry) = own.get_view(currency.code) else { continue }
+            currency.symbols.push((locale.clone(), text_or(entry, "symbol", currency.code)))
+            let of_its_own = text_or(entry, "pattern", pattern)
+            if of_its_own != pattern || entry.get_view("decimal").is_some() {
+                // As `Intl` does, which reads an override's separators with it or takes English ones.
+                let changed = of_its_own != pattern
+                let group = text_or(entry, "group", if changed { "," } else { separator })
+                let decimal = text_or(entry, "decimal", if changed { "." } else { point })
+                add(mut own_formats, "$locale/${currency.code}", "${escape(group)}\t${escape(decimal)}\t${pattern_row(of_its_own, minus)}")
+            }
+        }
+    }
+    out.push("\"\"\"\n\n/// Separator, decimal point and what `affixes` reads for a currency, `¤`, after the locales. A\n/// locale that writes as its parent is left out.\npriv const CURRENCY_FORMATS: str = \"\"\"\n")
+    push_groups(groups, mut out)
+    out.push("\"\"\"\n\n/// The same, after each locale and the currency it writes in a way of its own.\npriv const OWN_FORMATS: str = \"\"\"\n")
+    push_groups(own_formats, mut out)
+    out.push("\"\"\"\n\n/// The currencies in use: code, digits after the point, symbol, then each other symbol and its locales. A\n/// locale with its parent's is left out.\npriv const CURRENCIES: str = \"\"\"\n")
+    let fractions = field(field(field(data, "supplemental")?, "currencyData")?, "fractions")?
+    for currency in known { out.push("${currency_row(currency, fractions)?}\n") }
+}
+
+priv fn text_or(value: std.json.Value, name: str, other: str) -> str {
+    let .Some(found) = value.get_view(name) else { return other.clone() }
+    found.as_str() ?? other.clone()
+}
+
+/// The codes no region has stopped using, sorted.
+priv fn currencies_in_use(data: std.json.Value) -> Vec<str> fails { Error } {
+    let codes: Set<str> = Set.new()
+    if field(data, "region")? is .Object { keys, values } {
+        for i in 0..keys.len() {
+            if values[i] is .List { items } { for j in 0..items.len() { add_in_use(items[j], mut codes) } }
+        }
+    }
+    let sorted = [code.clone() for code in codes.items_view()]
+    sorted.sort()
+    sorted
+}
+
+/// Adds the code of `{"EUR": {"_from": "2002-01-01"}}`, unless its period has ended.
+priv fn add_in_use(item: std.json.Value, mut codes: Set<str>) {
+    if item is .Object { keys, values } {
+        for i in 0..keys.len() {
+            if values[i].get_view("_to").is_none() && text_or(values[i], "_tender", "") != "false" { codes.insert(keys[i].clone()) }
+        }
+    }
+}
+
+priv fn currency_row(currency: Currency, fractions: std.json.Value) -> str fails { Error } {
+    let found = fractions.get_view(currency.code)
+    let digits = match found { .Some(own) => text_of(own, "_digits")?, .None => text_of(field(fractions, "DEFAULT")?, "_digits")? }
+    let groups: Vec<Group> = []
+    for (locale, symbol) in currency.symbols { add(mut groups, locale, symbol) }
+    let common: u64 = 0
+    for i in 0..groups.len() { if groups[i].locales.len() > groups[common].locales.len() { common = i } }
+    let symbol = groups[common].row.clone()
+    let all: Map<str, str> = Map.new()
+    let others: Vec<Group> = []
+    for (locale, own) in currency.symbols {
+        all.insert(locale.clone(), own.clone())
+        // Every locale is after its parent.
+        let inherited = symbol.clone()
+        let tag = locale.clone()
+        while parla.parent_locale(tag) is .Some(parent) {
+            tag = parent.clone()
+            if all.get_cloned(tag) is .Some(its) { inherited = its; break }
+        }
+        if own != inherited { add(mut others, locale, own) }
+    }
+    let row = "${currency.code}\t$digits\t${escape(symbol)}"
+    for group in others { row.push("\t${escape(group.row)}\t${std.text.join(group.locales, " ")}") }
+    row
 }
 
 /// The inside of a string literal. What an editor would not show is written as its code point.
