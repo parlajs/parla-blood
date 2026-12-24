@@ -8,6 +8,7 @@ NoCatalog: no field it, for the locale It
 NoDefault: hello: en: a text is a str with a default
 NoLocale: no field locale, whose type is the enum of locales
 NoSourceText: hello: it has a text, and en has none
+NoSuchCurrency: price: en: "EURO" is no currency in use
 NoSuchLocale: fr: is no locale
 NoSuchNumbers: count: tlh: CLDR has no numbers for tlh
 NoSuchPlurals: count: tlh: CLDR has no cardinal plurals for tlh
@@ -16,7 +17,6 @@ NotACatalog: it: is neither the enum of locales nor a catalog
 NotAStruct: a namespace is a struct, and so is a catalog
 NotAText: hello: en: a text is a str with a default
 OtherDigits: count: fa, with the text of en: the digits of fa (arabext) are not supported yet
-OtherPercentages: done: blo: how blo writes a percentage is not supported yet
 PartialSource: en: the first locale has every text
 TwoKinds: whose: it: $who is read both as a string and as a number
 UnknownVariable: hello: it: the text reads nome, which the first locale's does not

@@ -1,0 +1,35 @@
+namespace parla.conformance.currencies
+
+/// A locale of each way to write a currency.
+@derive(Copy, Eq, parla.Locale) pub enum Locale { Bo, Af, Agq, Ak, Ar, ArDz, Brx, Asa, Ast, Ba, Bas, Bez, Blo, EnIn, DeAt, DeCh, DeLi, Dje, EnGe, EnId, EsPy, Eo, EsCl, Et, Eu, FrCh, Fy, Gsw, He, Lmo, Lu, Luy, Mfe, Os, Rm, Tn, Tok, Ur, Xh, En, It, De, Ja, EsMx, PtPt, EnCz }
+
+pub struct PricesTexts {
+    pub euro: str = "{n, number, ::currency/EUR}",
+    pub franc: str = "{n, number, ::currency/CHF}",
+}
+
+@derive(parla.Icu) pub struct Prices {
+    locale: Locale,
+    bo: PricesTexts, af: PricesTexts, agq: PricesTexts, ak: PricesTexts, ar: PricesTexts, ar_dz: PricesTexts, brx: PricesTexts, asa: PricesTexts, ast: PricesTexts, ba: PricesTexts, bas: PricesTexts, bez: PricesTexts, blo: PricesTexts, en_in: PricesTexts, de_at: PricesTexts, de_ch: PricesTexts, de_li: PricesTexts, dje: PricesTexts, en_ge: PricesTexts, en_id: PricesTexts, es_py: PricesTexts, eo: PricesTexts, es_cl: PricesTexts, et: PricesTexts, eu: PricesTexts, fr_ch: PricesTexts, fy: PricesTexts, gsw: PricesTexts, he: PricesTexts, lmo: PricesTexts, lu: PricesTexts, luy: PricesTexts, mfe: PricesTexts, os: PricesTexts, rm: PricesTexts, tn: PricesTexts, tok: PricesTexts, ur: PricesTexts, xh: PricesTexts, en: PricesTexts, it: PricesTexts, de: PricesTexts, ja: PricesTexts, es_mx: PricesTexts, pt_pt: PricesTexts, en_cz: PricesTexts,
+}
+
+@derive(Copy, Eq, parla.Locale) pub enum Few { En, It, Nl, DeCh }
+
+pub struct IcuTexts {
+    pub canadian: str = "{n, number, ::currency/CAD}",
+    pub yen: str = "{n, number, ::currency/JPY}",
+    pub round: str = "{n, number, ::currency/USD .}",
+    pub precise: str = "{n, number, ::.000 currency/JPY}",
+    pub at_most: str = "{n, number, ::currency/EUR .#}",
+    pub dinar: str = "{n, number, ::currency/KWD}",
+}
+
+@derive(parla.Icu) pub struct Icu { locale: Few, en: IcuTexts, it: IcuTexts, nl: IcuTexts, de_ch: IcuTexts }
+
+pub struct Mf2Texts {
+    pub plain: str = r"{$n :currency currency=EUR}",
+    pub whole: str = r"{$n :currency currency=USD fractionDigits=0}",
+    pub auto: str = r".input {$n :currency currency=JPY fractionDigits=auto} {{{$n}}}",
+}
+
+@derive(parla.Mf2) pub struct Mf2 { locale: Few, en: Mf2Texts, it: Mf2Texts, nl: Mf2Texts, de_ch: Mf2Texts }

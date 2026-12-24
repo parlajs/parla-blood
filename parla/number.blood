@@ -6,9 +6,10 @@ pub trait Runtime {
     fn plural(rules: u64, value: i64) -> u64
     fn push(mut out: str, text: str)
     fn push_integer(mut out: str, value: i64, separator: str, minus: str, first: u64, rest: u64, min_leading: u64)
-    /// `scale` is 2 for a percentage, whose sign is in `prefix` or `suffix`.
+    /// Adds `value` as a `DecimalStyle` writes it, with its point moved right by `scale`.
     fn push_decimal(
-        mut out: str, value: f64, separator: str, minus: str, point: str, nan: str, prefix: str, suffix: str,
+        mut out: str, value: f64, separator: str, point: str, nan: str,
+        prefix: str, suffix: str, minus_prefix: str, minus_suffix: str,
         first: u64, rest: u64, min_leading: u64, scale: u64, min: u64, max: u64,
     )
 }
@@ -23,13 +24,25 @@ priv struct IntegerStyle {
     pub min_leading: u64,
 }
 
-/// What a locale adds to an `IntegerStyle` for a decimal. All but `point` and `nan` is for a percentage.
+/// How a locale writes a decimal, a percentage or a currency.
 priv struct DecimalStyle {
+    pub separator: str,
     pub point: str,
     pub nan: str,
+    pub affixes: Affixes,
+    pub min_leading: u64,
+    pub scale: u64,
+    /// The digits after the point where a text does not say.
+    pub min: u64,
+    pub max: u64,
+}
+
+/// What goes around a number, with the sizes of its groups.
+priv struct Affixes {
     pub prefix: str,
     pub suffix: str,
-    /// 0 where Parla cannot write the locale's percentages yet.
+    pub minus_prefix: str,
+    pub minus_suffix: str,
     pub first: u64,
     pub rest: u64,
 }
@@ -52,7 +65,8 @@ impl Runtime for () {
     }
 
     fn push_decimal(
-        mut out: str, value: f64, separator: str, minus: str, point: str, nan: str, prefix: str, suffix: str,
+        mut out: str, value: f64, separator: str, point: str, nan: str,
+        prefix: str, suffix: str, minus_prefix: str, minus_suffix: str,
         first: u64, rest: u64, min_leading: u64, scale: u64, min: u64, max: u64,
     ) {
         let text = "$value"
@@ -61,8 +75,9 @@ impl Runtime for () {
             return
         }
         // The text tells -0 from 0, as `Intl` does.
-        let from: u64 = if text.starts_with("-") { out.push(minus); 1 } else { 0 }
-        out.push(prefix)
+        let below = text.starts_with("-")
+        let from: u64 = if below { 1 } else { 0 }
+        out.push(if below { minus_prefix } else { prefix })
         if text.ends_with("inf") { out.push("∞") }
         else {
             let digits = round(read_digits(text, from, scale), max)
@@ -71,7 +86,7 @@ impl Runtime for () {
             while fraction.len() < min { fraction.push("0") }
             if !fraction.is_empty() { out.push("$point$fraction") }
         }
-        out.push(suffix)
+        out.push(if below { minus_suffix } else { suffix })
     }
 }
 

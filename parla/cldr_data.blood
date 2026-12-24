@@ -101,55 +101,278 @@ sl	latn	.	−	3	3	2
 tok	latn	\u{a0}	-	2	2	1
 """
 
-/// Decimal point, NaN, and a percentage's prefix, suffix, first group and other groups, after the
-/// locales. A locale that writes as its parent is left out.
+/// Decimal point, NaN and what `affixes` reads for a percentage, after the locales. A locale that
+/// writes as its parent is left out.
 priv const DECIMALS: str = """
-aa ab ak an ann apc arn asa ba bal bem bew bez bgc bho blt bm bn bo bqi bss byn cad cch ccp ceb cgg cho chr cic co cop csw cu cy dav de-CH de-LI dje doi dv ebu en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-SV es-US ff-Adlm fil frr gaa gd gez gn guz gv ha ha-Arab-SD haw he hnj ig ii io it-CH iu ja jbo jmc kaa kaj kam kcg kde kek ken khq ki kln km kn ko kok kpe ks-Deva ksb ku-Arab kw kxv la lag lg lkt ltg luo luy lzz mai mas mdf mer mfe mg mgo mhn mi mic ml mn mn-Mong-MN mni moh mr ms mt mus mww myv naq nd nqo nso nus nv ny nyn oka om or osa pap pcm pi pis quc raj rhg rhg-Rohg-BD rif rof rwk saq sat sbp sd-Deva ses sgs shn si sid skr sma smj sms sn ssy st suz sw ta-MY ta-SG te teo th ti tig tn tpi trv trw twq tyv ug und ur vai vo vun wa wal wbp xh xog yi yo za zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zu	.	NaN		%	3	3
-af agq az bg bs dyo el en-BE en-CZ en-EE en-ES en-FR en-GE en-HU en-ID en-IT en-LT en-LV en-NL en-PL en-PT en-RO en-SI en-SK en-UA en-ZA eo es-AR es-BO es-CL es-CO es-CR es-EC es-PY es-UY es-VE et ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CH fur fy hu ia id ie is it jgo jv kab kea kgp kkj ksf lij lld lmo ln lu mgh ms-Arab-BN ms-BN ms-ID mua nl nmg nnh nr pl pms prg pt rm rw sc scn seh sg shi sq sr sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn-BA sr-Latn-ME sr-Latn-XK ss su sw-CD szl tg tok ts tzm uk ve vec vi vmw wae wo yav yrl	,	NaN		%	3	3
-am	.	በቁጥር\u{a0}ሊገለጽ\u{a0}የማይችል		%	3	3
-ar	.	ليس\u{a0}رقمًا		\u{200e}%\u{200e}	3	3
-ar-BH ar-DJ ar-EG ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-YE	٫	ليس\u{a0}رقمًا		٪\u{61c}	3	3
-ar-DZ ar-LY ar-MA ar-TN	,	ليس\u{a0}رقمًا		\u{200e}%\u{200e}	3	3
-as brx en-IN gu hi ne pa sa ta xnr	.	NaN		%	3	2
-ast	,	ND		%	3	3
-az-Arab bgn ks lrc mzn pa-Arab ps uz-Arab	٫	NaN		٪	3	3
-bas be br bua ca ca-ES-valencia cs da de dsb dua en-AT en-DE en-DK en-FI en-NO en-SE es fo fr gl hr hsb ht kl ksh lb lt mk nb nds nn no qu-BO rn ro se sk sl sv tt zgh	,	NaN		\u{a0}%	3	3
-blo	,	NaN	%\u{a0}		0	0
-ce	.	Терхьаш\u{a0}дац		\u{a0}%	3	3
-ckb	٫	NaN		\u{a0}٪	3	3
-cv	,	хисеп\u{a0}мар		\u{a0}%	3	3
-dz	.	ཨང་མད		\u{a0}%	3	2
-ee	.	mnn		%	3	3
-eu	,	NaN	%\u{a0}		3	3
-fa	٫	ناعدد		٪	3	3
-fi	,	epäluku		\u{a0}%	3	3
-ga	.	Nuimh		%	3	3
-gsw qu	.	NaN		\u{a0}%	3	3
-hy	,	ՈչԹ		%	3	3
-ka	,	არ\u{a0}არის\u{a0}რიცხვი		%	3	3
-kk	,	сан\u{a0}емес		%	3	3
-kk-Arab	.	سان\u{a0}ەمەس		%	3	3
-ku ku-Latn-IQ ku-Latn-SY tr	,	NaN	%		3	3
-ky	,	сан\u{a0}эмес		%	3	3
-lo	,	ບໍ່\u{200b}ແມ່ນ\u{200b}ໂຕ\u{200b}ເລກ		%	3	3
-lv	,	NS		%	3	3
-my	.	ဂဏန်းမဟုတ်သော		%	3	3
-oc	,	NaN		\u{202f}%	3	3
-os	,	НН		%	3	3
-ru	,	не\u{a0}число		\u{a0}%	3	3
-sah	,	чыыһыла\u{a0}буотах		%	3	3
-sd	.	NaN		٪\u{61c}	3	3
-sdh	٫	NaN		٪\u{61c}	3	3
-smn	,	epiloho		\u{a0}%	3	3
-so	.	MaL		%	3	3
-syr	.	ܠܝܬ\u{a0}ܡܢܝܢܐ		%	3	3
-tk	,	san\u{a0}däl		\u{a0}%	3	3
-to	.	TF		%	3	3
-ur-IN	٫	NaN		%	3	3
-uz	,	son\u{a0}emas		%	3	3
-uz-Cyrl	,	ҳақиқий\u{a0}сон\u{a0}эмас		%	3	3
-yue yue-Hant-CN yue-Hant-MO zh-Hant	.	非數值		%	3	3
-yue-Hans	.	非数值		%	3	3
+aa ab ak an ann apc arn asa ba bal bem bew bez bgc bho blt bm bn bo bqi bss byn cad cch ccp ceb cgg cho chr cic co cop csw cu cy dav de-CH de-LI dje doi dv ebu en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-SV es-US ff-Adlm fil frr gaa gd gez gn guz gv ha ha-Arab-SD haw hnj ig ii io it-CH iu ja jbo jmc kaa kaj kam kcg kde kek ken khq ki kln km kn ko kok kpe ks-Deva ksb ku-Arab kw kxv la lag lg lkt ltg luo luy lzz mai mas mdf mer mfe mg mgo mhn mi mic ml mn mn-Mong-MN mni moh mr ms mt mus mww myv naq nd nqo nso nus nv ny nyn oka om or osa pap pcm pi pis quc raj rhg rhg-Rohg-BD rif rof rwk saq sat sbp sd-Deva ses sgs shn si sid skr sma smj sms sn ssy st suz sw ta-MY ta-SG te teo th ti tig tn tpi trv trw twq tyv ug und vai vo vun wa wal wbp xh xog yi yo za zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zu	.	NaN		%	-	%	3	3
+af agq az bg bs dyo el en-BE en-CZ en-EE en-ES en-FR en-GE en-HU en-ID en-IT en-LT en-LV en-NL en-PL en-PT en-RO en-SI en-SK en-UA en-ZA eo es-AR es-BO es-CL es-CO es-CR es-EC es-PY es-UY es-VE ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CH fur fy hu ia id ie is it jgo jv kab kea kgp kkj ksf lij lld lmo ln lu mgh ms-Arab-BN ms-BN ms-ID mua nl nmg nnh nr pl pms prg pt rm rw sc scn seh sg shi sq sr sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn-BA sr-Latn-ME sr-Latn-XK ss su sw-CD szl tg tok ts tzm uk ve vec vi vmw wae wo yav yrl	,	NaN		%	-	%	3	3
+am	.	በቁጥር\u{a0}ሊገለጽ\u{a0}የማይችል		%	-	%	3	3
+ar	.	ليس\u{a0}رقمًا		\u{200e}%\u{200e}	\u{200e}-	\u{200e}%\u{200e}	3	3
+ar-BH ar-DJ ar-EG ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-YE	٫	ليس\u{a0}رقمًا		٪\u{61c}	\u{61c}-	٪\u{61c}	3	3
+ar-DZ ar-LY ar-MA ar-TN	,	ليس\u{a0}رقمًا		\u{200e}%\u{200e}	\u{200e}-	\u{200e}%\u{200e}	3	3
+as brx en-IN gu hi ne pa sa ta xnr	.	NaN		%	-	%	3	2
+ast	,	ND		%	-	%	3	3
+az-Arab bgn ks lrc mzn pa-Arab ps uz-Arab	٫	NaN		٪	\u{200e}-\u{200e}	٪	3	3
+bas be br bua ca ca-ES-valencia cs da de dsb dua en-AT en-DE en-DK en-FI en-NO en-SE es fr gl hsb ht kl lb mk nds qu-BO rn ro sk tt zgh	,	NaN		\u{a0}%	-	\u{a0}%	3	3
+blo	,	NaN	%\u{a0}		%\u{a0}-		2	2
+ce	.	Терхьаш\u{a0}дац		\u{a0}%	-	\u{a0}%	3	3
+ckb	٫	NaN		\u{a0}٪	\u{200f}-	\u{a0}٪	3	3
+cv	,	хисеп\u{a0}мар		\u{a0}%	-	\u{a0}%	3	3
+dz	.	ཨང་མད		\u{a0}%	-	\u{a0}%	3	2
+ee	.	mnn		%	-	%	3	3
+et	,	NaN		%	−	%	3	3
+eu	,	NaN	%\u{a0}		−%\u{a0}		3	3
+fa	٫	ناعدد		٪	\u{200e}−	٪	3	3
+fi	,	epäluku		\u{a0}%	−	\u{a0}%	3	3
+fo hr ksh lt nb nn no se sl sv	,	NaN		\u{a0}%	−	\u{a0}%	3	3
+ga	.	Nuimh		%	-	%	3	3
+gsw	.	NaN		\u{a0}%	−	\u{a0}%	3	3
+he ur	.	NaN		%	\u{200e}-	%	3	3
+hy	,	ՈչԹ		%	-	%	3	3
+ka	,	არ\u{a0}არის\u{a0}რიცხვი		%	-	%	3	3
+kk	,	сан\u{a0}емес		%	-	%	3	3
+kk-Arab	.	سان\u{a0}ەمەس		%	-	%	3	3
+ku ku-Latn-IQ ku-Latn-SY tr	,	NaN	%		-%		3	3
+ky	,	сан\u{a0}эмес		%	-	%	3	3
+lo	,	ບໍ່\u{200b}ແມ່ນ\u{200b}ໂຕ\u{200b}ເລກ		%	-	%	3	3
+lv	,	NS		%	-	%	3	3
+my	.	ဂဏန်းမဟုတ်သော		%	-	%	3	3
+oc	,	NaN		\u{202f}%	-	\u{202f}%	3	3
+os	,	НН		%	-	%	3	3
+qu	.	NaN		\u{a0}%	-	\u{a0}%	3	3
+ru	,	не\u{a0}число		\u{a0}%	-	\u{a0}%	3	3
+sah	,	чыыһыла\u{a0}буотах		%	-	%	3	3
+sd	.	NaN		٪\u{61c}	\u{61c}-	٪\u{61c}	3	3
+sdh	٫	NaN		٪\u{61c}	\u{61c}-	٪\u{61c}	3	3
+smn	,	epiloho		\u{a0}%	-	\u{a0}%	3	3
+so	.	MaL		%	-	%	3	3
+syr	.	ܠܝܬ\u{a0}ܡܢܝܢܐ		%	-	%	3	3
+tk	,	san\u{a0}däl		\u{a0}%	-	\u{a0}%	3	3
+to	.	TF		%	-	%	3	3
+ur-IN	٫	NaN		%	\u{200e}-\u{200e}	%	3	3
+uz	,	son\u{a0}emas		%	-	%	3	3
+uz-Cyrl	,	ҳақиқий\u{a0}сон\u{a0}эмас		%	-	%	3	3
+yue yue-Hant-CN yue-Hant-MO zh-Hant	.	非數值		%	-	%	3	3
+yue-Hans	.	非数值		%	-	%	3	3
+"""
+
+/// Separator, decimal point and what `affixes` reads for a currency, `¤`, after the locales. A
+/// locale that writes as its parent is left out.
+priv const CURRENCY_FORMATS: str = """
+aa ab an ann apc arn bal bew bgc blt bm-Nkoo bo bqi bss byn cad cch cho cic co cop csw cu dv en-Dsrt en-MV en-Shaw es-PE frr gaa gez gn ha ha-Arab-SD hnj ii io iu jbo kaa kaj kcg kek ken kk-Arab kpe ks-Deva ku-Arab la lag lkt ltg lzz mai mdf mg mgo mhn mi mic mn mni moh mus mww myv nso nv ny oka osa pap pi pis qu quc raj rhg rhg-Rohg-BD rif sat sd-Deva sgs shn sid skr sma smj sms ssy suz sw syr ta-MY ta-SG tig to trv trw und vo wa wal wbp yi za zh-Latn	,	.	¤\u{a0}		-¤\u{a0}		3	3
+af en-ZA es-CR nr ss ve	\u{a0}	,	¤		-¤		3	3
+agq kab oc shi zgh	\u{a0}	,		¤	-	¤	3	3
+ak am bem bho bm ceb cgg chr cy dav doi ebu ee en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PR es-SV es-US fil ga gd guz gv haw ig ja jmc kam kde ki kln kn ko kw mas mer ml mn-Mong-MN mr ms mt naq nd nus nyn om or pcm rof saq si sn so st teo th ti ug vai vun yo yue yue-Hant-CN yue-Hant-MO zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zh-Hant-HK zh-Hant-MO zh-Hant-MY zu	,	.	¤		-¤		3	3
+ar	,	.	\u{200f}	\u{a0}¤	\u{200f}\u{200e}-	\u{a0}¤	3	3
+ar-BH ar-DJ ar-EG ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-YE	٬	٫	\u{200f}	\u{a0}¤	\u{61c}-\u{200f}	\u{a0}¤	3	3
+ar-DZ ar-LY ar-MA ar-TN	.	,	\u{200f}	\u{a0}¤	\u{200f}\u{200e}-	\u{a0}¤	3	3
+as brx ne	,	.	¤\u{a0}		-¤\u{a0}		3	2
+asa ce en-150 my tpi xog	,	.		\u{a0}¤	-	\u{a0}¤	3	3
+ast az bs ca ca-ES-valencia da de dsb el en-BE en-DE en-DK en-ES en-IT en-PL en-RO en-SI es fr-LU fr-MA gl hsb is it ku ku-Latn-IQ ku-Latn-SY lb lij lld ln mk nds pms ro sc sr sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn-BA sr-Latn-ME sr-Latn-XK vi vmw	.	,		\u{a0}¤	-	\u{a0}¤	3	3
+az-Arab bgn lrc mzn pa-Arab ps uz-Arab	٬	٫	¤\u{a0}		\u{200e}-\u{200e}¤\u{a0}		3	3
+ba	\u{a0}	.		\u{a0}¤	-	\u{a0}¤	3	3
+bas be bg br bua cs cv dua dyo en-CZ en-EE en-FI en-HU en-LT en-LV en-NO en-PT en-SE en-SK en-UA ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CA ht hu hy ka kea kk ksf ky lv nmg pl prg pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-PT pt-ST pt-TL ru sah sk smn sq szl tg tk tt tzm uk uz yav	\u{a0}	,		\u{a0}¤	-	\u{a0}¤	3	3
+bez km ksb lg luo rwk sbp	,	.		¤	-	¤	3	3
+blo ie	\u{a0}	,	¤\u{a0}		¤\u{a0}-		3	3
+bn ccp	,	.		¤	-	¤	3	2
+bn-IN dz en-IN gu hi kok kxv pa sa ta te xnr	,	.	¤		-¤		3	2
+ckb	٬	٫		\u{a0}¤	\u{200f}-	\u{a0}¤	3	3
+de-AT en-AT es-AR es-CO es-UY fur ia jgo jv kgp kkj mgh ms-Arab-BN ms-BN nnh pt qu-BO rw scn sw-CD wo yrl	.	,	¤\u{a0}		-¤\u{a0}		3	3
+de-CH en-CH it-CH	'	.	¤\u{a0}		¤-		3	3
+de-LI	'	.	¤\u{a0}		-¤\u{a0}		3	3
+dje khq ses twq	\u{a0}	.		¤	-	¤	3	3
+en-FR en-GE fr	\u{202f}	,		\u{a0}¤	-	\u{a0}¤	3	3
+en-ID es-BO es-GQ id ms-ID mua su tr	.	,	¤		-¤		3	3
+en-NL es-PY nl	.	,	¤\u{a0}		¤\u{a0}-		3	3
+eo vec	\u{202f}	,		\u{202f}¤	-	\u{202f}¤	3	3
+es-CL es-EC es-VE kl lo sg	.	,	¤		¤-		3	3
+et fi ksh lt nb nn no se sv	\u{a0}	,		\u{a0}¤	−	\u{a0}¤	3	3
+eu fo hr sl	.	,		\u{a0}¤	−	\u{a0}¤	3	3
+fa	٬	٫	\u{200e}¤		\u{200e}−\u{200e}¤		3	3
+fa-AF	٬	٫	¤\u{a0}		\u{200e}−¤\u{a0}		3	3
+ff-Adlm	⹁	.	¤\u{a0}		-¤\u{a0}		3	3
+fr-CH	'	.		\u{a0}¤	-	\u{a0}¤	3	3
+fy	.	,	¤\u{a0}		¤\u{a0}	-	3	3
+gsw	'	.		\u{a0}¤	−	\u{a0}¤	3	3
+he	,	.	\u{200f}	\u{a0}\u{200f}¤	\u{200f}\u{200e}-	\u{a0}\u{200f}¤	3	3
+ks ur-IN	٬	٫	¤		\u{200e}-\u{200e}¤		3	3
+lmo wae	'	,	¤\u{a0}		-¤\u{a0}		3	3
+lu rn seh	.	,		¤	-	¤	3	3
+luy	,	.	¤		¤-\u{a0}		3	3
+mfe tyv	\u{a0}	.	¤\u{a0}		-¤\u{a0}		3	3
+nqo	،	.	¤\u{a0}		-¤\u{a0}		3	3
+os ts	\u{a0}	,	¤\u{a0}		-¤\u{a0}		3	3
+rm	\u{202f}	,	¤		-¤		3	3
+sd	٬	.		\u{a0}¤	\u{61c}-	\u{a0}¤	3	3
+sdh	٬	٫		\u{a0}¤	\u{61c}-	\u{a0}¤	3	3
+tn	'	.	¤		-¤		3	3
+tok	\u{a0}	,	¤		-¤		2	2
+ur	,	.	¤		\u{200e}-¤		3	3
+xh	\u{a0}	.	¤		-¤		3	3
+"""
+
+/// The same, after each locale and the currency it writes in a way of its own.
+priv const OWN_FORMATS: str = """
+en-150/EUR en-BE/EUR en-CH/EUR en-CZ/EUR en-DE/EUR en-DK/EUR en-EE/EUR en-ES/EUR en-FI/EUR en-FR/EUR en-GE/EUR en-HU/EUR en-IT/EUR en-LT/EUR en-LV/EUR en-NL/EUR en-NO/EUR en-PL/EUR en-PT/EUR en-RO/EUR en-SE/EUR en-SI/EUR en-SK/EUR en-UA/EUR	,	.	¤		-¤		3	3
+kea/CVE pt-CV/CVE	\u{a0}	$$		\u{a0}¤	-	\u{a0}¤	3	3
+"""
+
+/// The currencies in use: code, digits after the point, symbol, then each other symbol and its locales. A
+/// locale with its parent's is left out.
+priv const CURRENCIES: str = """
+AED	2	AED	د.إ.\u{200f}	ar	ए.इ.दि	brx	ߊߐߘ	nqo
+AFN	0	AFN	AWGA	bal-Latn	؋	bgn fa ps uz-Arab	ߊߝߊ	nqo
+ALL	0	ALL	ALBL	bal-Latn	अल	brx	ߊߟߟ	nqo	Lekë	sq
+AMD	2	AMD	ARMD	bal-Latn	ए.एम.दि	brx	֏	hy	ߊߡߘ	nqo
+AOA	2	AOA	ANGK	bal-Latn	ए.अ.ए	brx	Kz	ln-AO pt-AO	ߊ߲ߜ߭ߎ	nqo
+ARS	2	ARS	ARJP	bal-Latn	ए.आर.एस	brx	$$	es-AR	$$AR	fr ht	ARS	fr-CA	ߊߖ߭ߔ	nqo
+AUD	2	A$$	AU$$	am ar ca cs da de dz ee et fy id kea kgp ko lb lv nl pt th tr vi yrl yue zh	AUD	bg bs dsb eo es fi hr hsb hu is ka ky lt mk nb nn no pl ro sk sl sr sv uk vec	$$A	br	A$$	bs-Cyrl zh-Latn	$$	en-AU en-CC en-CX en-KI en-NF en-NR en-TV	$$AU	fr ht	$$\u{a0}AU	fr-CA	$$ߐ	nqo	AUD$$	to
+AWG	2	AWG	ARBF	bal-Latn	ए.दब्ल्यु.जि	brx	Afl	my	Afl.	nl-AW	ߊߥߖ߭	nqo
+AZN	2	AZN	₼	az	AZN	az-Arab	AZRM	bal-Latn	ए.जेत.एन	brx	ߊߖߣ	nqo
+BAM	2	BAM	BHBM	bal-Latn	बि.ए.एम	brx	KM	bs hr-BA sr-Latn	КМ	bs-Cyrl sr	ߓߍߡ	nqo
+BBD	2	BBD	BRBD	bal-Latn	बि.बि.दि	brx	$$	en-BB	ߓߓߘ	nqo	BBG	qu	DBB	so	Bds$$	sv
+BDT	2	BDT	BGDT	bal-Latn	৳	bn ccp	ߓߘߕ	nqo
+BHD	3	BHD	د.ب.\u{200f}	ar	बि.ऐत्स.दि	brx	ߓߤߘ	nqo
+BIF	0	BIF	BRDF	bal-Latn	बि.आइ.एफ	brx	FBu	en-BI fr-BI rn	ߓߙߝ	nqo
+BMD	2	BMD	BRMD	bal-Latn	बि.एम.डि	brx	$$	en-BM	$$BM	fr ht	BMD	fr-CA	ߓߡߘ	nqo	DBM	qu	BM$$	sv
+BND	2	BND	BRND	bal-Latn	$$BN	fr ht	BND	fr-CA	$$	ms-Arab-BN ms-BN	ߓߣߘ	nqo
+BOB	2	BOB	BLWB	bal-Latn	बि.अ.बि	brx	Bs	es-BO qu-BO	ߓߏߓ	nqo	BUB	yrl
+BRL	2	R$$	BRL	be bg br bs ca en-AU eo es fi hr hu is it ky lt nb nn no ro sk sl sq uk vec	R$$	bs-Cyrl es-BR	BR$$	sv
+BSD	2	BSD	BHMD	bal-Latn	बि.एस.दि	brx	$$	en-BS	ߓߛߘ	nqo	BS$$	sv
+BTN	2	BTN	BTNN	bal-Latn	Nu.	dz	ߓߕߒ	nqo
+BWP	2	BWP	BTSP	bal-Latn	बि.दब्ल्यु.पि	brx	P	en-BW tn-BW	ߓߥߔ	nqo
+BYN	2	BYN	BLRR	bal-Latn	Br	be ru-BY	बि.वाई.एन	brx	ߓߌߙ	nqo
+BZD	2	BZD	BLZD	bal-Latn	बि.जेद.डि	brx	$$	en-BZ es-BZ	$$BZ	fr ht	BZD	fr-CA	DBZ	qu	BZ$$	sv
+CAD	2	CA$$	CAD	af be bg bs ca en-AU eo es fi hr hu is ky lt ms nb nn no pl ro sk sl uk vec	KN$$	bal-Latn	$$CA	br fa fr ht qu	सि.ए $$	brx	CA$$	bs-Cyrl ms-Arab	$$	en-CA fr-CA	C$$	fy nl	KA$$	pcm
+CDF	2	CDF	KNGF	bal-Latn	सि.दि.एफ	brx	FC	fr-CD ln lu sw-CD	ߞߝ	nqo
+CHF	2	CHF	SWZF	bal-Latn	सि.ऐत्स.एफ	brx	ߛߥߝ	nqo
+CLP	0	CLP	सि.एल.पि	brx	$$	es-CL	$$CL	fr ht	CLP	fr-CA	ߛߟߔ	nqo
+CNY	2	CN¥	CHNY	bal-Latn	CNY	bg br bs ca en-AU eo es fi fr hr ht hu ka lt mk nb nn no pl ro sk sv ti uk vec	¥	bo ii zh	CN¥	bo-IN bs-Cyrl fr-CA zh-Hans-HK zh-Hans-MO zh-Hans-SG zh-Hant zh-Latn	सिएन¥	brx	¥CN	fa	\u{200e}CN¥\u{200e}	he	元	ja	ߛߣߦ	nqo	￥	ug
+COP	0	COP	KLBP	bal-Latn	सि.अ.पि	brx	$$	es-CO yrl	$$CO	fr ht	COP	fr-CA	ߞߐߔ	nqo
+CRC	2	CRC	KRK	bal-Latn	सि.आर.सि	brx	₡	es-CR	ߞߙߞ	nqo
+CUP	2	CUP	CBAP	bal-Latn	सि.इउ.पि	brx	$$	es-CU	ߞߎ߳ߔ	nqo
+CVE	2	CVE	KWRE	bal-Latn	सि.भि.इ	brx	\u{200b}	kea pt-CV	ߍߛߞ	nqo
+CZK	2	CZK	CHKK	bal-Latn	सि.जेद.के	brx	Кч	bs-Cyrl	Kč	cs	ߗߞߞ	nqo
+DJF	0	DJF	Fdj	aa-DJ ar-DJ fr-DJ so-DJ	DJBF	bal-Latn	दि.जे.एफ	brx	ߖߓߝ	nqo
+DKK	2	DKK	DNMK	bal-Latn	दि.के.के	brx	kr.	da en-DK fo-DK kl	kr	fo	ߘߞߞ	nqo	Dkr	se sv
+DOP	2	DOP	DOMP	bal-Latn	डि.अ.पि	brx	RD$$	es-DO sv	ߘߏߔ	nqo
+DZD	2	DZD	د.ج.\u{200f}	ar	ALJD	bal-Latn	दि.जेत.दि	brx	DA	fr-DZ kab	ߊߟߘ	nqo
+EGP	2	EGP	ج.م.\u{200f}	ar	MSRP	bal-Latn	ई.जि.पि	brx	ߡߛߔ	nqo	EG£	sv	EGPP	wo
+ERN	2	ERN	Nfk	aa-ER ar-ER byn en-ER gez-ER ssy ti-ER tig	ERTN	bal-Latn	इ.आर.एन	brx	ߋߙߝ	nqo
+ETB	2	ETB	Br	aa om sid so-ET ti wal	ብር	am	ETPB	bal-Latn	इ.ति.बि	brx	ߋߗߓ	nqo
+EUR	2	€	EUR	de-CH de-LI en-AU es-419 es-AR es-BO es-BR es-BZ es-CL es-CO es-CR es-CU es-DO es-EC es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-PY es-SV es-US es-UY es-VE hu is ro tk uk vec
+FJD	2	FJD	$$	en-FJ	$$FJ	fr ht	FJD	fr-CA	FJ$$	fy nl	FJC	kgp	$$ ߝߖ	nqo
+FKP	2	FKP	एफ.के.पि	brx	£	en-FK	£FK	fr ht	FKP	fr-CA	ߝߞߔ	nqo
+GBP	2	£	UK£	ar	GB£	ar-SS en-FK en-GI en-MT en-SH en-SS nus	BRTP	bal-Latn	GBP	bg bs en-AU eo es hr hu is ky lt mk nn pl ro sk sl sv tk uk vec	£ RU	br	£	bs-Cyrl fr-CA	£GB	fr ht
+GEL	2	GEL	JRJL	bal-Latn	जि.इ.एल	brx	₾	en-GE ka os	ߖ߭ߐߟ	nqo	GEL	os-RU
+GHS	2	GHS	GH₵	ak ee en-GH ff-Adlm-GH ff-Latn-GH ha-GH	GNAS	bal-Latn	जि.ऐत्स.एस	brx	ߜ߭ߛߘ	nqo	GHS.	wo
+GIP	2	GIP	GBRP	bal-Latn	जि.आइ.पि	brx	£	en-GI	£GI	fr ht	GIP	fr-CA	ߖ߭ߓߔ£	nqo	GIIP	wo
+GMD	2	GMD	GMBD	bal-Latn	जि.एम.दि	brx	D	en-GM ff-Adlm-GM ff-Latn-GM	ߜ߭ߓߘ	nqo
+GNF	0	GNF	GWNF	bal-Latn	जि.एन.एफ	brx	FG	ff-Adlm ff-Latn-GN fr-GN kpe-GN	GNF	ff-Adlm-BF ff-Adlm-CM ff-Adlm-GH ff-Adlm-GM ff-Adlm-GW ff-Adlm-LR ff-Adlm-MR ff-Adlm-NE ff-Adlm-NG ff-Adlm-SL ff-Adlm-SN	߿	nqo
+GTQ	2	GTQ	GTMK	bal-Latn	जि.ति.किउ	brx	Q	es-GT quc	ߜ߭ߕߞ	nqo	GT Q	wo
+GYD	2	GYD	जि.वाई.दि	brx	$$	en-GY	ߜ߭ߎ߳ߘ	nqo
+HKD	2	HK$$	HGKD	bal-Latn	HKD	bg bs en-AU eo es fi fr hr ht hu it ka ky lt mk nb nn no pl ro sk sv uk vec	$$ HK	br	ऐत्स.के$$	brx	HK$$	bs-Cyrl	$$HK	fa	$$\u{a0}HK	fr-CA	ߤߞߘ	nqo
+HNL	2	HNL	HNDL	bal-Latn	ऐत्स.एन.एल	brx	L	es-HN	ߤߘߟ	nqo
+HTG	2	HTG	HTNG	bal-Latn	ऐत्स.ति.जि	brx	G	fr-HT ht my	ߤߕߜ߭	nqo
+HUF	0	HUF	HGRF	bal-Latn	ऐत्स.इउ.एफ	brx	Ft	hu	ߤߜ߭ߝ	nqo
+IDR	0	IDR	ENDR	bal-Latn	Rp	en-ID id jv ms-ID su	ߍ߲ߘߙ	nqo
+ILS	2	₪	ILS	bg br bs cs dz en-AU eo es fi fr-CA hr hu ka ky lt mk nb nn no pl ro uk vec	₪	bs-Cyrl	NIS	sk
+INR	2	₹	HNDR	bal-Latn	INR	bg cs en-AU eo es fi fr-CA hr hu is it ka ky lt mk nb nn no pl ro sk sv uk vec	Rs	id
+IQD	0	IQD	Irak dinaa	ak	د.ع.\u{200f}	ar ckb lrc	आइ.किउ.दि	brx	ߌߞߘ	nqo
+IRR	0	IRR	ر.إ.	ar	ERNR	bal-Latn	ریال	bgn fa	ߌߙߙ	nqo
+ISK	0	ISK	ISLK	bal-Latn	आई.एस.के	brx	kr.	is	ߌߛߞ	nqo	Ikr	sv
+JMD	2	JMD	JMKD	bal-Latn	जे.एम.दि	brx	$$	en-JM	ߖߡߘ	nqo	JM$$	sv
+JOD	3	JOD	د.أ.\u{200f}	apc ar	जे.अ.दि	brx	ߖߐߘ	nqo
+JPY	0	JP¥	¥	ast bal-Latn be bs ca de doi dsb en es-US et fa fi fil fr-CA ga gsw ha he hsb hu ig ks lb lv mi ml or ru sd-Deva sl sr su ta th tr uk vi wae xh yue zh-Hant	JPY	bg br en-AU eo es fr hr ht it ka lt mk nb nn no pl ro sk sv ti vec	JP¥	en-001 en-150 en-AG en-AI en-AT en-BB en-BE en-BM en-BS en-BW en-BZ en-CA en-CC en-CH en-CK en-CM en-CX en-CY en-CZ en-DE en-DG en-DK en-DM en-Dsrt en-EE en-ER en-ES en-FI en-FJ en-FK en-FM en-FR en-GB en-GD en-GE en-GG en-GH en-GI en-GM en-GS en-GY en-HK en-HU en-ID en-IE en-IL en-IM en-IN en-IO en-IT en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-LT en-LV en-MG en-MO en-MS en-MT en-MU en-MV en-MW en-MY en-NA en-NF en-NG en-NL en-NO en-NR en-NU en-NZ en-PG en-PK en-PL en-PN en-PT en-PW en-RO en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SK en-SL en-SS en-SX en-SZ en-Shaw en-TC en-TK en-TO en-TT en-TV en-TZ en-UA en-UG en-VC en-VG en-VU en-WS en-ZA en-ZM en-ZW ha-Arab ks-Deva	￥	ja	ߗ߭ߔߦ	nqo
+KES	2	KES	KINS	bal-Latn	के.इ.एस	brx	Ksh	dav ebu en-KE guz kam ki kln luo luy mas mer om-KE saq so-KE sw teo-KE	ߞߋߛ	nqo
+KGS	2	KGS	KGSS	bal-Latn	के.जि.एस	brx	сом	ky ru-KG	ߞߜ߭ߛ	nqo
+KHR	2	KHR	KMBR	bal-Latn	៛	km	ߞߓߙ	nqo
+KMF	0	KMF	CF	ar-KM fr-KM	KMRF	bal-Latn	के.एम.एफ	brx	ߞߡߝ	nqo
+KPW	0	KPW	SHKW	bal-Latn	के.पि.दब्ल्यु	brx	ߞߞߥ	nqo
+KRW	0	₩	ZBKW	bal-Latn	KRW	bg br cy en-AU eo es fi fr-CA hr hu is it ka ky lt mk nb nn no pl ro sk sr sv uk vec	KR₩	dz	￦	yue zh-Hant	₩	zh-Hant-HK zh-Hant-MO
+KWD	3	KWD	د.ك.\u{200f}	ar	के.दब्ल्यु.दि	brx	ߞߥߘ	nqo
+KYD	2	KYD	KMID	bal-Latn	के.वाई.दि	brx	$$	en-KY	ߞߌߘ	nqo
+KZT	2	KZT	KZKT	bal-Latn	के.जेत.ति	brx	₸	kk ru-KZ	ߞߗ߭ߕ	nqo
+LAK	0	LAK	LTKK	bal-Latn	₭	lo	ߟߊߞ	nqo
+LBP	0	LBP	ل.ل.\u{200f}	ar	LBNP	bal-Latn	एल.बि.पि	brx	£LB	fr ht	LBP	fr-CA	ߟߓ£	nqo
+LKR	2	LKR	SRLR	bal-Latn	ߟߞߙ	nqo	රු.	si	Rs.	ta-LK
+LRD	2	LRD	LBRD	bal-Latn	एल.आर.दि	brx	$$	en-LR ff-Adlm-LR ff-Latn-LR kpe vai	LRD	kpe-GN	ߟ߾	nqo
+LSL	2	LSL	LSTL	bal-Latn	एल.एस.एल	brx	ЛСЛ	kk	LSL	kk-Arab	ឡូទី	km	ߟߛߟ	nqo	M	st-LS
+LYD	3	LYD	د.ل.\u{200f}	ar	LBYD	bal-Latn	एल.वाई.दि	brx	ߟߓߘ	nqo
+MAD	2	MAD	د.م.\u{200f}	ar	MRKD	bal-Latn	एम.ए.दि	brx	ߡߘߤ	nqo
+MDL	2	MDL	MLDL	bal-Latn	एम.डि.एल	brx	ߡߘߟ	nqo	L	ro-MD ru-MD	Vote MDL	wo
+MGA	0	MGA	MLGA	bal-Latn	एम.जि.ए	brx	Ar	en-MG fr-MG mg	ߡߘߙ	nqo
+MKD	2	MKD	MKDD	bal-Latn	एम.के.दि	brx	ден.	mk	ߡߞߘ	nqo	den	sq-MK
+MMK	0	MMK	MNMK	bal-Latn	K	my	ߡߡߞ	nqo
+MNT	2	MNT	MNGT	bal-Latn	एम.एन.ति	brx	₮	mn mn-Mong-MN	MNT	mn-Mong	ߡߣߕ	nqo
+MOP	2	MOP	MKNP	bal-Latn	एम.अ.पि	brx	MOP$$	en-MO pt-MO zh-Hans-MO zh-Hant-MO	ߡߏߔ	nqo
+MRU	2	MRU	أ.م.	ar	MRTU	bal-Latn	एम.आर.इउ	brx	UM	es-MX ff-Adlm-MR ff-Latn-MR fr-MR	ߡߎߜ߭	nqo
+MUR	2	MUR	MURR	bal-Latn	एम.इउ.आर	brx	Rs	en-MU fr-MU mfe	ߡߙߔ	nqo
+MVR	2	MVR	MLDR	bal-Latn	ރ.	dv	Rf	en-MV	ߡߝ߭ߙ	nqo
+MWK	2	MWK	MLWK	bal-Latn	एम.दब्ल्यु.के	brx	MK	en-MW	ߡߟߞ	nqo
+MXN	2	MX$$	MXN	af bg bs ca en-AU eo es fi fr-CA hr hu is it ky lt ms nb nn no pl ro sl uk vec	MKS$$	bal-Latn	एम.एक्स $$	brx	MX$$	bs-Cyrl ms-Arab	$$	es-MX	$$MX	fa fr gl ht	ߡߞ$$	nqo
+MYR	2	MYR	MLRG	bal-Latn	RM	en-MY ms ta-MY ta-SG	ߡߦߙ	nqo
+MZN	2	MZN	MZBM	bal-Latn	एम.जेत.एन	brx	MTn	mgh pt-MZ seh	ߡߖ߭ߡ	nqo
+NAD	2	NAD	$$	af-NA en-NA naq	NMBD	bal-Latn	एन.ए.दि	brx	$$NA	fr ht	NAD	fr-CA	ߣߡߘ	nqo
+NGN	2	NGN	₦	ann cch en-NG ff-Adlm-NG ff-Latn-NG ha ig kaj kcg pcm yo	NJRN	bal-Latn	एन.जि.एन	brx	𞤐𞤐𞤘	ff-Adlm	ߖߣ	nqo	NGN.	wo
+NIO	2	NIO	NKGC	bal-Latn	एन.आई.अ	brx	C$$	es-NI	ߣߌߏ	nqo
+NOK	2	NOK	NRWK	bal-Latn	एन.अ.के	brx	kr	en-NO nb nn no se	ߣߐߞ	nqo	Nkr	se-SE sv
+NPR	2	NPR	NPLR	bal-Latn	नेरू	ne	ߣߔߙ	nqo
+NZD	2	NZ$$	NZD	be bg bs en-AU eo es fi hr hu is ka ky lt mk nb nn no pl ro sk sl sr sv uk vec	$$ ZN	br	NZ$$	bs-Cyrl	$$	en-CK en-NU en-NZ en-PN en-TK mi	$$NZ	fa fr ht	$$\u{a0}NZ	fr-CA	$$ߣߖ߭	nqo	NZD$$	to
+OMR	3	OMR	ر.ع.\u{200f}	ar	अ.एम.आर	brx	ߏߡߙ	nqo
+PAB	2	PAB	PNMB	bal-Latn	पि.ए.बि	brx	B/.	es-PA my	ߔߊߓ	nqo
+PEN	2	PEN	PRSL	bal-Latn	पि.इ.एन	brx	S/	es-PE qu	ߔߋߛ	nqo	PEN	qu-BO qu-EC
+PGK	2	PGK	K	en-PG	𞤑𞤆𞤘	ff-Adlm	ߔߖߞ	nqo
+PHP	2	₱	PHP	af am ar as ast az be bg bn br bs ca ccp ce chr cs cy da de el en-AU eo es et eu fa fi fo fr gd gl gu he hi hr ht hu hy id is ja ka kgp kk km kn ko kok ky lb lo lt lv mk ml mn mr ms mt mzn nb ne nl nn no or pa pcm pl pt qu ro ru sd si sk sl sq sr sv sw ta te th tk tr uk ur uz vec vi yrl yue zh zu	₱	az-Arab az-Cyrl bs-Cyrl es-PH hi-Latn kk-Arab kok-Latn mn-Mong ms-Arab pa-Arab sd-Deva uz-Arab uz-Cyrl zh-Latn	PLPP	bal-Latn	𞤆𞤆𞤖	ff-Adlm
+PKR	0	PKR	PKRS	bal-Latn	Rs	en-PK ps-PK sd ur	ߔߞߙ	nqo	ر	pa-Arab	PKR	sd-Deva ur-IN
+PLN	2	PLN	PLNZ	bal-Latn	पि.एल.एन	brx	зл	bs-Cyrl	zł	dsb hsb pl szl	ߔߟߗ߭	nqo
+PYG	0	PYG	PRGG	bal-Latn	पि.आई.जि	brx	Gs.	es-PY	₲	gn	ߔߙߜ߭	nqo
+QAR	2	QAR	ر.ق.\u{200f}	ar	किउ.ए.आर	brx	ߞߊߙ	nqo
+RON	2	RON	RMNL	bal-Latn	आर.अ.एन	brx	रॉन	kok	RON	kok-Latn	ߙߎߟ	nqo
+RSD	2	RSD	SRBD	bal-Latn	आर.एस.दि	brx	din.	bs	дин.	bs-Cyrl	ߙߛߘ	nqo
+RUB	2	RUB	RUSR	bal-Latn	₽	be ce cu cv ia kk mdf os-RU ru sah tt yo	रूब	brx	RUB	kk-Arab	ߌߎߙ	nqo
+RWF	0	RWF	RWDF	bal-Latn	RF	en-RW fr-RW rw	ߙߥߝ	nqo
+SAR	2	SAR	ر.س.\u{200f}	ar	एस.ए.आर	brx	ߛߊߙ	nqo
+SBD	2	SBD	$$	en-SB pis	$$SB	fr ht	SBD	fr-CA	SI$$	fy nl	ߛߓߘ	nqo
+SCR	2	SCR	SCLR	bal-Latn	एस.सि.आर	brx	Rs	en-AU	SR	en-SC fr-SC	ߛߛߥ	nqo	SCRu	yrl
+SDG	2	SDG	ج.س.	ar	SDG	ar-LB	SDNP	bal-Latn	एस.दि.जि	brx	ߛߘߜ߭	nqo
+SEK	2	SEK	SWDK	bal-Latn	एस.इ.के	brx	kr	en-SE se-SE sv	ߛߥߞ	nqo	Skr	se
+SGD	2	SGD	SGPD	bal-Latn	$$	en-SG ms-SG ta-SG zh-Hans-SG	$$SG	fr ht	$$\u{a0}SG	fr-CA	ߛߜ߭ߘ	nqo	S$$	ta-MY
+SHP	2	SHP	SHLP	bal-Latn	एस.ऐत्स.पि	brx	£	en-SH	ߛߤߔ	nqo
+SLE	2	SLE	SLNL	bal-Latn	एस.एल.इ	brx	Le	en-SL ff-Adlm-SL ff-Latn-SL	ߛߙߔ	nqo
+SOS	0	SOS	S	ar-SO so	SÓMS	bal-Latn	एस.अ.एस	brx	ߛߡߛ	nqo
+SRD	2	SRD	SRND	bal-Latn	एस.आर.डि	brx	$$SR	fr ht	SRD	fr-CA	$$	nl-SR	ߛߎߘ	nqo
+SSP	2	SSP	£	ar-SS en-SS nus	ZRSP	bal-Latn	एस.एस.पि	brx	ߛߛߔ	nqo
+STN	2	STN	STPD	bal-Latn	एस.ति.एन	brx	ߛߔߘ	nqo	Db	pt-ST
+SYP	0	SYP	ل.س.\u{200f}	ar syr	SURP	bal-Latn	एस.वाई.पि	brx	LS	fr-SY	ߛߌߔ	nqo
+SZL	2	SZL	SWZL	bal-Latn	एस.जेत.एल	brx	E	en-SZ ss	ߛߖ߭ߟ	nqo
+THB	2	THB	฿	af am ar ast az bn bs ca ccp cy da de dsb ee el es et eu fa fil fy ga gd gl gu he hi hsb hy id it kea kgp kk km kn ky lb lo lv ml mn mr my ne nl pa pt ru se si sq sw ta te th tr ur uz-Cyrl vi yrl zu	THB	az-Arab az-Cyrl bs-Cyrl es-419 es-AR es-BO es-BR es-BZ es-CL es-CO es-CR es-CU es-DO es-EC es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-PY es-SV es-US es-UY es-VE hi-Latn kk-Arab mn-Mong pa-Arab	TÁIB	bal-Latn	TH฿	dz	ߕߘߓ	nqo
+TJS	2	TJS	ति.जे.एस	brx	ߕߖߛ	nqo	сом.	tg
+TMT	2	TMT	ति.एम.ति	brx	ߕߡߕ	nqo	ТМТ	ru
+TND	3	TND	د.ت.\u{200f}	ar	TNSD	bal-Latn	ति.एन.दि	brx	DT	fr-TN	ߕߣߘ	nqo
+TOP	2	TOP	T$$	en-TO to	ߕߏߔ	nqo
+TRY	2	TRY	TRKL	bal-Latn	ति.आर.वाई	brx	Тл	bs-Cyrl	₺	ku tr	TRY	ku-Arab	ߕߎߟ	nqo
+TTD	2	TTD	TDTD	bal-Latn	ति.ति.डि	brx	$$	en-TT	$$TT	fr ht	TTD	fr-CA	TT$$	my	ߕߕߘ	nqo
+TWD	2	NT$$	NTWD	bal-Latn	TWD	bg br en-AU eo es fi fr hr ht hu is it ky lt mk nb nn no pl ro sk sl sv uk vec	एन.ति$$	brx	ߕߥߘ	nqo	$$	zh-Hant	NT$$	zh-Hant-HK zh-Hant-MO
+TZS	2	TZS	TSh	asa bez en-TZ jmc kde ksb lag mas-TZ rof rwk sbp sw vun	TNZS	bal-Latn	ति.जेत.एस	brx	ߕߖ߭ߛ	nqo
+UAH	2	UAH	YKNH	bal-Latn	इउ.ए.ऐत्स	brx	ߌߞߤ	nqo	₴	ru uk
+UGX	0	UGX	YUGS	bal-Latn	इउ.जि.एक्स	brx	USh	cgg en-UG lg nyn sw-UG teo xog	ߎߜ߭ߛ	nqo
+USD	2	US$$	USD	af bs ca en-AU eo es-419 es-BO es-BR es-BZ es-CR es-GT es-HN es-MX es-NI es-PA es-PE es-PY es-VE hr hu is it ky lt ms nb nn no pl ro sk uk vec	$$	ast ba bal-Latn be bn-IN brx cad chr cic cv de doi dsb el en es-EC es-PR es-SV es-US et fa fi fil ga gd gl gsw ha haw he hi hsb hy ig ja kk km kn ks ku lb lkt lv mai ml mn mni mr mus mzn nl-BQ or os osa ps qu-EC rm ru sd-Deva sl su sw-KE ta te tg tr tt ug ur wae wo xh yo zu	щ.д.	bg	$$ SU	br	US$$	bs-Cyrl en-001 en-150 en-AG en-AI en-AT en-BB en-BE en-BM en-BS en-BW en-BZ en-CA en-CC en-CH en-CK en-CM en-CX en-CY en-CZ en-DE en-DG en-DK en-DM en-EE en-ER en-ES en-FI en-FJ en-FK en-FM en-FR en-GB en-GD en-GE en-GG en-GH en-GI en-GM en-GS en-GY en-HK en-HU en-ID en-IE en-IL en-IM en-IO en-IT en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-LT en-LV en-MG en-MO en-MS en-MT en-MU en-MV en-MW en-MY en-NA en-NF en-NG en-NL en-NO en-NR en-NU en-NZ en-PG en-PK en-PL en-PN en-PT en-PW en-RO en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SK en-SL en-SS en-SX en-SZ en-Shaw en-TC en-TK en-TO en-TT en-TV en-TZ en-UA en-UG en-VC en-VG en-VU en-WS en-ZA en-ZM en-ZW ha-Arab kk-Arab ku-Arab mni-Mtei ms-Arab ta-SG	US $$	ceb	$$US	fr ht qu	$$\u{a0}US	fr-CA	𞅎	hnj mww	ߊߞߘ$$	nqo
+UYU	2	UYU	YRGP	bal-Latn	इउ.वाई.इउ	brx	$$	es-UY	$$UY	fr ht	UYU	fr-CA	ߎ߳ߔ	nqo
+UZS	2	UZS	OZBS	bal-Latn	इउ.जेत.एस	brx	ߎߗ߭ߛ	nqo	soʻm	uz	сўм	uz-Cyrl
+VES	2	VES	WNZB	bal-Latn	भि.इ.एस	brx	Bs.S	es-VE yrl	ߝ߭ߋߓ	nqo
+VND	0	₫	WTND	bal-Latn	VND	bg br cs en-AU eo es-419 es-AR es-BO es-BR es-BZ es-CL es-CO es-CR es-CU es-DO es-EC es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-PY es-SV es-US es-UY es-VE fi fr-CA hr hu is it ka lt mk nb nn no pl ro sk sr sv uk vec
+VUV	0	VUV	VT	en-VU fr-VU	ߝ߭ߕߝ߭	nqo
+WST	2	WST	WS$$	en-WS	$$WS	fr ht	WST	fr-CA	$$ߥߛ	nqo
+XAF	0	FCFA	DARF	bal-Latn	XAF	dz en-AU eo es fr-CA lt nb nn no vec	FCFA	es-GQ	𞤊𞤅𞤊𞤀	ff-Adlm	ߝߛߝ	nqo	FCF	yrl
+XCD	2	EC$$	RKB$$	bal-Latn	XCD	bg br bs ca en-AU eo es fi fr gl hr ht hu ky lt nb nn no ro sl uk vec	इ.सि $$	brx	EC$$	bs-Cyrl	$$	en-AG en-AI en-DM en-GD en-KN en-LC en-MS en-VC	$$EC	fa	ߛߟߘ	nqo
+XCG	2	Cg.	XCG	ca eo is pl sv	Cg	en-CA ja ru sk	ƒ	gl	Cf	it vec	ANG	sq	Kg.	tk	ICg.	xh
+XOF	0	F\u{202f}CFA	AAS	ak	F CFA	ba	RACF	bal-Latn	XOF	en-AU eo es fr-CA lt vec	فرانک\u{202f}CFA	fa	𞤅𞤊𞤀	ff-Adlm	CFA	kgp yrl	߾	nqo	සිෆ්එ	si
+XPF	0	CFPF	XPF	bs eo fi fr-CA fy hr lt nb nl nn no vec	CFPF	bs-Cyrl	CFP	en-AU yrl	FCFP	fr ht	߾ ߝߛߝ	nqo
+YER	0	YER	ر.ي.\u{200f}	ar	वाई.इ.आर	brx	ߦߡߙ	nqo
+ZAR	2	ZAR	R	af en-LS en-ZA nr nso ss st tn ts ve xh zu	ZAPR	bal-Latn	जेत.ए.आर	brx	ߥߝߙ	nqo
+ZMW	2	ZMW	ZMBK	bal-Latn	K	bem en-ZM	ߖ߭ߓߥ	nqo
+ZWG	2	ZWG	ZiG	nl	IZWG	xh
 """
 
 /// The category of an integer without its sign, as its `category_index`.

@@ -22,17 +22,23 @@ priv fn after_locales(line: str, tag: str) -> Option<u64> {
     .None
 }
 
+/// As `row`, without the parents.
+priv fn own_row(table: str, locale: str, type: str) -> Option<Vec<str>> {
+    for line in table.lines() {
+        if after_locales(line, locale) is .Some(at) && line.matches_at(at, type) {
+            let fields = line[at..].clone()
+            return .Some(fields.split("\t"))
+        }
+    }
+    .None
+}
+
 /// The fields after the locales, in the first line of `table` that has `locale` and starts with
 /// `type`, or its closest parent's.
 priv fn row(table: str, locale: str, type: str) -> Option<Vec<str>> {
     let tag = locale.clone()
     loop {
-        for line in table.lines() {
-            if after_locales(line, tag) is .Some(at) && line.matches_at(at, type) {
-                let fields = line[at..].clone()
-                return .Some(fields.split("\t"))
-            }
-        }
+        if own_row(table, tag, type) is .Some(fields) { return .Some(fields.clone()) }
         tag = match parent_locale(tag) { .Some(parent) => parent, .None => return .None }
     }
 }
@@ -61,10 +67,81 @@ priv fn integer_style(locale: str) -> IntegerStyle fails { Error } {
     }
 }
 
-priv fn decimal_style(locale: str) -> DecimalStyle fails { Error } {
-    let fields = row(DECIMALS, locale, "") ?? { fail Error { message: "CLDR has no decimals for $locale" } }
-    DecimalStyle {
-        point: fields[0].clone(), nan: fields[1].clone(), prefix: fields[2].clone(), suffix: fields[3].clone()
-        first: whole(fields[4])?, rest: whole(fields[5])?
+priv fn affixes(fields: Vec<str>, from: u64) -> Affixes fails { Error } {
+    Affixes {
+        prefix: fields[from].clone(), suffix: fields[from + 1].clone()
+        minus_prefix: fields[from + 2].clone(), minus_suffix: fields[from + 3].clone()
+        first: whole(fields[from + 4])?, rest: whole(fields[from + 5])?
     }
+}
+
+/// The line of `code` in `CURRENCIES`.
+priv fn currency(code: str) -> Vec<str> fails { Error } {
+    let start = "$code\t"
+    for line in CURRENCIES.lines() { if line.matches_at(0, start) { return line.split("\t") } }
+    fail Error { message: "\"$code\" is no currency in use" }
+}
+
+/// The symbol in `locale` of the currency whose line `currency` is.
+priv fn symbol(locale: str, currency: Vec<str>) -> str {
+    let tag = locale.clone()
+    loop {
+        let at: u64 = 3
+        while at < currency.len() {
+            if after_locales("${currency[at + 1]}\t", tag).is_some() { return currency[at].clone() }
+            at += 2
+        }
+        tag = match parent_locale(tag) { .Some(parent) => parent, .None => return currency[2].clone() }
+    }
+}
+
+/// `affix` with `symbol` for its `¤`, and a space where a letter would touch the digits.
+priv fn with_symbol(affix: str, symbol: str, before: bool) -> str {
+    let touches = if before { affix.ends_with("¤") } else { affix.starts_with("¤") }
+    let edge: u32 = 0
+    for c: u32 in symbol.chars() { if before || edge == 0 { edge = c } }
+    let space = if touches && !is_currency_sign(edge) { "\u{a0}" } else { "" }
+    affix.replace("¤", if before { "$symbol$space" } else { "$space$symbol" })
+}
+
+/// Unicode's Currency Symbols among those CLDR uses, as `$` and `€`.
+priv fn is_currency_sign(c: u32) -> bool {
+    c == '$' || (c >= 0xa2 && c <= 0xa5) || c == 0x58f || c == 0x60b || c == 0x9f2 || c == 0x9f3 || c == 0xe3f
+        || c == 0x17db || (c >= 0x20a0 && c <= 0x20cf) || c == 0xfdfc || (c >= 0xffe0 && c <= 0xffe6)
+}
+
+/// `fields` are the locale's in `DECIMALS`.
+priv fn decimal_style(integer: IntegerStyle, fields: Vec<str>) -> DecimalStyle {
+    DecimalStyle {
+        separator: integer.separator.clone(), point: fields[0].clone(), nan: fields[1].clone()
+        affixes: Affixes {
+            prefix: "", suffix: "", minus_prefix: integer.minus.clone(), minus_suffix: "", first: integer.first, rest: integer.rest
+        }
+        min_leading: integer.min_leading, scale: 0, min: 0, max: 3
+    }
+}
+
+priv fn percent_style(integer: IntegerStyle, fields: Vec<str>) -> DecimalStyle fails { Error } {
+    let style = decimal_style(integer, fields)
+    style.affixes = affixes(fields, 2)?
+    style.scale = 2
+    style.max = 0
+    style
+}
+
+/// `format` is the locale's in `CURRENCY_FORMATS`.
+priv fn currency_style(locale: str, move style: DecimalStyle, format: Vec<str>, currency: Vec<str>) -> DecimalStyle fails { Error } {
+    let own = own_row(OWN_FORMATS, "$locale/${currency[0]}", "") ?? format.clone()
+    let name = symbol(locale, currency)
+    let around = affixes(own, 2)?
+    around.prefix = with_symbol(around.prefix, name, true)
+    around.suffix = with_symbol(around.suffix, name, false)
+    around.minus_prefix = with_symbol(around.minus_prefix, name, true)
+    around.minus_suffix = with_symbol(around.minus_suffix, name, false)
+    style.separator = own[0].clone()
+    style.point = own[1].clone()
+    style.affixes = around
+    style.min = whole(currency[1])?
+    style.max = style.min
+    style
 }
