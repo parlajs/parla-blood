@@ -90,9 +90,10 @@ priv fn refused(field: str, reason: str) -> std.meta.Refused {
     std.meta.Refused { field: field.clone(), reason: reason.clone() }
 }
 
-priv fn struct_fields(s: std.meta.Schema, def: std.meta.Def) -> Vec<std.meta.Field> fails { std.meta.Refused } {
+/// The fields of a namespace, or of the catalog in its field `key`.
+priv fn struct_fields(s: std.meta.Schema, def: std.meta.Def, key: str) -> Vec<std.meta.Field> fails { std.meta.Refused } {
     if std.meta.def_info(s, def).shape is std.meta.DefShape.Struct { fields, .. } { return fields.clone() }
-    fail refused("", "a namespace is a struct, and so is a catalog")
+    fail refused(key, if key.is_empty() { "a namespace is a struct" } else { "a catalog is a struct" })
 }
 
 priv fn find_field(fields: Vec<std.meta.Field>, name: str) -> Option<std.meta.Field> {
@@ -119,7 +120,7 @@ priv fn named(s: std.meta.Schema, f: std.meta.Field) -> std.meta.Def fails { std
 priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fails { std.meta.Refused } {
     let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else { fail refused("locale", "is not an enum") }
     if variants.is_empty() { fail refused("locale", "has no variants") }
-    let fields = struct_fields(s, s.target)?
+    let fields = struct_fields(s, s.target, "")?
     let tags = [locale_tag(v.name) for v in variants]
     let catalogs: Vec<Texts> = []
     for v in variants {
@@ -131,7 +132,7 @@ priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fa
         // What a region lacks, its language has.
         let partial = !catalogs.is_empty() && (!wider.is_empty() || std.meta.attr_bool(v.attrs, "partial")?)
         wider.push(0)
-        catalogs.push(Texts { variant: v.name.clone(), key, tag, partial, fields: struct_fields(s, named(s, f)?)?, wider })
+        catalogs.push(Texts { variant: v.name.clone(), key, tag, partial, fields: struct_fields(s, named(s, f)?, key)?, wider })
     }
     for f in fields {
         if f.name != "locale" && !has_locale(catalogs, f.name) { fail refused(f.name, "is no locale") }
@@ -174,9 +175,9 @@ priv fn read_entry(catalogs: Vec<Texts>, key: str, format: Format) -> Entry fail
 priv fn read_text(source: str, format: Format, mut variables: Vec<Variable>, first: bool) -> Message fails { Error } {
     let message = parse(format, source)?
     for v in message.variables {
-        if !is_field_name(v.name) { fail Error { message: "$$${v.name} cannot name a field: use letters, digits and _, and no digit first" } }
+        if !is_field_name(v.name) { fail Error { message: "`${v.name}` cannot name a field: use letters, digits and _, and no digit first" } }
         if !first && !has_variable(variables, v.name) {
-            fail Error { message: "the text reads ${v.name}, which the first locale's does not" }
+            fail Error { message: "the text reads `${v.name}`, which the first locale's does not" }
         }
         note_variable(mut variables, v.name, v.kind)?
     }
@@ -210,7 +211,7 @@ priv fn new_param(name: str, ty: std.meta.Ty) -> std.meta.ParamSig {
 }
 
 priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { std.meta.Refused } {
-    let .Some(locale_field) = find_field(struct_fields(s, s.target)?, "locale") else {
+    let .Some(locale_field) = find_field(struct_fields(s, s.target, "")?, "locale") else {
         fail refused("", "no field locale, whose type is the enum of locales")
     }
     let locale = named(s, locale_field)?
@@ -448,7 +449,7 @@ priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fai
             if kind == .Text { return call(mut w, "push", [std.meta.inout_arg(out), std.meta.read_arg(value)]) }
             if is_date(kind) {
                 let .Some(.Moment { date, time }) = format else {
-                    fail Error { message: "$$$name is a date, and this text does not say how to write it" }
+                    fail Error { message: "`$name` is a date, and this text does not say how to write it" }
                 }
                 return write_moment(mut w, scope.page, value, kind, date, time)?
             }

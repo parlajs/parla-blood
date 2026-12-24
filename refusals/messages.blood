@@ -29,6 +29,8 @@ pub struct NotATextEn { hello: i64 = 1 }
 
 @derive(parla.Icu) pub struct NotACatalog { locale: Locale, en: Hello, it: str }
 
+@derive(parla.Icu) pub struct EnumCatalog { locale: Locale, en: Hello, it: Locale }
+
 @derive(parla.Icu) pub struct NoLocale { en: Hello, it: Hello }
 
 @derive(parla.Icu) pub struct LocaleNotAnEnum { locale: Hello, en: Hello, it: Hello }

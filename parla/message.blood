@@ -67,7 +67,7 @@ priv fn both_kinds(name: str, a: Kind, b: Kind) -> Kind fails { Error } {
         else if !is_date(a) && !is_date(b) { "a string and as a number" }
         else if a == .Text || b == .Text { "a date and as a string" }
         else { "a date and as a number" }
-    fail Error { message: "$$$name is read both as $how" }
+    fail Error { message: "`$name` is read both as $how" }
 }
 
 priv fn is_number(kind: Kind) -> bool { kind == .Number || kind == .Integer || kind == .Decimal }
