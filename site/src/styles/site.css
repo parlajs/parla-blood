@@ -1,17 +1,9 @@
-/* The home and the showcase show their own title: its panel takes no room. */
-:root:has(.home, .showcase) .content-panel:has(h1#_top) {
+/* The showcase shows its own title: its panel takes no room. */
+:root:has(.showcase) .content-panel:has(h1#_top) {
   position: absolute;
   clip-path: inset(50%);
 }
 
-:root:has(.home, .showcase) .content-panel {
+:root:has(.showcase) .content-panel {
   border-top: 0;
-}
-
-.home-logo {
-  height: 4.5rem;
-}
-
-.home .level-h2 {
-  margin-top: 3.5rem;
 }
