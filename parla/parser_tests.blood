@@ -69,6 +69,8 @@ test "refuses the MF2 it cannot compile" {
     refuses(.Mf2, "{$$n :currency currency=EUR currencyDisplay=name}", "option currencyDisplay of :currency is not supported yet")
     refuses(.Mf2, "{$$n :percent select=exact}", "option select of :percent is not supported yet")
     refuses(.Mf2, ".input {$$n :number minimumFractionDigits=1} {{{$$n :percent}}}", "has number options already")
+    refuses(.Mf2, ".input {$$n :percent} {{{$$n :number}}}", "has number options already")
+    refuses(.Mf2, ".local $$p = {$$n :currency currency=EUR} {{{$$p :number}}}", "has number options already")
     refuses(.Mf2, "{#b}x{/b}", "markup is not supported yet")
 }
 
