@@ -5,12 +5,12 @@ pub trait Runtime {
     /// The plural category of `value`, as its `category_index`.
     fn plural(rules: u64, value: i64) -> u64
     fn push(mut out: str, text: str)
-    fn push_integer(mut out: str, value: i64, separator: str, minus: str, first: u64, rest: u64, min_leading: u64)
+    fn push_integer(mut out: str, value: i64, separator: str, minus: str, first: u64, rest: u64, min_leading: u64, zero: u64)
     /// Adds `value` as a `DecimalStyle` writes it, with its point moved right by `scale`.
     fn push_decimal(
         mut out: str, value: f64, separator: str, point: str, nan: str,
         prefix: str, suffix: str, minus_prefix: str, minus_suffix: str,
-        first: u64, rest: u64, min_leading: u64, scale: u64, min: u64, max: u64,
+        first: u64, rest: u64, min_leading: u64, zero: u64, scale: u64, min: u64, max: u64,
     )
 }
 
@@ -22,6 +22,8 @@ priv struct IntegerStyle {
     pub rest: u64,
     /// Digits needed before the first separator: Italian writes 1000, but 10.000.
     pub min_leading: u64,
+    /// The code point of the locale's 0, which its other digits follow.
+    pub zero: u64,
 }
 
 /// How a locale writes a decimal, a percentage or a currency.
@@ -31,6 +33,7 @@ priv struct DecimalStyle {
     pub nan: str,
     pub affixes: Affixes,
     pub min_leading: u64,
+    pub zero: u64,
     pub scale: u64,
     /// The digits after the point where a text does not say.
     pub min: u64,
@@ -59,15 +62,15 @@ impl Runtime for () {
     fn push(mut out: str, text: str) { out.push(text) }
 
     /// Adds `value` as an `IntegerStyle` writes it, whose fields these are.
-    fn push_integer(mut out: str, value: i64, separator: str, minus: str, first: u64, rest: u64, min_leading: u64) {
+    fn push_integer(mut out: str, value: i64, separator: str, minus: str, first: u64, rest: u64, min_leading: u64, zero: u64) {
         if value < 0 { out.push(minus) }
-        push_grouped(mut out, "${magnitude(value)}", separator, first, rest, min_leading)
+        push_grouped(mut out, "${magnitude(value)}", separator, first, rest, min_leading, zero)
     }
 
     fn push_decimal(
         mut out: str, value: f64, separator: str, point: str, nan: str,
         prefix: str, suffix: str, minus_prefix: str, minus_suffix: str,
-        first: u64, rest: u64, min_leading: u64, scale: u64, min: u64, max: u64,
+        first: u64, rest: u64, min_leading: u64, zero: u64, scale: u64, min: u64, max: u64,
     ) {
         let text = "$value"
         if text == "NaN" {
@@ -81,26 +84,38 @@ impl Runtime for () {
         if text.ends_with("inf") { out.push("∞") }
         else {
             let digits = round(read_digits(text, from, scale), max)
-            push_grouped(mut out, digits.whole, separator, first, rest, min_leading)
+            push_grouped(mut out, digits.whole, separator, first, rest, min_leading, zero)
             let fraction = digits.fraction
             while fraction.len() < min { fraction.push("0") }
-            if !fraction.is_empty() { out.push("$point$fraction") }
+            if !fraction.is_empty() {
+                out.push(point)
+                push_digits(mut out, fraction, zero)
+            }
         }
         out.push(if below { minus_suffix } else { suffix })
     }
 }
 
-priv fn push_grouped(mut out: str, digits: str, separator: str, first: u64, rest: u64, min_leading: u64) {
+priv fn push_grouped(mut out: str, digits: str, separator: str, first: u64, rest: u64, min_leading: u64, zero: u64) {
     let len = digits.len()
     if len < first + min_leading {
-        out.push(digits)
+        push_digits(mut out, digits, zero)
         return
     }
     for i in 0..len {
         let left = len - i
         if i > 0 && left >= first && (left - first) % rest == 0 { out.push(separator) }
-        out.push(digits[i..i + 1])
+        push_digits(mut out, digits[i..i + 1], zero)
     }
+}
+
+/// Adds `digits`, which are Latin, as those that follow `zero`.
+priv fn push_digits(mut out: str, digits: str, zero: u64) {
+    if zero == '0' {
+        out.push(digits)
+        return
+    }
+    for i in 0..digits.len() { out.push_scalar((zero + (digits.byte(i) - '0').to_u64()).to_u32()) }
 }
 
 /// A decimal's digits on each side of its point.

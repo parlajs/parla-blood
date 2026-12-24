@@ -59,11 +59,10 @@ pub fn category_index(category: str) -> u64 {
 
 priv fn integer_style(locale: str) -> IntegerStyle fails { Error } {
     let fields = row(NUMBERS, locale, "") ?? { fail Error { message: "CLDR has no numbers for $locale" } }
-    if fields[0] != "latn" { fail Error { message: "the digits of $locale (${fields[0]}) are not supported yet" } }
     if fields[3] == "0" { fail Error { message: "how $locale groups digits is not supported yet" } }
     IntegerStyle {
         separator: fields[1].clone(), minus: fields[2].clone()
-        first: whole(fields[3])?, rest: whole(fields[4])?, min_leading: whole(fields[5])?
+        first: whole(fields[3])?, rest: whole(fields[4])?, min_leading: whole(fields[5])?, zero: whole(fields[0])?
     }
 }
 
@@ -117,7 +116,7 @@ priv fn decimal_style(integer: IntegerStyle, fields: Vec<str>) -> DecimalStyle {
         affixes: Affixes {
             prefix: "", suffix: "", minus_prefix: integer.minus.clone(), minus_suffix: "", first: integer.first, rest: integer.rest
         }
-        min_leading: integer.min_leading, scale: 0, min: 0, max: 3
+        min_leading: integer.min_leading, zero: integer.zero, scale: 0, min: 0, max: 3
     }
 }
 

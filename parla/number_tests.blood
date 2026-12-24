@@ -1,12 +1,12 @@
 namespace parla
 
 priv fn western(min_leading: u64) -> IntegerStyle {
-    IntegerStyle { separator: ".", minus: "-", first: 3, rest: 3, min_leading }
+    IntegerStyle { separator: ".", minus: "-", first: 3, rest: 3, min_leading, zero: '0' }
 }
 
 priv fn integer(value: i64, style: IntegerStyle) -> str {
     let out = ""
-    Runtime.push_integer<()>(mut out, value, style.separator, style.minus, style.first, style.rest, style.min_leading)
+    Runtime.push_integer<()>(mut out, value, style.separator, style.minus, style.first, style.rest, style.min_leading, style.zero)
     out
 }
 
@@ -23,7 +23,7 @@ test "waits for enough leading digits" {
 }
 
 test "groups by two after the first three" {
-    let hindi = IntegerStyle { separator: ",", minus: "-", first: 3, rest: 2, min_leading: 1 }
+    let hindi = IntegerStyle { separator: ",", minus: "-", first: 3, rest: 2, min_leading: 1, zero: '0' }
     assert integer(12345678, hindi) == "1,23,45,678"
 }
 

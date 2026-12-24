@@ -17,6 +17,10 @@ description: The ICU and MessageFormat 2 that compile, and what is refused.
 
 A variable's name becomes a field's, so it takes letters, digits and `_`: `{userName}` makes a field `userName`.
 
+## Digits
+
+A number takes the digits of its locale: 12345 is `۱۲٬۳۴۵` in Persian and `१२,३४५` in Marathi. A `str` prints as you pass it, so a year in `{year}` keeps the digits it has.
+
 ## Decimals
 
 A text that asks for digits after the point, a percentage or a currency makes its field an `f64`:
@@ -47,6 +51,5 @@ Each of these is a compile error, never dropped in silence:
 - A plural of a decimal
 - Number options but the digits after the point
 - ICU's `offset`
-- Numbers in a locale that does not write Latin digits, as Persian. Its texts without numbers work.
 
 Plural rules and number formats are Unicode's CLDR 48.2.0. The tests compare the output with JavaScript's, for every plural rule CLDR has. Where `Intl` writes other currencies as the locale's own, as in `en-DE`, Parla follows CLDR.

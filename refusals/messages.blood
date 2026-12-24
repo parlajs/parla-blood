@@ -67,11 +67,11 @@ pub struct UnsupportedEn { hello: str = "{day, date}" }
 
 @derive(parla.Icu) pub struct Unsupported { locale: Locale, en: UnsupportedEn, it: Hello }
 
-@derive(Copy, parla.Locale) pub enum Page { En, Fa }
+@derive(Copy, parla.Locale) pub enum Page { En, Tlh }
 
-pub struct OtherDigitsEn { count: str = "{n, number}" }
+pub struct NoSuchNumbersEn { count: str = "{n, number}" }
 
-@derive(parla.Icu) pub struct OtherDigits { locale: Page, en: OtherDigitsEn, @parla.Icu(partial: true) fa: Empty }
+@derive(parla.Icu) pub struct BorrowedText { locale: Page, en: NoSuchNumbersEn, @parla.Icu(partial: true) tlh: Empty }
 
 @derive(Copy, parla.Locale) pub enum Klingon { Tlh }
 
@@ -79,7 +79,7 @@ pub struct NoSuchPluralsTlh { count: str = "{n, plural, one {1} other {2}}" }
 
 @derive(parla.Icu) pub struct NoSuchPlurals { locale: Klingon, tlh: NoSuchPluralsTlh }
 
-@derive(parla.Icu) pub struct NoSuchNumbers { locale: Klingon, tlh: OtherDigitsEn }
+@derive(parla.Icu) pub struct NoSuchNumbers { locale: Klingon, tlh: NoSuchNumbersEn }
 
 pub struct NoSuchCurrencyEn { price: str = "{n, number, ::currency/EURO}" }
 
