@@ -180,11 +180,14 @@ priv fn mf2_expression(mut p: Mf2Reader, input: Option<str>) -> Value fails { Er
                 return known
             }
             note_variable(mut p.variables, variable, .Some(f.kind))?
-            if f.format.is_some() && declared.is_some() { fail mf2_error(p, "$$$name has ${if is_date(f.kind) { "a length" } else { "number options" }} already") }
+            // `:number` after `:percent` would print a percentage.
+            if declared.is_some() && (f.format.is_some() || has_unit(declared)) { fail mf2_error(p, "$$$name has ${if is_date(f.kind) { "a length" } else { "number options" }} already") }
             Value.Variable { name: variable.clone(), by: f.by, format: if f.format.is_some() { f.format.clone() } else { declared.clone() } }
         }
     }
 }
+
+priv fn has_unit(format: Option<Style>) -> bool { format is .Some(.Number { format: number }) && number.unit != .Plain }
 
 priv fn mf2_lookup(p: Mf2Reader, name: str) -> Value {
     for known in p.declared {
