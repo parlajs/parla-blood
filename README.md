@@ -35,7 +35,7 @@ Cart.Message.Items { count: 12345 }.text(.It) // 12.345 articoli
 With Blood 0.0.19:
 
 ```sh
-blood pkg add github:parlajs/parla-blood@v0.3.0 --path parla
+blood pkg add github:parlajs/parla-blood@v0.4.0 --path parla
 blood pkg lock
 ```
 
