@@ -49,8 +49,38 @@ It keeps the plurals of its own language, and writes numbers as the page's does.
 
 ```blood
 Locale.PtBr.tag()         // pt-BR
-Locale.from_tag("pt-BR")  // .Some(.PtBr)
+Locale.from_tag("pt-br")  // .Some(.PtBr)
 Locale.from_tag("pt")     // .None
 ```
 
-`from_tag` wants the exact tag. Choosing a locale for `pt`, or from an `Accept-Language` header, is up to your app.
+`from_tag` wants the whole tag, in any case, as in `/pt-br/cart`.
+
+## The visitor's locale
+
+`matching` finds the closest locale to a tag or to an `Accept-Language` header, as [Parla's `matchLocale`](https://parlajs.github.io/parla/) does. It gives `.None` where you have no language that is asked for:
+
+```blood
+Locale.matching("pt-PT")                 // .Some(.PtBr)
+Locale.matching("zh-TW")                 // .Some(.ZhHant)
+Locale.matching("de, it;q=0.8")          // .None
+
+let locale = Locale.from_tag(cookie) ?? Locale.matching(header) ?? .En
+```
+
+## The page
+
+`tag` and `text_direction` are what HTML's `lang` and `dir` take:
+
+```blood
+"<html lang=\"${locale.tag()}\" dir=\"${locale.text_direction()}\">"
+```
+
+## Every locale
+
+`std.Variants` on the enum lists them, for a menu of languages:
+
+```blood
+@derive(Copy, Eq, std.Variants, parla.Locale) pub enum Locale { En, PtBr, ZhHant }
+
+for locale in Locale.values() { … }
+```

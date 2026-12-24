@@ -63,7 +63,7 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 - The macro writes `Cart.Message`: a variant per key, `out_of_stock` as `OutOfStock`, with the fields its text reads.
 - `parla.Mf2` instead of `parla.Icu` reads MessageFormat 2, best in raw strings: `r"Hi {$name}"`.
 - A missing text does not compile, but in a `partial` locale, or in a region such as `EnGb` where `En` is a locale: it is borrowed from the language, then from the first locale, with that text's plurals and the page's numbers.
-- `Locale.from_tag("pt-BR")` and `.tag()` come from `parla.Locale`.
+- `Locale.from_tag("pt-BR")`, `Locale.matching(accept_language)`, `.tag()` and `.text_direction()` come from `parla.Locale`.
 
 ## What it reads
 

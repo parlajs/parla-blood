@@ -1,0 +1,139 @@
+namespace parla
+
+/// The parts of a tag that tell locales apart, in lower case.
+priv struct Subtags { language: str, script: str, area: str }
+
+priv struct Wanted { tag: str, weight: u64 }
+
+/// What `text` has from `at` to the next `stop`, which `at` then is after.
+priv fn cut(text: str, mut at: u64, stop: u8) -> str {
+    let from = at
+    while at < text.len() && text.byte(at) != stop { at += 1 }
+    let word = text[from..at].clone()
+    at += 1
+    word
+}
+
+/// `text` in lower case and without spaces, with `-` for the `_` of Android's `pt_BR`.
+priv fn plain(text: str) -> str {
+    let out = ""
+    for at in 0..text.len() {
+        let c = text.byte(at)
+        if c != ' ' && c != '\t' { out.push_byte((if c == '_' { '-' } else if c >= 'A' && c <= 'Z' { c + 32 } else { c }) & 127) }
+    }
+    out
+}
+
+/// Java and older Android write some languages with a code since replaced.
+priv fn current_language(code: str) -> str {
+    match code { "iw" => "he", "in" => "id", "ji" => "yi", "mo" => "ro", "tl" => "fil", _ => code.clone() }
+}
+
+/// The parts of a `plain` tag, with those it leaves out as `likely` has them, a `likely_line` per language.
+priv fn full_subtags(tag: str, likely: str) -> Subtags {
+    let at: u64 = 0
+    let full = Subtags { language: current_language(cut(tag, mut at, '-')), script: "", area: "" }
+    while at < tag.len() {
+        let word = cut(tag, mut at, '-')
+        if word.len() == 4 && full.script.is_empty() && full.area.is_empty() { full.script = word }
+        else if word.len() == 2 || (word.len() == 3 && is_digit(word.byte(0))) { full.area = word; break }
+        else { break }
+    }
+    at = 0
+    while at < likely.len() {
+        let line = cut(likely, mut at, '\n')
+        let from: u64 = 0
+        if cut(line, mut from, ' ') != full.language { continue }
+        let script = cut(line, mut from, ' ')
+        let area = cut(line, mut from, ' ')
+        while from < line.len() {
+            let other = cut(line, mut from, ' ')
+            let split: u64 = 0
+            let key = cut(other, mut split, '=')
+            if key == full.area { script = other[split..].clone() }
+            if key == full.script { area = other[split..].clone() }
+        }
+        if full.script.is_empty() { full.script = script }
+        if full.area.is_empty() { full.area = area }
+        break
+    }
+    full
+}
+
+/// The weight among `params`, `;q=0.8` as 800: 1000 where there is none, and 0 where it is not valid.
+priv fn weight(params: str) -> u64 {
+    let at: u64 = 0
+    while at < params.len() {
+        let param = cut(params, mut at, ';')
+        if param != "q" && !param.matches_at(0, "q=") { continue }
+        if param.len() < 3 || param.len() > 7 || (param.len() > 3 && param.byte(3) != '.') { return 0 }
+        let value: u64 = 0
+        let unit: u64 = 1000
+        for i in 2..param.len() {
+            if i == 3 { continue }
+            if !is_digit(param.byte(i)) { return 0 }
+            value += (param.byte(i) - '0').to_u64() * unit
+            unit = unit / 10
+        }
+        return if value > 1000 { 0 } else { value }
+    }
+    1000
+}
+
+/// The first 32 tags of an `Accept-Language` header, most wanted first: a client writes it, and each takes time.
+priv fn wanted_tags(header: str) -> Vec<Wanted> {
+    let wanted: Vec<Wanted> = []
+    let at: u64 = 0
+    while at < header.len() {
+        let part = plain(cut(header, mut at, ','))
+        let from: u64 = 0
+        let tag = cut(part, mut from, ';')
+        let its = if from < part.len() { weight(part[from..]) } else { 1000 }
+        if tag.is_empty() || its == 0 { continue }
+        wanted.push(Wanted { tag, weight: its })
+        let i = wanted.len() - 1
+        while i > 0 && wanted[i - 1].weight < its {
+            wanted.swap(i - 1, i)
+            i -= 1
+        }
+        wanted.truncate(32)
+    }
+    wanted
+}
+
+/// Which of `tags`, `plain` and with a space between, is the closest to what `header` wants, or how many they are.
+priv fn closest(header: str, tags: str, likely: str) -> u64 {
+    let known: Vec<str> = []
+    let at: u64 = 0
+    while at < tags.len() { known.push(cut(tags, mut at, ' ')) }
+    let locales = [full_subtags(tag, likely) for tag in known]
+    for wanted in wanted_tags(header) {
+        for i in 0..known.len() { if known[i] == wanted.tag { return i } }
+        let want = full_subtags(wanted.tag, likely)
+        let best = known.len()
+        let most: u64 = 0
+        for i in 0..locales.len() {
+            if locales[i].language != want.language { continue }
+            // zh-Hant is not zh-Hans: a script outranks a region.
+            let score: u64 = 1 + (if locales[i].script == want.script { 2 } else { 0 }) + (if locales[i].area == want.area { 1 } else { 0 })
+            if score > most {
+                most = score
+                best = i
+            }
+        }
+        if best < known.len() { return best }
+    }
+    known.len()
+}
+
+/// What `full_subtags` reads for the language of a `plain` tag, or "" for one CLDR does not know.
+priv fn likely_line(tag: str) -> str {
+    let at: u64 = 0
+    let language = current_language(cut(tag, mut at, '-'))
+    let usual = likely_subtags(language)
+    if usual.is_empty() { "" } else { "$language $usual" }
+}
+
+priv fn is_right_to_left(script: str) -> bool {
+    match script { "adlm" | "arab" | "aran" | "hebr" | "mand" | "nkoo" | "rohg" | "samr" | "syrc" | "thaa" | "yezi" => true, _ => false }
+}

@@ -22,7 +22,9 @@ For a namespace `Cart`, they write:
 
 Derives on an enum of locales. `@parla.Locale(partial: true)` on a variant lets its catalogs [lack texts](/guide/locales/#a-partial-locale).
 
-| Function                                | Gives                                        |
-| --------------------------------------- | -------------------------------------------- |
-| `tag(locale: Self) -> str`              | Its BCP 47 tag                               |
-| `from_tag(tag: str) -> Option<Self>`    | The locale with exactly that tag             |
+| Function                                | Gives                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------ |
+| `tag(locale: Self) -> str`              | Its BCP 47 tag                                                           |
+| `text_direction(locale: Self) -> str`   | `ltr` or `rtl`                                                           |
+| `from_tag(tag: str) -> Option<Self>`    | The locale with that tag, in any case                                    |
+| `matching(wanted: str) -> Option<Self>` | The [closest](/guide/locales/#the-visitors-locale) to a tag or an `Accept-Language` header |
