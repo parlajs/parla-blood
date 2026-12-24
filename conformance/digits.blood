@@ -1,7 +1,7 @@
 /// Every way to write a number in digits that are not Latin.
 namespace parla.conformance.digits
 
-@derive(Copy, Eq, parla.Locale) pub enum Locale { ArBh, ArDj, As, Bn, Ks, Lrc, Bgc, Bho, Ccp, Ckb, Dz, Fa, FfAdlm, Mni, Mr, Ne, My, Nqo, Sat, ArEg, Ps }
+@derive(Copy, Eq, parla.Locale) pub enum Locale { ArBh, ArDj, As, Bn, Ks, Lrc, Bgc, Bho, Ccp, Ckb, Dz, Fa, FfAdlm, Mni, Mr, Ne, My, Nqo, Sat, ArEg, Ps, PaPk, UzAf }
 
 pub struct AmountsTexts {
     pub integer: str = "{n, number}",
@@ -12,5 +12,5 @@ pub struct AmountsTexts {
 
 @derive(parla.Icu) pub struct Amounts {
     locale: Locale,
-    ar_bh: AmountsTexts, ar_dj: AmountsTexts, as: AmountsTexts, bn: AmountsTexts, ks: AmountsTexts, lrc: AmountsTexts, bgc: AmountsTexts, bho: AmountsTexts, ccp: AmountsTexts, ckb: AmountsTexts, dz: AmountsTexts, fa: AmountsTexts, ff_adlm: AmountsTexts, mni: AmountsTexts, mr: AmountsTexts, ne: AmountsTexts, my: AmountsTexts, nqo: AmountsTexts, sat: AmountsTexts, ar_eg: AmountsTexts, ps: AmountsTexts,
+    ar_bh: AmountsTexts, ar_dj: AmountsTexts, as: AmountsTexts, bn: AmountsTexts, ks: AmountsTexts, lrc: AmountsTexts, bgc: AmountsTexts, bho: AmountsTexts, ccp: AmountsTexts, ckb: AmountsTexts, dz: AmountsTexts, fa: AmountsTexts, ff_adlm: AmountsTexts, mni: AmountsTexts, mr: AmountsTexts, ne: AmountsTexts, my: AmountsTexts, nqo: AmountsTexts, sat: AmountsTexts, ar_eg: AmountsTexts, ps: AmountsTexts, pa_pk: AmountsTexts, uz_af: AmountsTexts,
 }

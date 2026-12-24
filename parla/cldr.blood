@@ -6,6 +6,12 @@ pub fn parent_locale(locale: str) -> Option<str> {
     .Some(locale[..at].clone())
 }
 
+/// The locale to read next where CLDR says nothing of `locale` itself.
+priv fn wider_locale(locale: str) -> Option<str> {
+    if script_locale(locale) is .Some(full) { return .Some(full.clone()) }
+    parent_locale(locale)
+}
+
 /// Where the fields of `line` start, after its first tab, if `tag` is one of the words before it. `find` and
 /// `split` would spend the memory a derive may use.
 priv fn after_locales(line: str, tag: str) -> Option<u64> {
@@ -34,12 +40,12 @@ priv fn own_row(table: str, locale: str, type: str) -> Option<Vec<str>> {
 }
 
 /// The fields after the locales, in the first line of `table` that has `locale` and starts with
-/// `type`, or its closest parent's.
+/// `type`, or its closest wider locale's.
 priv fn row(table: str, locale: str, type: str) -> Option<Vec<str>> {
     let tag = locale.clone()
     loop {
         if own_row(table, tag, type) is .Some(fields) { return .Some(fields.clone()) }
-        tag = match parent_locale(tag) { .Some(parent) => parent, .None => return .None }
+        tag = match wider_locale(tag) { .Some(parent) => parent, .None => return .None }
     }
 }
 
@@ -90,7 +96,7 @@ priv fn symbol(locale: str, currency: Vec<str>) -> str {
             if after_locales("${currency[at + 1]}\t", tag).is_some() { return currency[at].clone() }
             at += 2
         }
-        tag = match parent_locale(tag) { .Some(parent) => parent, .None => return currency[2].clone() }
+        tag = match wider_locale(tag) { .Some(parent) => parent, .None => return currency[2].clone() }
     }
 }
 

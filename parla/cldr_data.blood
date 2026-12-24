@@ -435,3 +435,25 @@ pub fn plural_category(rules: u64, n: u64) -> u64 {
         _ => if n % 10 == 3 && !(n % 100 == 13) { 3 } else { 5 },
     }
 }
+
+/// `locale` with the script of its region, where another one is its language's usual.
+priv fn script_locale(locale: str) -> Option<str> {
+    match locale {
+        "az-IQ" => .Some("az-Arab-IQ"),
+        "az-IR" => .Some("az-Arab-IR"),
+        "ha-SD" => .Some("ha-Arab-SD"),
+        "kk-CN" => .Some("kk-Arab-CN"),
+        "ku-IQ" => .Some("ku-Arab-IQ"),
+        "ku-IR" => .Some("ku-Arab-IR"),
+        "mn-CN" => .Some("mn-Mong-CN"),
+        "pa-PK" => .Some("pa-Arab-PK"),
+        "sd-IN" => .Some("sd-Deva-IN"),
+        "sr-ME" => .Some("sr-Latn-ME"),
+        "uz-AF" => .Some("uz-Arab-AF"),
+        "yue-CN" => .Some("yue-Hans-CN"),
+        "zh-HK" => .Some("zh-Hant-HK"),
+        "zh-MO" => .Some("zh-Hant-MO"),
+        "zh-TW" => .Some("zh-Hant-TW"),
+        _ => .None,
+    }
+}
