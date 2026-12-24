@@ -1,5 +1,22 @@
 # @parlajs/blood
 
+## 0.5.0
+
+### ✨ Features
+
+- Every locale's own digits ([#12](https://github.com/parlajs/parla-blood/pull/12) by [@marcalexiei](https://github.com/marcalexiei))
+
+  A number in Persian, Bengali, Marathi, Burmese or the Arabic of Egypt, among others, takes that locale's digits. Before, such a message did not compile:
+
+  ```blood
+  namespace app.locales.fa
+  pub struct Cart { items: str = "{count, number} کالا" }
+
+  Cart.Message.Items { count: 12345 }.text(.Fa) // ۱۲٬۳۴۵ کالا
+  ```
+
+  A `str` still prints as you pass it.
+
 ## 0.4.0
 
 ### ✨ Features
