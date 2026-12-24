@@ -4,7 +4,7 @@
 
 feat!: a region borrows its language's texts, and `partial` goes on the locale
 
-A text that `EnGb` lacks is now the one of `En`, where it was the first locale's. A region whose language is a locale may lack texts without saying so.
+A text that `EnGb` lacks is now the one of `En`, where it was the first locale's, and one that `ZhTw` lacks that of `ZhHant`. A region whose language is a locale may lack texts without saying so.
 
 Any other locale with gaps says so once, on the enum, and no longer in each namespace:
 

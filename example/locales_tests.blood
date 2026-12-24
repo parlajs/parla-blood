@@ -1,6 +1,6 @@
 namespace example
 
-@derive(Copy, Eq, parla.Locale) priv enum Site { It, En, EnGb, @parla.Locale(partial: true) Pl, ZhHantTw, ZhHant, Zh }
+@derive(Copy, Eq, parla.Locale) priv enum Site { It, En, EnGb, @parla.Locale(partial: true) Pl, ZhHantTw, ZhHant, Zh, ZhTw }
 
 priv struct ShopIt { colour: str = "Colore", things: str = "{n, plural, one {# cosa} other {# cose}}", left: str = "Resto" }
 priv struct ShopEn { colour: str = "Color", things: str = "{n, plural, one {# thing} other {# things}}", left: str = "Left" }
@@ -10,7 +10,7 @@ priv struct ShopZh { colour: str = "颜色", things: str = "{n, number} 件", le
 @derive(Copy) priv struct Nothing {}
 
 @derive(parla.Icu) priv struct Shop {
-    locale: Site, it: ShopIt, en: ShopEn, en_gb: ShopEnGb, pl: Nothing, zh_hant_tw: Nothing, zh_hant: ShopZhHant, zh: ShopZh
+    locale: Site, it: ShopIt, en: ShopEn, en_gb: ShopEnGb, pl: Nothing, zh_hant_tw: Nothing, zh_hant: ShopZhHant, zh: ShopZh, zh_tw: Nothing
 }
 
 test "a region borrows its language's text, in any order of the enum" {
@@ -18,6 +18,11 @@ test "a region borrows its language's text, in any order of the enum" {
     assert Shop.Message.Things { n: 1234 }.text(.EnGb) == "1,234 things"
     assert Shop.Message.Colour.text(.ZhHantTw) == "顏色"
     assert Shop.Message.Left.text(.ZhHantTw) == "剩余"
+}
+
+test "a region borrows from the script it writes first" {
+    assert Shop.Message.Colour.text(.ZhTw) == "顏色"
+    assert Shop.Message.Left.text(.ZhTw) == "剩余"
 }
 
 test "a partial locale borrows the first one's, with its plurals and the page's numbers" {

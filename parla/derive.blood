@@ -62,10 +62,10 @@ priv struct Texts {
 /// Where the parents of `tag` are among `tags`, closest first.
 priv fn parents_in(tags: Vec<str>, tag: str) -> Vec<u64> {
     let wider: Vec<u64> = []
-    let parent = parent_locale(tag)
+    let parent = wider_locale(tag)
     while parent is .Some(found) {
         for at in 0..tags.len() { if tags[at] == found { wider.push(at) } }
-        parent = parent_locale(found)
+        parent = wider_locale(found)
     }
     wider
 }
