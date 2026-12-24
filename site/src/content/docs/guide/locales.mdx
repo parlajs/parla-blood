@@ -27,7 +27,7 @@ A locale in only one of the two does not compile.
 
 ## A partial locale
 
-The catalogs of a `partial` locale may lack keys, and so may a region's whose language is a locale too:
+The catalogs of a `partial` locale may lack keys, and so may those of a region or a script whose language is a locale too:
 
 ```blood
 @derive(Copy, Eq, parla.Locale) pub enum Locale { It, En, EnGb, @parla.Locale(partial: true) Pl }
@@ -39,7 +39,7 @@ A missing text is borrowed from the closest locale that has it:
 | ---------- | -------------------- | -------------------------------------------- |
 | `Pl`       | `It`                 | The **first** locale, which needs every text |
 | `EnGb`     | `En`, `It`           | Its language, then the first locale          |
-| `ZhHantTw` | `ZhHant`, `Zh`, `It` | Its parents that are locales                 |
+| `ZhTw`     | `ZhHant`, `Zh`, `It` | The script it writes, then its language      |
 
 It keeps the plurals of its own language, and writes numbers as the page's does. A catalog with no text of its own is an empty struct.
 
