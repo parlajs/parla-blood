@@ -106,7 +106,7 @@ priv fn is_category(key: str) -> bool {
 priv fn rank(key: Option<str>, by: Matcher) -> u64 {
     match key {
         .None => 2,
-        .Some(value) => if by != .Text && by != .Exact && is_category(value) { 1 } else { 0 },
+        .Some(value) => if by != .Text && is_category(value) { 1 } else { 0 },
     }
 }
 

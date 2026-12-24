@@ -89,6 +89,13 @@ test "refuses broken MF2" {
     refuses(.Mf2, ".input {$$n :percent} .match $$n 1 {{x}} * {{z}}", "both as an integer and as a decimal")
     refuses(.Mf2, ".input {$$d :date} .match $$d * {{x}}", "needs $$d declared with a function that selects")
     refuses(.Mf2, "{|2026-12-24| :date}", "a date needs a variable")
+    refuses(.Mf2, "{$$n:number}", "a space is missing before \":\"")
+    refuses(.Mf2, ".local $$t = {|a|} {{{$$t :number}}}", "a function needs a variable, and $$t is a text")
+    refuses(.Mf2, ".local $$m = {$$n :number} .input {$$n :integer} {{x}}", "declared twice, or after its use")
+    refuses(.Mf2, ".input {$$a :integer} .input {$$b :integer} .match $$a $$b * {{x}}", "fewer keys")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n 01 {{x}} * {{z}}", "matches no integer")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n +1 {{x}} * {{z}}", "matches no integer")
+    refuses(.Mf2, ".input {$$n :integer select=exact} .match $$n one {{x}} * {{z}}", "matches no integer")
     refuses(.Mf2, "{$$d :date length=long style=long}", ":date has two lengths")
     refuses(.Mf2, "{$$d :date length=longest}", "the length \"longest\" is not supported yet")
     refuses(.Mf2, "{$$n :currency}", "needs one, as currency=EUR")
@@ -98,6 +105,17 @@ test "refuses broken MF2" {
     refuses(.Mf2, "{$$n :number maximumFractionDigits=1 maximumFractionDigits=2}", "given twice")
     refuses(.Mf2, "{$$n :number maximumFractionDigits=101}", "at most 100 digits")
     refuses(.Mf2, "{$$n :number minimumFractionDigits=2 maximumFractionDigits=1}", "at least 2 digits after the point and at most 1")
+}
+
+test "MF2 skips wide spaces and marks of direction" {
+    let message = parse(.Mf2, "{\u{2068}$$n\u{3000}:integer\u{2069}}")?
+    assert message.variables[0].kind == .Some(.Integer)
+}
+
+test "a currency's sign touches the digits, and its letters do not" {
+    for sign in ["$$", "£", "֏", "؋", "৲", "৳", "฿", "៛", "₿", "﷼", "￥"] { assert with_symbol("¤", sign, true) == sign }
+    assert with_symbol("¤", "CHF", true) == "CHF\u{a0}"
+    assert with_symbol("¤", "CHF", false) == "\u{a0}CHF"
 }
 
 priv fn kind_in(source: str) -> Option<Kind> fails { Error } { parse(.Icu, source)?.variables[0].kind }
