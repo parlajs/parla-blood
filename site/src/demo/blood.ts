@@ -23,9 +23,8 @@ export type Text = (message: Message, locale: Locale, value: number) => string;
 
 const SIZE = 1024;
 
-async function start(): Promise<Text> {
-  const file = fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/demo.wasm`);
-  const { instance } = await WebAssembly.instantiateStreaming(file);
+/** The messages of an instance of `demo.wasm`. */
+export function readText(instance: WebAssembly.Instance): Text {
   const { memory, blood_alloc: alloc, demo_text: write } = instance.exports as unknown as Exports;
   const out = alloc(SIZE, 16) >>> 0;
   if (out === 0) {
@@ -40,6 +39,12 @@ async function start(): Promise<Text> {
 }
 
 let started: Promise<Text> | undefined;
+
+async function start(): Promise<Text> {
+  const file = fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/demo.wasm`);
+  const { instance } = await WebAssembly.instantiateStreaming(file);
+  return readText(instance);
+}
 
 /** The messages, compiled from Blood and started once. */
 export const loadText = (): Promise<Text> => (started ??= start());

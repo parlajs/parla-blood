@@ -1,6 +1,13 @@
 ---
-import { locales } from '../demo/blood.ts';
+import { readFile } from 'node:fs/promises';
+
+import { locales, readText } from '../demo/blood.ts';
 import { textDirection } from '../demo/direction.ts';
+import { callOf, formsOf, nameOf } from '../demo/showcase.ts';
+
+// What a page without scripts or WebAssembly keeps
+const { instance } = await WebAssembly.instantiate(await readFile('public/demo.wasm'));
+const text = readText(instance);
 ---
 
 <parla-showcase class="live not-content">
@@ -10,16 +17,16 @@ import { textDirection } from '../demo/direction.ts';
       <div class="tabs">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="messages" role="group" aria-label="Message">
-          <button type="button" data-message="items" aria-pressed="true">Cart</button>
-          <button type="button" data-message="place" aria-pressed="false">Place</button>
-          <button type="button" data-message="outOfStock" aria-pressed="false">Error</button>
+          <button type="button" data-message="items" aria-pressed="true" disabled>Cart</button>
+          <button type="button" data-message="place" aria-pressed="false" disabled>Place</button>
+          <button type="button" data-message="outOfStock" aria-pressed="false" disabled>Error</button>
         </div>
       </div>
-      <p class="code"><code></code></p>
+      <p class="code"><code set:html={callOf('items', 3)} /></p>
       <div class="value">
-        <button type="button" data-step="-1" aria-label="One less">−</button>
-        <input type="range" min="0" max="120" value="3" aria-label="Value" />
-        <button type="button" data-step="1" aria-label="One more">+</button>
+        <button type="button" data-step="-1" aria-label="One less" disabled>−</button>
+        <input type="range" min="0" max="120" value="3" aria-label="Value" disabled />
+        <button type="button" data-step="1" aria-label="One more" disabled>+</button>
       </div>
     </div>
   </div>
@@ -27,10 +34,12 @@ import { textDirection } from '../demo/direction.ts';
     {
       locales.map((locale) => (
         <li lang={locale} dir={textDirection(locale)}>
-          <p class="text">&nbsp;</p>
+          <p class="text">{text('items', locale, 3)}</p>
           <div class="foot">
-            <span class="name" />
-            <span class="forms" />
+            <span class="name">{nameOf(locale)}</span>
+            <span class="forms">
+              {formsOf(locale, 'items', 3).map(({ name, current }) => (current ? <b>{name}</b> : <span>{name}</span>))}
+            </span>
           </div>
         </li>
       ))
@@ -40,28 +49,14 @@ import { textDirection } from '../demo/direction.ts';
 
 <script>
   import { loadText, locales } from '../demo/blood.ts';
-  import type { Locale, Message } from '../demo/blood.ts';
-
-  const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
-
-  const code: Record<Message, readonly [before: string, after: string]> = {
-    items: ['Cart.Message.<b>Items</b> { count: ', ' }.text(locale)'],
-    place: ['Cart.Message.<b>Place</b> { rank: ', ' }.text(locale)'],
-    outOfStock: ['OrderError.Message.<b>OutOfStock</b> { product: "Chianti", left: ', ' }.text(locale)'],
-  };
-  const plural = { items: 'cardinal', place: 'ordinal', outOfStock: 'cardinal' } as const;
-
-  const nameOf = (locale: Locale): string =>
-    new Intl.DisplayNames(locale, { type: 'language' }).of(locale) ?? locale;
+  import type { Locale, Message, Text } from '../demo/blood.ts';
+  import { callOf, formsOf } from '../demo/showcase.ts';
 
   function showForms(target: Element, locale: Locale, message: Message, value: number): void {
-    const rules = new Intl.PluralRules(locale, { type: plural[message] });
-    const known: ReadonlyArray<string> = rules.resolvedOptions().pluralCategories;
-    const current = rules.select(value);
     target.replaceChildren(
-      ...FORMS.filter((form) => known.includes(form)).map((form) => {
-        const shown = document.createElement(form === current ? 'b' : 'span');
-        shown.textContent = form;
+      ...formsOf(locale, message, value).map(({ name, current }) => {
+        const shown = document.createElement(current ? 'b' : 'span');
+        shown.textContent = name;
         return shown;
       }),
     );
@@ -69,7 +64,12 @@ import { textDirection } from '../demo/direction.ts';
 
   class Showcase extends HTMLElement {
     async connectedCallback(): Promise<void> {
-      const text = await loadText();
+      let text: Text;
+      try {
+        text = await loadText();
+      } catch {
+        return;
+      }
       const input = this.querySelector('input');
       const editor = this.querySelector('.code code');
       const bubbles = [...this.querySelectorAll('.bubbles li')];
@@ -77,20 +77,15 @@ import { textDirection } from '../demo/direction.ts';
       if (!input || !editor) {
         return;
       }
-      for (const [index, bubble] of bubbles.entries()) {
-        const locale = locales[index];
-        const name = bubble.querySelector('.name');
-        if (locale && name) {
-          name.textContent = nameOf(locale);
-        }
+      for (const control of this.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')) {
+        control.disabled = false;
       }
 
       const calm = matchMedia('(prefers-reduced-motion: reduce)');
       let message: Message = 'items';
       const render = (): void => {
         const value = input.valueAsNumber;
-        const [before, after] = code[message];
-        editor.innerHTML = `${before}<i>${value}</i>${after}`;
+        editor.innerHTML = callOf(message, value);
         for (const tab of tabs) {
           tab.ariaPressed = String(tab.dataset['message'] === message);
         }
@@ -229,7 +224,11 @@ import { textDirection } from '../demo/direction.ts';
     cursor: pointer;
   }
 
-  .live button:hover {
+  .live :disabled {
+    cursor: default;
+  }
+
+  .live button:hover:enabled {
     background: color-mix(in srgb, currentColor 12%, transparent);
   }
 

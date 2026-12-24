@@ -4,25 +4,33 @@ import { locales } from '../demo/blood.ts';
 
 <parla-demo class="demo not-content">
   <div class="locales" role="group" aria-label="Locale">
-    {locales.map((locale) => <button type="button" aria-pressed={String(locale === 'it')}>{locale}</button>)}
+    {locales.map((locale) => <button type="button" aria-pressed={String(locale === 'it')} disabled>{locale}</button>)}
   </div>
-  <label>count <input type="number" min="0" max="99999" value="3" /></label>
+  <label>count <input type="number" min="0" max="99999" value="3" disabled /></label>
   <output aria-live="polite">3 articoli nel carrello</output>
 </parla-demo>
 
 <script>
   import { textDirection } from '../demo/direction.ts';
   import { loadText, locales } from '../demo/blood.ts';
-  import type { Locale } from '../demo/blood.ts';
+  import type { Locale, Text } from '../demo/blood.ts';
 
   class Demo extends HTMLElement {
     async connectedCallback(): Promise<void> {
-      const text = await loadText();
+      let text: Text;
+      try {
+        text = await loadText();
+      } catch {
+        return;
+      }
       const buttons = [...this.querySelectorAll('button')];
       const input = this.querySelector('input');
       const output = this.querySelector('output');
       if (!input || !output) {
         return;
+      }
+      for (const control of [...buttons, input]) {
+        control.disabled = false;
       }
       let locale: Locale = 'it';
       const render = (): void => {
@@ -76,6 +84,9 @@ import { locales } from '../demo/blood.ts';
   button {
     /* A locale speaks: the logo's bubble */
     border-end-start-radius: 0;
+  }
+
+  button:enabled {
     cursor: pointer;
   }
 
