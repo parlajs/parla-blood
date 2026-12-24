@@ -9,7 +9,7 @@ on:
       - main
 
 concurrency:
-  group: '${{ github.workflow }}-${{ github.head_ref || github.sha }}'
+  group: '${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}'
   # a deploy cut off midway leaves Pages half-updated
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
