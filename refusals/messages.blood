@@ -9,6 +9,8 @@ pub struct Empty {}
 
 @derive(parla.Icu) pub struct NoText { locale: Locale, en: Hello, it: Empty }
 
+@derive(parla.Icu) pub struct PartialField { locale: Locale, en: Hello, @parla.Locale(partial: true) it: Empty }
+
 @derive(parla.Icu) pub struct NoSourceText { locale: Locale, en: Empty, it: Hello }
 
 @derive(Copy, parla.Locale) pub enum PartialSource { @parla.Locale(partial: true) En, It }
