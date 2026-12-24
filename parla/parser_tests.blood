@@ -45,6 +45,20 @@ test "refuses broken ICU" {
     refuses(.Icu, "{d, date, long", "needs \"}\" after date")
 }
 
+/// The length of the only date or time in `source`.
+priv fn length_of(format: Format, source: str) -> Option<Length> fails { Error } {
+    let message = parse(format, source)?
+    if message.parts[0] is .Variable { format: .Some(.Moment { date, time }), .. } { return if date.is_some() { date } else { time } }
+    .None
+}
+
+test "a date is medium where its text names no length, and a time is short in MF2" {
+    assert length_of(.Icu, "{d, date}")? == .Some(.Medium)
+    assert length_of(.Icu, "{t, time}")? == .Some(.Medium)
+    assert length_of(.Mf2, "{$$d :date}")? == .Some(.Medium)
+    assert length_of(.Mf2, "{$$t :time}")? == .Some(.Short)
+}
+
 test "a plural matches a negative number" {
     let message = parse(.Icu, "{n, plural, =-1 {a} other {b}}")?
     assert message.parts[0] is .Choice { variants, .. } && variants[0].keys[0] == .Some("-1")
