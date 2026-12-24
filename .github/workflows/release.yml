@@ -29,6 +29,7 @@ jobs:
     outputs:
       pending: ${{ steps.plan.outputs.pending }}
       tag: ${{ steps.plan.outputs.tag }}
+      released: ${{ steps.plan.outputs.released }}
 
     steps:
       - name: Checkout code
@@ -50,6 +51,9 @@ jobs:
           releases="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
           if ! grep -qxF "${tag}" <<< "${releases}"; then
             echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          elif [ "$(gh api "repos/${GH_REPO}/commits/${tag}" --jq .sha)" = "${GITHUB_SHA}" ]; then
+            # a second run of the release, whose site may have failed
+            echo "released=true" >> "${GITHUB_OUTPUT}"
           fi
 
   version:
@@ -147,7 +151,8 @@ jobs:
 
   site:
     name: Site
-    needs: tag
+    needs: [plan, tag]
+    if: ${{ !cancelled() && (needs.tag.result == 'success' || needs.plan.outputs.released == 'true') }}
     uses: $/.github/workflows/site.yml
 
     permissions:
