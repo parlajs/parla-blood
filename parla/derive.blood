@@ -392,7 +392,7 @@ priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fai
             if kind != .Decimal {
                 let style = read_style(mut w, scope.page)?
                 return call_format(
-                    mut w, "push_integer", value, [style.separator.clone(), style.minus.clone()], [style.first, style.rest, style.min_leading],
+                    mut w, "push_integer", value, [style.separator.clone(), style.minus.clone()], [style.first, style.rest, style.min_leading, style.zero],
                 )
             }
             let NumberFormat { unit, min, max } = format ?? NumberFormat { unit: .Plain, min: .None, max: .None }
@@ -404,7 +404,7 @@ priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fai
                 style.separator.clone(), style.point.clone(), style.nan.clone()
                 around.prefix.clone(), around.suffix.clone(), around.minus_prefix.clone(), around.minus_suffix.clone()
             ]
-            call_format(mut w, "push_decimal", value, texts, [around.first, around.rest, style.min_leading, style.scale, least, most])
+            call_format(mut w, "push_decimal", value, texts, [around.first, around.rest, style.min_leading, style.zero, style.scale, least, most])
         }
         .Choice { selectors, variants } => {
             // From the last variant, which takes anything, back to the best match.

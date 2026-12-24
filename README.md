@@ -74,7 +74,7 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 | Cardinal, ordinal and exact plurals          | `offset`                          |
 | Integers (`i64`), grouped as the locale does | Plurals of decimals               |
 | Decimals, percentages, currencies (`f64`)    | Other number options              |
-| Locales written with Latin digits            | Other digits, as Persian's        |
+| Each locale's own digits, as Persian's ۱۲۳   |                                   |
 
 - A field is an `i64` where a text counts or formats it, as `{n, number}` does, and a `str` elsewhere.
 - It is an `f64` where a text asks for decimals: `{weight, number, ::.00}`, `{done, number, percent}`, `{price, number, ::currency/EUR}`, or MF2's `{$price :currency currency=EUR}`.

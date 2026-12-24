@@ -62,43 +62,43 @@ tk	ordinal	53
 uk	ordinal	54
 """
 
-/// Digits, separator, minus, first group, other groups and leading digits, after the locales. A
+/// The code point of 0, separator, minus, first group, other groups and leading digits, after the locales. A
 /// locale that writes as its parent is left out.
 priv const NUMBERS: str = """
-aa ab ak am an ann apc arn asa bal bem bew bez blt bm bo bqi bss byn cad cch ce ceb cgg cho chr cic co cop csw cu cy dav doi dv ebu en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-SV es-US fil frr ga gaa gd gez gn guz gv ha ha-Arab-SD haw ig ii io iu ja jbo jmc kaa kaj kam kcg kde kek ken ki kk-Arab kln km kn ko kpe ks-Deva ksb ku-Arab kw la lag lg lkt ltg luo luy lzz mai mas mdf mer mg mgo mhn mi mic mn mn-Mong-MN moh ms mt mus myv naq nd nso nus nv ny nyn oka om osa pap pcm pi pis qu quc rhg rhg-Rohg-BD rif rof rwk saq sbp sd-Deva sgs shn si sid skr sma smj sms sn so ssy st suz sw syr ta-MY ta-SG teo th ti tig to tpi trv trw ug und vai vo vun wa wal wbp xog yi yo yue yue-Hant-CN yue-Hant-MO za zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zh-Hant-HK zh-Hant-MO zh-Hant-MY zu	latn	,	-	3	3	1
-af agq ba bas blo br bua cs cv de-AT dje dua dyo en-CZ en-EE en-FI en-HU en-LT en-LV en-NO en-PT en-SE en-SK en-UA en-ZA es-CR ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CA ht kab kea khq kk ksf ky mfe nmg nr oc os prg pt-AO ru sah ses shi sk smn ss szl tg tk ts tt twq tyv tzm uk uz ve xh yav zgh	latn	\u{a0}	-	3	3	1
-ar he ur	latn	,	\u{200e}-	3	3	1
-ar-BH ar-DJ ar-EG ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-YE sd sdh	arab	٬	\u{61c}-	3	3	1
-ar-DZ ar-LY ar-MA ar-TN	latn	.	\u{200e}-	3	3	1
-as bn	beng	,	-	3	2	1
-ast az bs ca ca-ES-valencia da de dsb el en-AT en-BE en-DE en-DK en-ES en-ID en-IT en-NL en-PL en-RO en-SI es-AR es-BO es-CL es-CO es-EC es-PY es-UY es-VE fr-LU fr-MA fur fy gl hsb id is jgo jv kgp kkj kl ku ku-Latn-IQ ku-Latn-SY lb lij lld ln lo lu mgh mk ms-Arab-BN ms-BN ms-ID mua nds nl nnh pms pt qu-BO rn ro rw sc scn seh sg sr sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn-BA sr-Latn-ME sr-Latn-XK su sw-CD tr vi vmw wo yrl	latn	.	-	3	3	1
-az-Arab bgn ks lrc mzn pa-Arab ps ur-IN uz-Arab	arabext	٬	\u{200e}-\u{200e}	3	3	1
-be bg hu hy ie ka lv pl pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-PT pt-ST pt-TL ru-UA sq	latn	\u{a0}	-	3	3	2
-bgc bho raj sat-Deva	deva	,	-	3	3	1
-brx en-IN gu hi kok kxv ml or pa ta te xnr	latn	,	-	3	2	1
-ccp	cakm	,	-	3	2	1
-ckb	arab	٬	\u{200f}-	3	3	1
-de-CH de-LI en-CH fr-CH lmo tn wae	latn	'	-	3	3	1
-dz	tibt	,	-	3	2	1
-ee	latn	,	-	3	3	3
-en-FR en-GE eo fr rm vec	latn	\u{202f}	-	3	3	1
-es ia it	latn	.	-	3	3	2
-et	latn	\u{a0}	−	3	3	2
-eu fo hr	latn	.	−	3	3	1
-fa	arabext	٬	\u{200e}−	3	3	1
-ff-Adlm	adlm	⹁	-	3	3	1
-fi ksh lt nb nn no se sv	latn	\u{a0}	−	3	3	1
-gsw	latn	'	−	3	3	1
-hnj mww	hmnp	,	-	3	3	1
-it-CH	latn	'	-	3	3	2
-mni	beng	,	-	3	3	1
-mni-Mtei	mtei	,	-	3	3	1
-mr ne sa	deva	,	-	3	2	1
-my	mymr	,	-	3	3	1
-nqo	nkoo	،	-	3	3	1
-sat	olck	,	-	3	3	1
-sl	latn	.	−	3	3	2
-tok	latn	\u{a0}	-	2	2	1
+aa ab ak am an ann apc arn asa bal bem bew bez blt bm bo bqi bss byn cad cch ce ceb cgg cho chr cic co cop csw cu cy dav doi dv ebu en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-SV es-US fil frr ga gaa gd gez gn guz gv ha ha-Arab-SD haw ig ii io iu ja jbo jmc kaa kaj kam kcg kde kek ken ki kk-Arab kln km kn ko kpe ks-Deva ksb ku-Arab kw la lag lg lkt ltg luo luy lzz mai mas mdf mer mg mgo mhn mi mic mn mn-Mong-MN moh ms mt mus myv naq nd nso nus nv ny nyn oka om osa pap pcm pi pis qu quc rhg rhg-Rohg-BD rif rof rwk saq sbp sd-Deva sgs shn si sid skr sma smj sms sn so ssy st suz sw syr ta-MY ta-SG teo th ti tig to tpi trv trw ug und vai vo vun wa wal wbp xog yi yo yue yue-Hant-CN yue-Hant-MO za zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zh-Hant-HK zh-Hant-MO zh-Hant-MY zu	48	,	-	3	3	1
+af agq ba bas blo br bua cs cv de-AT dje dua dyo en-CZ en-EE en-FI en-HU en-LT en-LV en-NO en-PT en-SE en-SK en-UA en-ZA es-CR ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CA ht kab kea khq kk ksf ky mfe nmg nr oc os prg pt-AO ru sah ses shi sk smn ss szl tg tk ts tt twq tyv tzm uk uz ve xh yav zgh	48	\u{a0}	-	3	3	1
+ar he ur	48	,	\u{200e}-	3	3	1
+ar-BH ar-DJ ar-EG ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-YE sd sdh	1632	٬	\u{61c}-	3	3	1
+ar-DZ ar-LY ar-MA ar-TN	48	.	\u{200e}-	3	3	1
+as bn	2534	,	-	3	2	1
+ast az bs ca ca-ES-valencia da de dsb el en-AT en-BE en-DE en-DK en-ES en-ID en-IT en-NL en-PL en-RO en-SI es-AR es-BO es-CL es-CO es-EC es-PY es-UY es-VE fr-LU fr-MA fur fy gl hsb id is jgo jv kgp kkj kl ku ku-Latn-IQ ku-Latn-SY lb lij lld ln lo lu mgh mk ms-Arab-BN ms-BN ms-ID mua nds nl nnh pms pt qu-BO rn ro rw sc scn seh sg sr sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn-BA sr-Latn-ME sr-Latn-XK su sw-CD tr vi vmw wo yrl	48	.	-	3	3	1
+az-Arab bgn ks lrc mzn pa-Arab ps ur-IN uz-Arab	1776	٬	\u{200e}-\u{200e}	3	3	1
+be bg hu hy ie ka lv pl pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-PT pt-ST pt-TL ru-UA sq	48	\u{a0}	-	3	3	2
+bgc bho raj sat-Deva	2406	,	-	3	3	1
+brx en-IN gu hi kok kxv ml or pa ta te xnr	48	,	-	3	2	1
+ccp	69942	,	-	3	2	1
+ckb	1632	٬	\u{200f}-	3	3	1
+de-CH de-LI en-CH fr-CH lmo tn wae	48	'	-	3	3	1
+dz	3872	,	-	3	2	1
+ee	48	,	-	3	3	3
+en-FR en-GE eo fr rm vec	48	\u{202f}	-	3	3	1
+es ia it	48	.	-	3	3	2
+et	48	\u{a0}	−	3	3	2
+eu fo hr	48	.	−	3	3	1
+fa	1776	٬	\u{200e}−	3	3	1
+ff-Adlm	125264	⹁	-	3	3	1
+fi ksh lt nb nn no se sv	48	\u{a0}	−	3	3	1
+gsw	48	'	−	3	3	1
+hnj mww	123200	,	-	3	3	1
+it-CH	48	'	-	3	3	2
+mni	2534	,	-	3	3	1
+mni-Mtei	44016	,	-	3	3	1
+mr ne sa	2406	,	-	3	2	1
+my	4160	,	-	3	3	1
+nqo	1984	،	-	3	3	1
+sat	7248	,	-	3	3	1
+sl	48	.	−	3	3	2
+tok	48	\u{a0}	-	2	2	1
 """
 
 /// Decimal point, NaN and what `affixes` reads for a percentage, after the locales. A locale that
@@ -359,7 +359,7 @@ UAH	2	UAH	YKNH	bal-Latn	इउ.ए.ऐत्स	brx	ߌߞߤ	nqo	₴	ru uk
 UGX	0	UGX	YUGS	bal-Latn	इउ.जि.एक्स	brx	USh	cgg en-UG lg nyn sw-UG teo xog	ߎߜ߭ߛ	nqo
 USD	2	US$$	USD	af bs ca en-AU eo es-419 es-BO es-BR es-BZ es-CR es-GT es-HN es-MX es-NI es-PA es-PE es-PY es-VE hr hu is it ky lt ms nb nn no pl ro sk uk vec	$$	ast ba bal-Latn be bn-IN brx cad chr cic cv de doi dsb el en es-EC es-PR es-SV es-US et fa fi fil ga gd gl gsw ha haw he hi hsb hy ig ja kk km kn ks ku lb lkt lv mai ml mn mni mr mus mzn nl-BQ or os osa ps qu-EC rm ru sd-Deva sl su sw-KE ta te tg tr tt ug ur wae wo xh yo zu	щ.д.	bg	$$ SU	br	US$$	bs-Cyrl en-001 en-150 en-AG en-AI en-AT en-BB en-BE en-BM en-BS en-BW en-BZ en-CA en-CC en-CH en-CK en-CM en-CX en-CY en-CZ en-DE en-DG en-DK en-DM en-EE en-ER en-ES en-FI en-FJ en-FK en-FM en-FR en-GB en-GD en-GE en-GG en-GH en-GI en-GM en-GS en-GY en-HK en-HU en-ID en-IE en-IL en-IM en-IO en-IT en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-LT en-LV en-MG en-MO en-MS en-MT en-MU en-MV en-MW en-MY en-NA en-NF en-NG en-NL en-NO en-NR en-NU en-NZ en-PG en-PK en-PL en-PN en-PT en-PW en-RO en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SK en-SL en-SS en-SX en-SZ en-Shaw en-TC en-TK en-TO en-TT en-TV en-TZ en-UA en-UG en-VC en-VG en-VU en-WS en-ZA en-ZM en-ZW ha-Arab kk-Arab ku-Arab mni-Mtei ms-Arab ta-SG	US $$	ceb	$$US	fr ht qu	$$\u{a0}US	fr-CA	𞅎	hnj mww	ߊߞߘ$$	nqo
 UYU	2	UYU	YRGP	bal-Latn	इउ.वाई.इउ	brx	$$	es-UY	$$UY	fr ht	UYU	fr-CA	ߎ߳ߔ	nqo
-UZS	2	UZS	OZBS	bal-Latn	इउ.जेत.एस	brx	ߎߗ߭ߛ	nqo	soʻm	uz	сўм	uz-Cyrl
+UZS	2	UZS	OZBS	bal-Latn	इउ.जेत.एस	brx	ߎߗ߭ߛ	nqo	soʻm	uz	UZS	uz-Arab	сўм	uz-Cyrl
 VES	2	VES	WNZB	bal-Latn	भि.इ.एस	brx	Bs.S	es-VE yrl	ߝ߭ߋߓ	nqo
 VND	0	₫	WTND	bal-Latn	VND	bg br cs en-AU eo es-419 es-AR es-BO es-BR es-BZ es-CL es-CO es-CR es-CU es-DO es-EC es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-PY es-SV es-US es-UY es-VE fi fr-CA hr hu is it ka lt mk nb nn no pl ro sk sr sv uk vec
 VUV	0	VUV	VT	en-VU fr-VU	ߝ߭ߕߝ߭	nqo

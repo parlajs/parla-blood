@@ -37,6 +37,16 @@ priv fn check_prices(mut wrong: Vec<str>, text: (f64) -> str, want: str) {
     check(mut wrong, std.text.join([text(n) for n in prices], "|"), want)
 }
 
+priv fn check_digits(mut wrong: Vec<str>, locale: digits.Locale, integers: str, decimals: str) {
+    let counts: [i64; 3] = [0, 1234, -1234567890]
+    check(mut wrong, std.text.join([digits.Amounts.Message.Integer { n }.text(locale) for n in counts], "|"), integers)
+    let amounts: [f64; 2] = [0.285, -1234567.891]
+    let got = [digits.Amounts.Message.Fixed { n }.text(locale) for n in amounts]
+    for n in amounts { got.push(digits.Amounts.Message.Percent { n }.text(locale)) }
+    for n in amounts { got.push(digits.Amounts.Message.Euro { n }.text(locale)) }
+    check(mut wrong, std.text.join(got, "|"), decimals)
+}
+
 /// Every output that is not JavaScript's.
 pub fn mismatches() -> Vec<str> {
     let wrong: Vec<str> = []
@@ -53,6 +63,7 @@ pub fn mismatches() -> Vec<str> {
     decimals_0(mut wrong)
     currencies_0(mut wrong)
     currencies_1(mut wrong)
+    digits_0(mut wrong)
     wrong
 }
 
@@ -1042,4 +1053,28 @@ priv fn currencies_1(mut wrong: Vec<str>) {
     check_prices(mut wrong, { (n: f64) -> str => currencies.Mf2.Message.Plain { n }.text(.DeCh) }, "EUR\u{a0}0.00|EUR\u{a0}1.01|EUR\u{a0}1'000.00|EUR-1'234.50|EUR\u{a0}12'345'678.90")
     check_prices(mut wrong, { (n: f64) -> str => currencies.Mf2.Message.Whole { n }.text(.DeCh) }, "$$\u{a0}0|$$\u{a0}1|$$\u{a0}1'000|$$-1'235|$$\u{a0}12'345'679")
     check_prices(mut wrong, { (n: f64) -> str => currencies.Mf2.Message.Auto { n }.text(.DeCh) }, "¥\u{a0}0|¥\u{a0}1|¥\u{a0}1'000|¥-1'235|¥\u{a0}12'345'679")
+}
+
+priv fn digits_0(mut wrong: Vec<str>) {
+    check_digits(mut wrong, .ArBh, "٠|١٬٢٣٤|\u{61c}-١٬٢٣٤٬٥٦٧٬٨٩٠", "٠٫٢٩|\u{61c}-١٬٢٣٤٬٥٦٧٫٨٩|٢٩٪\u{61c}|\u{61c}-١٢٣٬٤٥٦٬٧٨٩٪\u{61c}|\u{200f}٠٫٢٩\u{a0}€|\u{61c}-\u{200f}١٬٢٣٤٬٥٦٧٫٨٩\u{a0}€")
+    check_digits(mut wrong, .ArDj, "٠|١٬٢٣٤|\u{61c}-١٬٢٣٤٬٥٦٧٬٨٩٠", "٠٫٢٩|\u{61c}-١٬٢٣٤٬٥٦٧٫٨٩|٢٩٪\u{61c}|\u{61c}-١٢٣٬٤٥٦٬٧٨٩٪\u{61c}|\u{200f}٠٫٢٩\u{a0}€|\u{61c}-\u{200f}١٬٢٣٤٬٥٦٧٫٨٩\u{a0}€")
+    check_digits(mut wrong, .As, "০|১,২৩৪|-১,২৩,৪৫,৬৭,৮৯০", "০.২৯|-১২,৩৪,৫৬৭.৮৯|২৯%|-১২,৩৪,৫৬,৭৮৯%|€\u{a0}০.২৯|-€\u{a0}১২,৩৪,৫৬৭.৮৯")
+    check_digits(mut wrong, .Bn, "০|১,২৩৪|-১,২৩,৪৫,৬৭,৮৯০", "০.২৯|-১২,৩৪,৫৬৭.৮৯|২৯%|-১২৩,৪৫৬,৭৮৯%|০.২৯€|-১২,৩৪,৫৬৭.৮৯€")
+    check_digits(mut wrong, .Ks, "۰|۱٬۲۳۴|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٬۸۹۰", "۰٫۲۹|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٫۸۹|۲۹٪|\u{200e}-\u{200e}۱۲۳٬۴۵۶٬۷۸۹٪|€۰٫۲۹|\u{200e}-\u{200e}€۱٬۲۳۴٬۵۶۷٫۸۹")
+    check_digits(mut wrong, .Lrc, "۰|۱٬۲۳۴|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٬۸۹۰", "۰٫۲۹|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٫۸۹|۲۹٪|\u{200e}-\u{200e}۱۲۳٬۴۵۶٬۷۸۹٪|€\u{a0}۰٫۲۹|\u{200e}-\u{200e}€\u{a0}۱٬۲۳۴٬۵۶۷٫۸۹")
+    check_digits(mut wrong, .Bgc, "०|१,२३४|-१,२३४,५६७,८९०", "०.२९|-१,२३४,५६७.८९|२९%|-१२३,४५६,७८९%|€\u{a0}०.२९|-€\u{a0}१,२३४,५६७.८९")
+    check_digits(mut wrong, .Bho, "०|१,२३४|-१,२३४,५६७,८९०", "०.२९|-१,२३४,५६७.८९|२९%|-१२३,४५६,७८९%|€०.२९|-€१,२३४,५६७.८९")
+    check_digits(mut wrong, .Ccp, "𑄶|𑄷,𑄸𑄹𑄺|-𑄷,𑄸𑄹,𑄺𑄻,𑄼𑄽,𑄾𑄿𑄶", "𑄶.𑄸𑄿|-𑄷𑄸,𑄹𑄺,𑄻𑄼𑄽.𑄾𑄿|𑄸𑄿%|-𑄷𑄸𑄹,𑄺𑄻𑄼,𑄽𑄾𑄿%|𑄶.𑄸𑄿€|-𑄷𑄸,𑄹𑄺,𑄻𑄼𑄽.𑄾𑄿€")
+    check_digits(mut wrong, .Ckb, "٠|١٬٢٣٤|\u{200f}-١٬٢٣٤٬٥٦٧٬٨٩٠", "٠٫٢٩|\u{200f}-١٬٢٣٤٬٥٦٧٫٨٩|٢٩\u{a0}٪|\u{200f}-١٢٣٬٤٥٦٬٧٨٩\u{a0}٪|٠٫٢٩\u{a0}€|\u{200f}-١٬٢٣٤٬٥٦٧٫٨٩\u{a0}€")
+    check_digits(mut wrong, .Dz, "༠|༡,༢༣༤|-༡,༢༣,༤༥,༦༧,༨༩༠", "༠.༢༩|-༡༢,༣༤,༥༦༧.༨༩|༢༩\u{a0}%|-༡༢,༣༤,༥༦,༧༨༩\u{a0}%|€༠.༢༩|-€༡༢,༣༤,༥༦༧.༨༩")
+    check_digits(mut wrong, .Fa, "۰|۱٬۲۳۴|\u{200e}−۱٬۲۳۴٬۵۶۷٬۸۹۰", "۰٫۲۹|\u{200e}−۱٬۲۳۴٬۵۶۷٫۸۹|۲۹٪|\u{200e}−۱۲۳٬۴۵۶٬۷۸۹٪|\u{200e}€۰٫۲۹|\u{200e}−\u{200e}€۱٬۲۳۴٬۵۶۷٫۸۹")
+    check_digits(mut wrong, .FfAdlm, "𞥐|𞥑⹁𞥒𞥓𞥔|-𞥑⹁𞥒𞥓𞥔⹁𞥕𞥖𞥗⹁𞥘𞥙𞥐", "𞥐.𞥒𞥙|-𞥑⹁𞥒𞥓𞥔⹁𞥕𞥖𞥗.𞥘𞥙|𞥒𞥙%|-𞥑𞥒𞥓⹁𞥔𞥕𞥖⹁𞥗𞥘𞥙%|€\u{a0}𞥐.𞥒𞥙|-€\u{a0}𞥑⹁𞥒𞥓𞥔⹁𞥕𞥖𞥗.𞥘𞥙")
+    check_digits(mut wrong, .Mni, "০|১,২৩৪|-১,২৩৪,৫৬৭,৮৯০", "০.২৯|-১,২৩৪,৫৬৭.৮৯|২৯%|-১২৩,৪৫৬,৭৮৯%|€\u{a0}০.২৯|-€\u{a0}১,২৩৪,৫৬৭.৮৯")
+    check_digits(mut wrong, .Mr, "०|१,२३४|-१,२३,४५,६७,८९०", "०.२९|-१२,३४,५६७.८९|२९%|-१२३,४५६,७८९%|€०.२९|-€१,२३४,५६७.८९")
+    check_digits(mut wrong, .Ne, "०|१,२३४|-१,२३,४५,६७,८९०", "०.२९|-१२,३४,५६७.८९|२९%|-१२,३४,५६,७८९%|€\u{a0}०.२९|-€\u{a0}१२,३४,५६७.८९")
+    check_digits(mut wrong, .My, "၀|၁,၂၃၄|-၁,၂၃၄,၅၆၇,၈၉၀", "၀.၂၉|-၁,၂၃၄,၅၆၇.၈၉|၂၉%|-၁၂၃,၄၅၆,၇၈၉%|၀.၂၉\u{a0}€|-၁,၂၃၄,၅၆၇.၈၉\u{a0}€")
+    check_digits(mut wrong, .Nqo, "߀|߁،߂߃߄|-߁،߂߃߄،߅߆߇،߈߉߀", "߀.߂߉|-߁،߂߃߄،߅߆߇.߈߉|߂߉%|-߁߂߃،߄߅߆،߇߈߉%|€\u{a0}߀.߂߉|-€\u{a0}߁،߂߃߄،߅߆߇.߈߉")
+    check_digits(mut wrong, .Sat, "᱐|᱑,᱒᱓᱔|-᱑,᱒᱓᱔,᱕᱖᱗,᱘᱙᱐", "᱐.᱒᱙|-᱑,᱒᱓᱔,᱕᱖᱗.᱘᱙|᱒᱙%|-᱑᱒᱓,᱔᱕᱖,᱗᱘᱙%|€\u{a0}᱐.᱒᱙|-€\u{a0}᱑,᱒᱓᱔,᱕᱖᱗.᱘᱙")
+    check_digits(mut wrong, .ArEg, "٠|١٬٢٣٤|\u{61c}-١٬٢٣٤٬٥٦٧٬٨٩٠", "٠٫٢٩|\u{61c}-١٬٢٣٤٬٥٦٧٫٨٩|٢٩٪\u{61c}|\u{61c}-١٢٣٬٤٥٦٬٧٨٩٪\u{61c}|\u{200f}٠٫٢٩\u{a0}€|\u{61c}-\u{200f}١٬٢٣٤٬٥٦٧٫٨٩\u{a0}€")
+    check_digits(mut wrong, .Ps, "۰|۱٬۲۳۴|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٬۸۹۰", "۰٫۲۹|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٫۸۹|۲۹٪|\u{200e}-\u{200e}۱۲۳٬۴۵۶٬۷۸۹٪|€\u{a0}۰٫۲۹|\u{200e}-\u{200e}€\u{a0}۱٬۲۳۴٬۵۶۷٫۸۹")
 }

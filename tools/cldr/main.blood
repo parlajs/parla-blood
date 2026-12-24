@@ -20,7 +20,7 @@ priv fn write_table(root: str, out_file: str) needs { std.sys.Fs } fails { Error
     let out = "/// Unicode's CLDR ${version(root)?}, as `tools/cldr` writes it: do not edit.\nnamespace parla\n\n/// Type and `plural_category` rules, after the locales that share them.\npriv const PLURALS: str = \"\"\"\n"
     plurals(root, "plurals", "cardinal", mut rules, mut out)?
     plurals(root, "ordinals", "ordinal", mut rules, mut out)?
-    out.push("\"\"\"\n\n/// Digits, separator, minus, first group, other groups and leading digits, after the locales. A\n/// locale that writes as its parent is left out.\npriv const NUMBERS: str = \"\"\"\n")
+    out.push("\"\"\"\n\n/// The code point of 0, separator, minus, first group, other groups and leading digits, after the locales. A\n/// locale that writes as its parent is left out.\npriv const NUMBERS: str = \"\"\"\n")
     numbers(root, false, mut out)?
     out.push("\"\"\"\n\n/// Decimal point, NaN and what `affixes` reads for a percentage, after the locales. A locale that\n/// writes as its parent is left out.\npriv const DECIMALS: str = \"\"\"\n")
     numbers(root, true, mut out)?
@@ -159,6 +159,7 @@ priv fn plural_code(value: std.json.Value) -> str fails { Error } {
 }
 
 priv fn numbers(root: str, decimals: bool, mut out: str) needs { std.sys.Fs } fails { Error } {
+    let systems = read("$root/cldr-core/supplemental/numberingSystems.json")?
     let folder = "$root/cldr-numbers-full/main"
     let entries = std.sys.Fs.list(folder) catch { _ => fail Error { message: "$folder cannot be read" } }
     let locales = [entry.name.clone() for entry in entries]
@@ -168,7 +169,7 @@ priv fn numbers(root: str, decimals: bool, mut out: str) needs { std.sys.Fs } fa
     for locale in locales {
         let document = read("$folder/$locale/numbers.json")?
         let all = field(field(field(document, "main")?, locale)?, "numbers")?
-        let row = try { if decimals { decimal_row(all)? } else { number_row(all)? } } catch { Error { message } => fail Error { message: "$locale: $message" } }
+        let row = try { if decimals { decimal_row(all)? } else { number_row(all, systems)? } } catch { Error { message } => fail Error { message: "$locale: $message" } }
         let parent = parla.parent_locale(locale)
         if parent is .Some(tag) && rows.get_view(tag) is .Some(same) && same == row { continue }
         rows.insert(locale.clone(), row.clone())
@@ -177,14 +178,26 @@ priv fn numbers(root: str, decimals: bool, mut out: str) needs { std.sys.Fs } fa
     push_groups(groups, mut out)
 }
 
-priv fn number_row(all: std.json.Value) -> str fails { Error } {
+priv fn number_row(all: std.json.Value, systems: std.json.Value) -> str fails { Error } {
     let digits = text_of(all, "defaultNumberingSystem")?
     let symbols = field(all, "symbols-numberSystem-$digits")?
     let pattern = text_of(field(all, "decimalFormats-numberSystem-$digits")?, "standard")?
     let (first, rest) = group_sizes(pattern.split(".")[0])
     let separator = escape(text_of(symbols, "group")?)
     let minus = escape(text_of(symbols, "minusSign")?)
-    "$digits\t$separator\t$minus\t$first\t$rest\t${text_of(all, "minimumGroupingDigits")?}"
+    "${zero_of(systems, digits)?}\t$separator\t$minus\t$first\t$rest\t${text_of(all, "minimumGroupingDigits")?}"
+}
+
+/// The code point of a system's 0, whose other digits must follow it.
+priv fn zero_of(systems: std.json.Value, name: str) -> u64 fails { Error } {
+    let all = text_of(field(field(field(systems, "supplemental")?, "numberingSystems")?, name)?, "_digits")?
+    let zero: u64 = 0
+    let next: u64 = 0
+    for c: u32 in all.chars() {
+        if next == 0 { zero = c.to_u64() } else if c.to_u64() != next { fail Error { message: "the digits of $name are not in a row" } }
+        next = c.to_u64() + 1
+    }
+    zero
 }
 
 /// The sizes of the first group and of the others, 0 without groups, in a pattern as `#,##,##0`.
@@ -260,7 +273,11 @@ priv fn currencies(root: str, mut out: str) needs { std.sys.Fs } fails { Error }
         let names = read("$folder/$locale/currencies.json")?
         let own = field(field(field(field(names, "main")?, locale)?, "numbers")?, "currencies")?
         for currency in mut known {
-            let .Some(entry) = own.get_view(currency.code) else { continue }
+            // Left out, it would take its parent's symbol: "soʻm" for Uzbek in Arabic script.
+            let .Some(entry) = own.get_view(currency.code) else {
+                currency.symbols.push((locale.clone(), currency.code.clone()))
+                continue
+            }
             currency.symbols.push((locale.clone(), text_or(entry, "symbol", currency.code)))
             let of_its_own = text_or(entry, "pattern", pattern)
             if of_its_own != pattern || entry.get_view("decimal").is_some() {
