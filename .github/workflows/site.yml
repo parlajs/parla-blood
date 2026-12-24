@@ -1,8 +1,9 @@
 name: Site
 
 on:
-  # deploys: run it after a release, so the site documents a tag
+  # both deploy: release.yml calls it, so the site documents a tag
   workflow_dispatch:
+  workflow_call:
   pull_request:
     branches:
       - main
@@ -45,6 +46,9 @@ jobs:
 
       - name: Install Dependencies
         uses: marcalexiei/github-actions/setup-node-and-pnpm@202034e58f261f22076013cc79dac8aa57546b57 # v5.0.0
+
+      - name: Lint (changesets)
+        run: pnpm run lint:changesets
 
       - name: Type-check
         run: pnpm run typecheck

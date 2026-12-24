@@ -1,0 +1,142 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+  # queue every push: without it, a newer run replaces the waiting one and that release is skipped
+  queue: max
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    permissions:
+      contents: read # required to check out the repository and list its releases
+
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
+      tag: ${{ steps.plan.outputs.tag }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Look for changesets, and for a version with no release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # an empty changeset releases nothing, so it opens no pull request
+          if grep -qsE "@parlajs/blood['\"]?:" .changeset/*.md; then
+            echo "pending=true" >> "${GITHUB_OUTPUT}"
+          fi
+          tag="v$(jq -r .version package.json)"
+          releases="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          if ! grep -qxF "${tag}" <<< "${releases}"; then
+            echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          fi
+
+  version:
+    name: Version
+    needs: plan
+    if: ${{ needs.plan.outputs.pending == 'true' }}
+
+    environment:
+      name: release # where the release helper's credentials live
+      deployment: false
+
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    permissions:
+      contents: read # the app token, not GITHUB_TOKEN, pushes the release branch and opens the PR
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # No cache another run could have saved, and no dependency's scripts, as this job holds a token
+      - name: Install Dependencies
+        uses: marcalexiei/github-actions/setup-node-and-pnpm@202034e58f261f22076013cc79dac8aa57546b57 # v5.0.0
+        with:
+          cache: false
+          ignore-scripts: true
+
+      # A GitHub App token, not GITHUB_TOKEN: events from the default token do not
+      # start other workflows, so CI would never run on the release PR.
+      - name: Create release helper token
+        id: release-helper
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_HELPER_APP_ID }}
+          private-key: ${{ secrets.RELEASE_HELPER_PRIVATE_KEY }}
+          permission-contents: write # pushes the release branch
+          permission-pull-requests: write # opens and updates the release PR
+
+      - name: Create or update the release pull request
+        uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          github-token: ${{ steps.release-helper.outputs.token }}
+          script: pnpm run release:version
+          commit-message: 'chore: release'
+          pr-title: 'chore: release'
+          pr-base-branch: main
+
+  tag:
+    name: Tag
+    needs: plan
+    if: ${{ needs.plan.outputs.tag != '' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    permissions:
+      contents: write # creates the tag and the release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Not `changeset git-tag`: it writes `@parlajs/blood@X.Y.Z`, and users install from `vX.Y.Z`
+      - name: Create the tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          notes="$(awk -v heading="## ${TAG#v}" '$0 == heading { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md)"
+          if [ -z "${notes}" ]; then
+            echo "::error::CHANGELOG.md has no entry for ${TAG}"
+            exit 1
+          fi
+          gh release create "${TAG}" --target "${GITHUB_SHA}" --title "${TAG}" --notes "${notes}"
+
+  site:
+    name: Site
+    needs: tag
+    uses: $/.github/workflows/site.yml
+
+    permissions:
+      contents: read # required to check out the repository
+      pages: write # required to deploy to Pages
+      id-token: write # required to verify the deployment's origin
