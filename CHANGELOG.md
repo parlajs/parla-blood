@@ -1,5 +1,50 @@
 # @parlajs/blood
 
+## 0.7.0
+
+### 💥 Breaking changes
+
+- A region borrows its language's texts, and `partial` goes on the locale ([#21](https://github.com/parlajs/parla-blood/pull/21) by [@marcalexiei](https://github.com/marcalexiei))
+
+  A text that `EnGb` lacks is now the one of `En`, where it was the first locale's, and one that `ZhTw` lacks that of `ZhHant`. A region whose language is a locale may lack texts without saying so.
+
+  Any other locale with gaps says so once, on the enum, and no longer in each namespace:
+
+  ```blood
+  @derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, @parla.Locale(partial: true) Pl }
+  ```
+
+  Remove `@parla.Icu(partial: true)` and `@parla.Mf2(partial: true)` from the fields of your namespaces.
+
+- Only `parla.Icu`, `parla.Mf2` and `parla.Locale` are public ([#20](https://github.com/parlajs/parla-blood/pull/20) by [@marcalexiei](https://github.com/marcalexiei))
+
+  What the macros and the code they write use is private: `parla.Runtime`, `parla.Catalog`, `parla.parent_locale`, `parla.category_index`, `parla.plural_category` and the `derive_*` functions.
+
+### ✨ Features
+
+- `Locale.matching` and `text_direction`, and `from_tag` in any case ([#22](https://github.com/parlajs/parla-blood/pull/22) by [@marcalexiei](https://github.com/marcalexiei))
+
+  ```blood
+  let locale = Locale.from_tag(cookie) ?? Locale.matching(accept_language) ?? .En
+  "<html lang=\"${locale.tag()}\" dir=\"${locale.text_direction()}\">"
+  ```
+
+  `matching` finds the closest locale to a tag or to an `Accept-Language` header, by CLDR's likely scripts and parent locales, as Parla's `matchLocale` does: `es-MX` finds `es-419` before `es`.
+
+### 🐛 Fixes
+
+- Compile errors quote the locales and variables they name ([#23](https://github.com/parlajs/parla-blood/pull/23) by [@marcalexiei](https://github.com/marcalexiei))
+
+  "hello: has no text in it" is now "hello: has no text in `it`, which is not `partial`".
+
+- MF2 `:number` on a percentage or a currency does not compile ([#24](https://github.com/parlajs/parla-blood/pull/24) by [@marcalexiei](https://github.com/marcalexiei))
+
+  `.input {$x :percent} {{{$x :number}}}` printed a percentage, where the standard's own implementation prints a plain number.
+
+- A name that Blood cannot hold gets an error that says where it is ([#25](https://github.com/parlajs/parla-blood/pull/25) by [@marcalexiei](https://github.com/marcalexiei))
+
+  `{0}`, `{año}` or `{$user-name}` in a text, two keys that make one message, as `step_1` and `step1`, and a namespace with no texts.
+
 ## 0.6.0
 
 ### 💥 Breaking changes
