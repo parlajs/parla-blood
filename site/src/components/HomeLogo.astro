@@ -20,12 +20,13 @@ const [, , bubble, drop, wordmark] = Array.from(logo.matchAll(/ d="(?<d>[^"]+)"/
 </HomeBrand>
 
 <script>
-  import { bleedOnClick } from '../home/bleed.ts';
-
   const logo = document.querySelector<HTMLElement>('.home-bleed');
-  if (logo) {
-    bleedOnClick(logo);
-  }
+  let bleed: Promise<() => void> | undefined;
+  logo?.addEventListener('click', async () => {
+    // 20 KB that most visits never need
+    bleed ??= import('../home/bleed.ts').then(({ bleeder }) => bleeder(logo));
+    (await bleed)();
+  });
 </script>
 
 <style>

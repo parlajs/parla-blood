@@ -194,10 +194,10 @@ const shed: Array<Keyframe> = [
   { transform: 'none' },
 ];
 
-/** The logo's easter egg: its drop bursts, and what it sheds runs down the page, then dries when left alone. */
-export function bleedOnClick(logo: HTMLElement): void {
+/** What a click on the logo does, its easter egg: its drop bursts, and what it sheds runs down the page, then dries when left alone. */
+export function bleeder(logo: HTMLElement): () => void {
   let blood: ReturnType<typeof bleeding>;
-  logo.addEventListener('click', () => {
+  return () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       logo.toggleAttribute('data-bled');
       return;
@@ -210,5 +210,5 @@ export function bleedOnClick(logo: HTMLElement): void {
       blood = own;
     }
     blood?.click();
-  });
+  };
 }
