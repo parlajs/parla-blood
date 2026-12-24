@@ -1,0 +1,12 @@
+namespace parla.cldr
+
+/// `pt` of `pt-BR`.
+priv fn parent_locale(locale: str) -> Option<str> {
+    let at = locale.rfind("-") catch { std.NotFound { .. } => return .None }
+    .Some(locale[..at].clone())
+}
+
+/// As the package numbers them, whose own is private.
+priv fn category_index(category: str) -> u64 {
+    match category { "zero" => 0, "one" => 1, "two" => 2, "few" => 3, "many" => 4, _ => 5 }
+}

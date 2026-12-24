@@ -1,7 +1,7 @@
 namespace parla
 
 /// What derived messages call; an app needs none of it.
-pub trait Runtime {
+priv trait Runtime {
     /// The plural category of `value`, as its `category_index`.
     fn plural(rules: u64, value: i64) -> u64
     fn push(mut out: str, text: str)

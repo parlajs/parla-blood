@@ -37,7 +37,7 @@ priv fn dates(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
 /// Adds `row` to `groups`, unless the parent of `locale` has the same.
 priv fn add_own(mut rows: Map<str, str>, mut groups: Vec<Group>, locale: str, row: str) {
     let tag = locale.clone()
-    while parla.parent_locale(tag) is .Some(parent) {
+    while parent_locale(tag) is .Some(parent) {
         tag = parent.clone()
         if rows.get_view(tag) is .Some(inherited) {
             if inherited == row { return }
@@ -137,7 +137,7 @@ priv fn listed(all: std.json.Value, kind: str, context: str, width: str, keys: [
 priv fn parts_of_day(regions: Regions, locale: str) -> Vec<str> fails { Error } {
     let all = field(field(regions.periods, "supplemental")?, "dayPeriodRuleSet")?
     let tag = locale.clone()
-    while all.get_view(tag).is_none() { tag = parla.parent_locale(tag) ?? { fail Error { message: "the day has no parts" } } }
+    while all.get_view(tag).is_none() { tag = parent_locale(tag) ?? { fail Error { message: "the day has no parts" } } }
     let rules = field(all, tag)?
     let parts: Vec<str> = []
     if rules is .Object { keys, values } {

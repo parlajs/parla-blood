@@ -34,7 +34,7 @@ priv struct Scope {
 priv struct Field { name: str, kind: Kind }
 
 /// What a namespace may say of one of its catalogs.
-@derive(Copy) pub struct Catalog {
+@derive(Copy) priv struct Catalog {
     /// Lets the catalog lack texts, which it borrows from the first locale's.
     pub partial: bool = false,
 }
@@ -43,8 +43,8 @@ priv struct Field { name: str, kind: Kind }
 /// of locales, and a catalog for each. Its messages are the variants of `Message`.
 @deriver(
     parla.derive_icu,
-    attrs: parla.Catalog,
-    uses: [parla.Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    attrs: Catalog,
+    uses: [Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
 )
 pub trait Icu {}
@@ -52,8 +52,8 @@ pub trait Icu {}
 /// As `Icu`, for MessageFormat 2.
 @deriver(
     parla.derive_mf2,
-    attrs: parla.Catalog,
-    uses: [parla.Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    attrs: Catalog,
+    uses: [Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
 )
 pub trait Mf2 {}
@@ -67,9 +67,9 @@ priv fn parse(format: Format, source: str) -> Message fails { Error } {
     match format { .Icu => parse_icu(source)?, .Mf2 => parse_mf2(source)? }
 }
 
-pub fn derive_icu(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Icu) }
+priv fn derive_icu(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Icu) }
 
-pub fn derive_mf2(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Mf2) }
+priv fn derive_mf2(s: std.meta.Schema) -> std.meta.DerivePlan { derive(s, .Mf2) }
 
 priv fn derive(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan {
     try { plan(s, format)? } catch {
