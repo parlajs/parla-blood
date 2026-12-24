@@ -105,11 +105,16 @@ jobs:
     name: Tag
     needs: plan
     if: ${{ needs.plan.outputs.tag != '' }}
+
+    environment:
+      name: release # where the release helper's credentials live
+      deployment: false
+
     runs-on: ubuntu-26.04
     timeout-minutes: 5
 
     permissions:
-      contents: write # creates the tag and the release
+      contents: read # the app token, not GITHUB_TOKEN, creates the tag and the release
 
     steps:
       - name: Checkout code
@@ -117,10 +122,19 @@ jobs:
         with:
           persist-credentials: false
 
+      # A GitHub App token: a tag or release from GITHUB_TOKEN starts no other workflow
+      - name: Create release helper token
+        id: release-helper
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_HELPER_APP_ID }}
+          private-key: ${{ secrets.RELEASE_HELPER_PRIVATE_KEY }}
+          permission-contents: write # creates the tag and the release
+
       # Not `changeset git-tag`: it writes `@parlajs/blood@X.Y.Z`, and users install from `vX.Y.Z`
       - name: Create the tag and the GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.release-helper.outputs.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.plan.outputs.tag }}
         run: |
