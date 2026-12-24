@@ -50,3 +50,26 @@ test "the direction of a locale's script" {
     assert Shop.UzArab.text_direction() == "rtl"
     assert Shop.Uz.text_direction() == "ltr"
 }
+
+@derive(Copy, Eq, std.Variants, Locale) priv enum Leftward { He, Yi, UrAran, Dv, Nqo, Rhg, Sam, Syr, Mid, FfAdlm, KuYezi }
+
+test "every script that runs right to left does" {
+    for locale in Leftward.values() { std.test.assert_eq(locale.tag(), locale.text_direction(), "rtl") }
+}
+
+@derive(Copy, Eq, Locale) priv enum Renamed { He, Id, Yi, Ro, Fil }
+
+test "a language is found by the code it had" {
+    assert Renamed.matching("iw") == .Some(.He)
+    assert Renamed.matching("in") == .Some(.Id)
+    assert Renamed.matching("ji") == .Some(.Yi)
+    assert Renamed.matching("mo") == .Some(.Ro)
+    assert Renamed.matching("tl") == .Some(.Fil)
+}
+
+test "a header is read up to its 32nd tag" {
+    let header = ""
+    for _ in 0..31 { header.push("de,") }
+    assert Shop.matching("${header}it") == .Some(.It)
+    assert Shop.matching("${header}de,it") == .None
+}
