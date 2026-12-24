@@ -16,13 +16,14 @@ NoSuchCurrency: price: en: "EURO" is no currency in use
 NoSuchLocale: fr: is no locale
 NoSuchNumbers: count: tlh: CLDR has no numbers for tlh
 NoSuchPlurals: count: tlh: CLDR has no cardinal plurals for tlh
-NoText: hello: has no text in `it`
+NoText: hello: has no text in `it`, which is not `partial`
 NoTexts: `en` has no texts
 NotACatalog: it: is neither the enum of locales nor a catalog
 NotAStruct: a namespace is a struct, and so is a catalog
 NotAText: hello: en: a text is a str with a default
 NotGregorian: due: fa: the calendar of fa is not supported yet
 NumberedVariable: hello: en: $0 cannot name a field: use letters, digits and _, and no digit first
+PartialField: it: `partial` goes on `It`, in the enum of locales
 PartialSource: En: the first locale has every text
 SameMessage: step1: is the message `Step1`, as `step_1` is
 TwoKinds: whose: it: $who is read both as a string and as a number
