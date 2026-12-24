@@ -46,7 +46,7 @@ Name your locales once:
 ```blood
 namespace app
 
-@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, PtBr }
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, @parla.Locale(partial: true) PtBr }
 ```
 
 Then a namespace per feature, whose catalogs hold the same keys, each a text:
@@ -56,13 +56,13 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
     locale: Locale,
     en: locales.en.Cart,
     it: locales.it.Cart,
-    @parla.Icu(partial: true) pt_br: locales.pt_br.Cart,
+    pt_br: locales.pt_br.Cart,
 }
 ```
 
 - The macro writes `Cart.Message`: a variant per key, `out_of_stock` as `OutOfStock`, with the fields its text reads.
 - `parla.Mf2` instead of `parla.Icu` reads MessageFormat 2, best in raw strings: `r"Hi {$name}"`.
-- A missing text does not compile, but in a `partial` catalog: that borrows the first locale's, with its language's plurals and the page's numbers.
+- A missing text does not compile, but in a `partial` locale, or in a region such as `EnGb` where `En` is a locale: it is borrowed from the language, then from the first locale, with that text's plurals and the page's numbers.
 - `Locale.from_tag("pt-BR")` and `.tag()` come from `parla.Locale`.
 
 ## What it reads

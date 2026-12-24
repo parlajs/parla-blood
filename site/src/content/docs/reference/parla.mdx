@@ -10,8 +10,6 @@ Derive on a namespace, a struct with:
 - a field `locale`, whose type is your enum of locales;
 - a field per locale, whose type is its catalog: a struct of `str` fields, each with its text as the default.
 
-`@parla.Icu(partial: true)` on a catalog's field, or `@parla.Mf2(partial: true)`, lets it [lack texts](/guide/locales/#a-partial-locale).
-
 For a namespace `Cart`, they write:
 
 | Name                                                  | What it is                                                     |
@@ -22,7 +20,7 @@ For a namespace `Cart`, they write:
 
 ## `parla.Locale`
 
-Derives on an enum of locales:
+Derives on an enum of locales. `@parla.Locale(partial: true)` on a variant lets its catalogs [lack texts](/guide/locales/#a-partial-locale).
 
 | Function                                | Gives                                        |
 | --------------------------------------- | -------------------------------------------- |

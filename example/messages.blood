@@ -1,13 +1,13 @@
 namespace example
 
-@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, Pl }
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, @parla.Locale(partial: true) Pl }
 
-/// A namespace: a catalog per locale. A missing text does not compile, but in a partial catalog.
+/// A namespace: a catalog per locale. A missing text does not compile, but in a partial locale.
 @derive(parla.Icu) pub struct Cart {
     locale: Locale,
     en: locales.en.Cart,
     it: locales.it.Cart,
-    @parla.Icu(partial: true) pl: locales.pl.Cart,
+    pl: locales.pl.Cart,
 }
 
 /// An error that says what went wrong in every language.

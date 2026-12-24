@@ -27,18 +27,21 @@ A locale in only one of the two does not compile.
 
 ## A partial locale
 
-`partial` lets a catalog lack keys:
+The catalogs of a `partial` locale may lack keys, and so may a region's whose language is a locale too:
 
 ```blood
-@derive(parla.Icu) pub struct Cart {
-    locale: Locale,
-    en: locales.en.Cart,
-    it: locales.it.Cart,
-    @parla.Icu(partial: true) pl: locales.pl.Cart,
-}
+@derive(Copy, Eq, parla.Locale) pub enum Locale { It, En, EnGb, @parla.Locale(partial: true) Pl }
 ```
 
-A message without a Polish text then prints the one of the **first** locale in the enum, here English. It keeps English plurals, and writes numbers as Polish does. The first locale needs every text.
+A missing text is borrowed from the closest locale that has it:
+
+| Locale     | Borrows from         | Why                                          |
+| ---------- | -------------------- | -------------------------------------------- |
+| `Pl`       | `It`                 | The **first** locale, which needs every text |
+| `EnGb`     | `En`, `It`           | Its language, then the first locale          |
+| `ZhHantTw` | `ZhHant`, `Zh`, `It` | Its parents that are locales                 |
+
+It keeps the plurals of its own language, and writes numbers as the page's does. A catalog with no text of its own is an empty struct.
 
 ## From a tag
 

@@ -11,7 +11,7 @@ pub struct Empty {}
 
 @derive(parla.Icu) pub struct NoSourceText { locale: Locale, en: Empty, it: Hello }
 
-@derive(parla.Icu) pub struct PartialSource { locale: Locale, @parla.Icu(partial: true) en: Hello, it: Hello }
+@derive(Copy, parla.Locale) pub enum PartialSource { @parla.Locale(partial: true) En, It }
 
 pub struct NoDefaultEn { hello: str }
 
@@ -67,11 +67,11 @@ pub struct UnsupportedEn { hello: str = "{left, duration}" }
 
 @derive(parla.Icu) pub struct Unsupported { locale: Locale, en: UnsupportedEn, it: Hello }
 
-@derive(Copy, parla.Locale) pub enum Page { En, Tlh }
+@derive(Copy, parla.Locale) pub enum Page { En, @parla.Locale(partial: true) Tlh }
 
 pub struct NoSuchNumbersEn { count: str = "{n, number}" }
 
-@derive(parla.Icu) pub struct BorrowedText { locale: Page, en: NoSuchNumbersEn, @parla.Icu(partial: true) tlh: Empty }
+@derive(parla.Icu) pub struct BorrowedText { locale: Page, en: NoSuchNumbersEn, tlh: Empty }
 
 @derive(Copy, parla.Locale) pub enum Klingon { Tlh }
 
@@ -83,7 +83,7 @@ pub struct NoSuchPluralsTlh { count: str = "{n, plural, one {1} other {2}}" }
 
 pub struct NoSuchCurrencyEn { price: str = "{n, number, ::currency/EURO}" }
 
-@derive(parla.Icu) pub struct NoSuchCurrency { locale: Locale, en: NoSuchCurrencyEn, @parla.Icu(partial: true) it: Empty }
+@derive(parla.Icu) pub struct NoSuchCurrency { locale: Locale, en: NoSuchCurrencyEn, it: NoSuchCurrencyEn }
 
 pub struct NoDateStyleEn { due: str = "{day, date}" }
 

@@ -33,17 +33,11 @@ priv struct Scope {
 
 priv struct Field { name: str, kind: Kind }
 
-/// What a namespace may say of one of its catalogs.
-@derive(Copy) priv struct Catalog {
-    /// Lets the catalog lack texts, which it borrows from the first locale's.
-    pub partial: bool = false,
-}
-
 /// A namespace whose texts are ICU MessageFormat: a struct with a field `locale`, which names the enum
 /// of locales, and a catalog for each. Its messages are the variants of `Message`.
 @deriver(
     parla.derive_icu,
-    attrs: Catalog,
+    attr_owner: parla.Locale,
     uses: [Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
 )
@@ -52,14 +46,29 @@ pub trait Icu {}
 /// As `Icu`, for MessageFormat 2.
 @deriver(
     parla.derive_mf2,
-    attrs: Catalog,
+    attr_owner: parla.Locale,
     uses: [Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
 )
 pub trait Mf2 {}
 
 /// One locale of a namespace, and its texts.
-priv struct Texts { variant: str, key: str, tag: str, partial: bool, fields: Vec<std.meta.Field> }
+priv struct Texts {
+    variant: str, key: str, tag: str, partial: bool, fields: Vec<std.meta.Field>
+    /// The locales whose texts it borrows, closest first.
+    wider: Vec<u64>
+}
+
+/// Where the parents of `tag` are among `tags`, closest first.
+priv fn parents_in(tags: Vec<str>, tag: str) -> Vec<u64> {
+    let wider: Vec<u64> = []
+    let parent = parent_locale(tag)
+    while parent is .Some(found) {
+        for at in 0..tags.len() { if tags[at] == found { wider.push(at) } }
+        parent = parent_locale(found)
+    }
+    wider
+}
 
 @derive(Copy) priv enum Format { Icu, Mf2 }
 
@@ -111,13 +120,17 @@ priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fa
     let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else { fail refused("locale", "is not an enum") }
     if variants.is_empty() { fail refused("locale", "has no variants") }
     let fields = struct_fields(s, s.target)?
+    let tags = [locale_tag(v.name) for v in variants]
     let catalogs: Vec<Texts> = []
     for v in variants {
         let key = locale_key(v.name)
         let .Some(f) = find_field(fields, key) else { fail refused("", "no field $key, for the locale ${v.name}") }
-        let partial = std.meta.attr_bool(f.attrs, "partial")?
-        if partial && catalogs.is_empty() { fail refused(key, "the first locale has every text") }
-        catalogs.push(Texts { variant: v.name.clone(), key, tag: locale_tag(v.name), partial, fields: struct_fields(s, named(s, f)?)? })
+        let tag = locale_tag(v.name)
+        let wider = parents_in(tags, tag)
+        // What a region lacks, its language has.
+        let partial = !catalogs.is_empty() && (!wider.is_empty() || std.meta.attr_bool(v.attrs, "partial")?)
+        wider.push(0)
+        catalogs.push(Texts { variant: v.name.clone(), key, tag, partial, fields: struct_fields(s, named(s, f)?)?, wider })
     }
     for f in fields {
         if f.name != "locale" && !has_locale(catalogs, f.name) { fail refused(f.name, "is no locale") }
@@ -252,8 +265,8 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
 priv fn write_entry(mut w: Writer, catalogs: Vec<Texts>, entry: Entry, locale: std.meta.Def) -> std.meta.Expr fails { std.meta.Refused } {
     let texts: Vec<std.meta.MatchArm> = []
     for i in 0..catalogs.len() {
-        // A partial locale borrows the first one's text.
-        let from: u64 = if entry.messages[i].is_some() { i } else { 0 }
+        let from = i
+        for wider in catalogs[i].wider { if entry.messages[from].is_none() { from = wider } }
         let .Some(message) = entry.messages[from] else { fail refused(entry.key, "has no text in ${catalogs[0].key}") }
         let scope = Scope { page: catalogs[i].tag.clone(), language: catalogs[from].tag.clone(), fields: entry.fields.clone() }
         let body = try { write_message(mut w, scope, message.parts)? } catch {
