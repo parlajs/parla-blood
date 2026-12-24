@@ -37,8 +37,8 @@ const text = readText(instance);
           <p class="text">{text('items', locale, 3)}</p>
           <div class="foot">
             <span class="name">{nameOf(locale)}</span>
-            <span class="forms">
-              {formsOf(locale, 'items', 3).map(({ name, current }) => (current ? <b>{name}</b> : <span>{name}</span>))}
+            <span class="forms" lang="en">
+              {formsOf(locale, 'items', 3).map(({ name, current }) => (current ? <b aria-current="true">{name}</b> : <span>{name}</span>))}
             </span>
           </div>
         </li>
@@ -57,6 +57,9 @@ const text = readText(instance);
       ...formsOf(locale, message, value).map(({ name, current }) => {
         const shown = document.createElement(current ? 'b' : 'span');
         shown.textContent = name;
+        if (current) {
+          shown.ariaCurrent = 'true';
+        }
         return shown;
       }),
     );
@@ -360,7 +363,6 @@ const text = readText(instance);
     justify-content: space-between;
     gap: 0.1rem 1rem;
     font-size: 0.875rem;
-    color: #dbeafe;
   }
 
   .live .forms {
