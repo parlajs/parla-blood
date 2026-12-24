@@ -173,12 +173,18 @@ priv fn read_entry(catalogs: Vec<Texts>, key: str, format: Format) -> Entry fail
 priv fn read_text(source: str, format: Format, mut variables: Vec<Variable>, first: bool) -> Message fails { Error } {
     let message = parse(format, source)?
     for v in message.variables {
+        if !is_field_name(v.name) { fail Error { message: "$$${v.name} cannot name a field: use letters, digits and _, and no digit first" } }
         if !first && !has_variable(variables, v.name) {
             fail Error { message: "the text reads ${v.name}, which the first locale's does not" }
         }
         note_variable(mut variables, v.name, v.kind)?
     }
     message
+}
+
+priv fn is_field_name(name: str) -> bool {
+    for at in 0..name.len() { if !is_alphanumeric(name.byte(at)) && name.byte(at) != '_' { return false } }
+    !name.is_empty() && !is_digit(name.byte(0))
 }
 
 /// `out_of_stock` as `OutOfStock`.
@@ -221,9 +227,14 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     let variants: Vec<std.meta.Variant> = []
     let kinds: Vec<Vec<Field>> = []
     let arms: Vec<std.meta.MatchArm> = []
+    if catalogs[0].fields.is_empty() { fail refused("", "`${catalogs[0].key}` has no texts") }
     for f in catalogs[0].fields {
         let entry = read_entry(catalogs, f.name, format)?
         let name = variant_name(f.name)
+        if !is_field_name(name) { fail refused(f.name, "names no message: it needs a letter first") }
+        for at in 0..variants.len() {
+            if variants[at].name == name { fail refused(f.name, "is the message `$name`, as `${catalogs[0].fields[at].name}` is") }
+        }
         let fields: Vec<std.meta.Field> = []
         for v in entry.fields {
             let ty = match v.kind {
