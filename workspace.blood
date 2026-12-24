@@ -1,1 +1,1 @@
-Workspace { members: ["parla", "tools/cldr", "example", "conformance", "site/demo"], toolchain: "0.0.19" }
+Workspace { members: ["parla", "tools/cldr", "example", "conformance", "site/demo"], toolchain: "0.0.22" }
