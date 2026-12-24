@@ -1,0 +1,87 @@
+namespace parla
+
+/// How a locale writes dates.
+priv struct DateStyle {
+    /// As `date_patterns` lists them.
+    pub patterns: Vec<str>,
+    /// As `date_names` lists them.
+    pub names: str,
+}
+
+/// What the letters of a pattern stand for. `weekday` counts from Sunday.
+@derive(Copy) priv struct Moment { year: i64, month: u64, day: u64, weekday: u64, hour: u64, minute: u64, second: u64 }
+
+/// The names a pattern may write, each list split by `|`: `parts` are AM and PM, or each hour's.
+priv struct Names { months: str, days: str, parts: str }
+
+priv fn moment(date: std.time.Date, time: std.time.TimeOfDay) -> Moment {
+    Moment {
+        // The year before 1 is 1 BC, as `Intl` writes it.
+        year: if date.year > 0 { date.year.to_i64() } else { 1 - date.year.to_i64() }
+        month: date.month.to_u64(), day: date.day.to_u64()
+        // 1 January 1970 was a Thursday.
+        weekday: std.i64.rem_floor(std.time.days_from_civil(date) + 4, 7).to_u64()
+        hour: time.hour.to_u64(), minute: time.minute.to_u64(), second: time.second.to_u64()
+    }
+}
+
+/// Adds `moment` to `out` as `pattern`, one of CLDR's, says.
+priv fn push_pattern(mut out: str, pattern: str, moment: Moment, names: Names, zero: u64) {
+    let quoted = false
+    let at: u64 = 0
+    while at < pattern.len() {
+        let c = pattern.byte(at)
+        if c == '\'' {
+            let doubled = at + 1 < pattern.len() && pattern.byte(at + 1) == '\''
+            if doubled { out.push("'") } else { quoted = !quoted }
+            at += if doubled { 2 } else { 1 }
+            continue
+        }
+        let end = at + 1
+        if quoted || !is_letter(c) {
+            while end < pattern.len() && pattern.byte(end) != '\'' && (quoted || !is_letter(pattern.byte(end))) { end += 1 }
+            out.push(pattern[at..end])
+        } else {
+            while end < pattern.len() && pattern.byte(end) == c { end += 1 }
+            push_field(mut out, c, end - at, moment, names, zero)
+        }
+        at = end
+    }
+}
+
+priv fn push_field(mut out: str, letter: u8, width: u64, moment: Moment, names: Names, zero: u64) {
+    match letter {
+        'y' => push_padded(mut out, (if width == 2 { moment.year % 100 } else { moment.year }).to_u64(), width, zero),
+        'M' => if width > 2 { push_listed(mut out, names.months, moment.month - 1) } else { push_padded(mut out, moment.month, width, zero) },
+        'd' => push_padded(mut out, moment.day, width, zero),
+        'E' | 'c' => push_listed(mut out, names.days, moment.weekday),
+        'H' => push_padded(mut out, moment.hour, width, zero),
+        'h' => push_padded(mut out, if moment.hour % 12 == 0 { 12 } else { moment.hour % 12 }, width, zero),
+        'm' => push_padded(mut out, moment.minute, width, zero),
+        's' => push_padded(mut out, moment.second, width, zero),
+        'a' => push_listed(mut out, names.parts, moment.hour / 12),
+        _ => push_listed(mut out, names.parts, moment.hour),
+    }
+}
+
+priv fn push_padded(mut out: str, value: u64, width: u64, zero: u64) {
+    let digits = "$value"
+    for _ in digits.len()..width { push_digits(mut out, "0", zero) }
+    push_digits(mut out, digits, zero)
+}
+
+/// Adds the name at `index` of `names`.
+priv fn push_listed(mut out: str, names: str, index: u64) {
+    let left = index
+    let start: u64 = 0
+    for at in 0..names.len() {
+        if names.byte(at) != '|' { continue }
+        if left == 0 {
+            out.push(names[start..at])
+            return
+        }
+        left -= 1
+        start = at + 1
+    }
+    out.push(names[start..])
+}

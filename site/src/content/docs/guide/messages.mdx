@@ -54,6 +54,7 @@ pub enum Cart.Message {
 - A key `out_of_stock` becomes `OutOfStock`.
 - A variable is an `i64` where a text counts or formats it, and a `str` elsewhere. For a number that no text counts, write `{count, number}`.
 - A variable is an `f64` where a text asks for [decimals, a percentage or a currency](/reference/syntax/#decimals).
+- A date or a time is a [`std.time` type](/reference/syntax/#dates-and-times).
 - An `i64` prints as the locale writes it: `12,345` or `12.345`. So write a year or an id as `{year}`: as a number, 2026 would print `2,026`.
 
 ## A message is a value

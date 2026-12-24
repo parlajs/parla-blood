@@ -6,6 +6,7 @@ LocaleNotAnEnum: locale: is not an enum
 LocaleStruct: locales are the variants of an enum
 LocaleWithFields: Other: a locale has no fields
 NoCatalog: no field it, for the locale It
+NoDateStyle: due: it: $day is a date, and this text does not say how to write it
 NoDefault: hello: en: a text is a str with a default
 NoLocale: no field locale, whose type is the enum of locales
 NoSourceText: hello: it has a text, and en has none
@@ -17,7 +18,8 @@ NoText: hello: has no text in it
 NotACatalog: it: is neither the enum of locales nor a catalog
 NotAStruct: a namespace is a struct, and so is a catalog
 NotAText: hello: en: a text is a str with a default
+NotGregorian: due: fa: the calendar of fa is not supported yet
 PartialSource: en: the first locale has every text
 TwoKinds: whose: it: $who is read both as a string and as a number
 UnknownVariable: hello: it: the text reads nome, which the first locale's does not
-Unsupported: hello: en: ICU date is not supported yet, at 10
+Unsupported: hello: en: ICU duration is not supported yet, at 15

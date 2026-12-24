@@ -12,6 +12,12 @@ pub trait Runtime {
         prefix: str, suffix: str, minus_prefix: str, minus_suffix: str,
         first: u64, rest: u64, min_leading: u64, zero: u64, scale: u64, min: u64, max: u64,
     )
+    /// Adds `value` as `pattern` says, with the names its letters need.
+    fn push_date(mut out: str, value: std.time.Date, pattern: str, months: str, days: str, zero: u64)
+    fn push_time(mut out: str, value: std.time.TimeOfDay, pattern: str, parts: str, zero: u64)
+    // Blood's dates have no `Eq`.
+    fn same_date(a: std.time.Date, b: std.time.Date) -> bool
+    fn same_time(a: std.time.TimeOfDay, b: std.time.TimeOfDay) -> bool
 }
 
 /// How a locale writes an integer. Groups are sized from the right.
@@ -93,6 +99,22 @@ impl Runtime for () {
             }
         }
         out.push(if below { minus_suffix } else { suffix })
+    }
+
+    fn push_date(mut out: str, value: std.time.Date, pattern: str, months: str, days: str, zero: u64) {
+        let midnight = std.time.TimeOfDay { hour: 0, minute: 0, second: 0, nano: 0 }
+        push_pattern(mut out, pattern, moment(value, midnight), Names { months: months.clone(), days: days.clone(), parts: "" }, zero)
+    }
+
+    fn push_time(mut out: str, value: std.time.TimeOfDay, pattern: str, parts: str, zero: u64) {
+        let any = std.time.civil_from_days(0)
+        push_pattern(mut out, pattern, moment(any, value), Names { months: "", days: "", parts: parts.clone() }, zero)
+    }
+
+    fn same_date(a: std.time.Date, b: std.time.Date) -> bool { a.year == b.year && a.month == b.month && a.day == b.day }
+
+    fn same_time(a: std.time.TimeOfDay, b: std.time.TimeOfDay) -> bool {
+        a.hour == b.hour && a.minute == b.minute && a.second == b.second && a.nano == b.nano
     }
 }
 

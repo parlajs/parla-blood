@@ -104,7 +104,14 @@ priv fn icu_argument(mut p: IcuReader) -> Part fails { Error } {
         "number" => {
             let (kind, format) = icu_number(mut p)?
             note_variable(mut p.variables, name, .Some(kind))?
-            return Part.Variable { name, format }
+            return Part.Variable { name, format: match format { .Some(number) => .Some(Style.Number { format: number }), .None => .None } }
+        }
+        "date" | "time" => {
+            let length = length_named(icu_style(mut p) ?? "medium", type == "time")?
+            icu_expect(mut p, '}', "\"}\" after $type")?
+            let (kind, date, time): (Kind, Option<Length>, Option<Length>) = if type == "date" { (.Date, .Some(length), .None) } else { (.Time, .None, .Some(length)) }
+            note_variable(mut p.variables, name, .Some(kind))?
+            return Part.Variable { name, format: .Some(Style.Moment { date, time }) }
         }
         "plural" => .Cardinal,
         "selectordinal" => .Ordinal,
@@ -116,15 +123,20 @@ priv fn icu_argument(mut p: IcuReader) -> Part fails { Error } {
     icu_cases(mut p, name, by)?
 }
 
+/// What is between the last comma of an argument and its `}`.
+priv fn icu_style(mut p: IcuReader) -> Option<str> {
+    if icu_peek(p) != ',' { return .None }
+    p.at += 1
+    icu_space(mut p)
+    let start = p.at
+    while p.at < p.source.len() && icu_peek(p) != '}' { p.at += 1 }
+    .Some(p.source[start..p.at].trim())
+}
+
 /// The end of `{n, number}`, or of one with a style.
 priv fn icu_number(mut p: IcuReader) -> (Kind, Option<NumberFormat>) fails { Error } {
     let read: (Kind, Option<NumberFormat>) = (.Number, .None)
-    if icu_peek(p) == ',' {
-        p.at += 1
-        icu_space(mut p)
-        let start = p.at
-        while p.at < p.source.len() && icu_peek(p) != '}' { p.at += 1 }
-        let style = p.source[start..p.at].trim()
+    if icu_style(mut p) is .Some(style) {
         read = match style {
             "integer" => (.Integer, .None),
             "percent" => (.Decimal, .Some(number_format(.Percent, .None, .None)?)),

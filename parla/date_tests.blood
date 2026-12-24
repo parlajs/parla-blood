@@ -1,0 +1,22 @@
+namespace parla
+
+priv fn written(pattern: str) -> str fails { std.Malformed } {
+    let when = moment(std.time.date(2026, 2, 3)?, std.time.TimeOfDay { hour: 12, minute: 4, second: 5, nano: 0 })
+    let names = Names { months: "J|F", days: "Su|Mo|Tu", parts: "am|pm" }
+    let out = ""
+    push_pattern(mut out, pattern, when, names, '0')
+    out
+}
+
+test "keeps what a pattern quotes" {
+    assert written("d 'de' MMMM")? == "3 de F"
+    assert written("h 'o''clock' a")? == "12 o'clock pm"
+    assert written("''yy")? == "'26"
+    assert written("d. MM. y 'г'.")? == "3. 02. 2026 г."
+}
+
+test "tells two times apart to the nanosecond" {
+    let noon = std.time.TimeOfDay { hour: 12, minute: 0, second: 0, nano: 0 }
+    assert Runtime.same_time<()>(noon, noon)
+    assert !Runtime.same_time<()>(noon, std.time.TimeOfDay { hour: 12, minute: 0, second: 0, nano: 1 })
+}

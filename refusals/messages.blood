@@ -63,7 +63,7 @@ pub struct BrokenMf2En { hello: str = r"Hi {$name" }
 
 @derive(parla.Mf2) pub struct BrokenMf2 { locale: Locale, en: BrokenMf2En, it: Hello }
 
-pub struct UnsupportedEn { hello: str = "{day, date}" }
+pub struct UnsupportedEn { hello: str = "{left, duration}" }
 
 @derive(parla.Icu) pub struct Unsupported { locale: Locale, en: UnsupportedEn, it: Hello }
 
@@ -84,3 +84,13 @@ pub struct NoSuchPluralsTlh { count: str = "{n, plural, one {1} other {2}}" }
 pub struct NoSuchCurrencyEn { price: str = "{n, number, ::currency/EURO}" }
 
 @derive(parla.Icu) pub struct NoSuchCurrency { locale: Locale, en: NoSuchCurrencyEn, @parla.Icu(partial: true) it: Empty }
+
+pub struct NoDateStyleEn { due: str = "{day, date}" }
+
+pub struct NoDateStyleIt { due: str = "{day}" }
+
+@derive(parla.Icu) pub struct NoDateStyle { locale: Locale, en: NoDateStyleEn, it: NoDateStyleIt }
+
+@derive(Copy, parla.Locale) pub enum Calendars { En, Fa }
+
+@derive(parla.Icu) pub struct NotGregorian { locale: Calendars, en: NoDateStyleEn, fa: NoDateStyleEn }

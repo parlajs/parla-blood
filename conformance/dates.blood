@@ -1,0 +1,34 @@
+namespace parla.conformance.dates
+
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, EnGb, EnCa, It, De, Fr, Es, EsMx, Pt, Ja, Zh, ZhTw, ZhHk, Ko, Ru, Uk, Bg, Be, Pl, Cs, Fi, Sv, Hu, Tr, Ar, ArEg, He, Hi, Bn, Mr, Ne, My, Ak, Haw, Vi, Eu, Lv, Lt, As, Ks, PaPk, SrMe }
+
+pub struct IcuTexts {
+    pub full: str = "{d, date, full}",
+    pub long: str = "{d, date, long}",
+    pub medium: str = "{d, date, medium}",
+    pub short: str = "{d, date, short}",
+    pub clock: str = "{t, time}",
+    pub clock_short: str = "{t, time, short}",
+    pub both: str = "{when, date, long} ({when, time, short})",
+}
+
+@derive(parla.Icu) pub struct Icu {
+    locale: Locale,
+    en: IcuTexts, en_gb: IcuTexts, en_ca: IcuTexts, it: IcuTexts, de: IcuTexts, fr: IcuTexts, es: IcuTexts, es_mx: IcuTexts, pt: IcuTexts, ja: IcuTexts, zh: IcuTexts, zh_tw: IcuTexts, zh_hk: IcuTexts, ko: IcuTexts, ru: IcuTexts, uk: IcuTexts, bg: IcuTexts, be: IcuTexts, pl: IcuTexts, cs: IcuTexts, fi: IcuTexts, sv: IcuTexts, hu: IcuTexts, tr: IcuTexts, ar: IcuTexts, ar_eg: IcuTexts, he: IcuTexts, hi: IcuTexts, bn: IcuTexts, mr: IcuTexts, ne: IcuTexts, my: IcuTexts, ak: IcuTexts, haw: IcuTexts, vi: IcuTexts, eu: IcuTexts, lv: IcuTexts, lt: IcuTexts, as: IcuTexts, ks: IcuTexts, pa_pk: IcuTexts, sr_me: IcuTexts,
+}
+
+pub struct Mf2Texts {
+    pub day: str = r"{$d :date}",
+    pub long_day: str = r"{$d :date length=long}",
+    pub clock: str = r"{$t :time}",
+    pub clock_medium: str = r"{$t :time style=medium}",
+    pub when: str = r"{$when :datetime}",
+    pub full: str = r"{$when :datetime dateStyle=full}",
+    pub long: str = r"{$when :datetime dateLength=long timeStyle=medium}",
+    pub short: str = r".input {$when :datetime dateStyle=short} {{{$when}}}",
+}
+
+@derive(parla.Mf2) pub struct Mf2 {
+    locale: Locale,
+    en: Mf2Texts, en_gb: Mf2Texts, en_ca: Mf2Texts, it: Mf2Texts, de: Mf2Texts, fr: Mf2Texts, es: Mf2Texts, es_mx: Mf2Texts, pt: Mf2Texts, ja: Mf2Texts, zh: Mf2Texts, zh_tw: Mf2Texts, zh_hk: Mf2Texts, ko: Mf2Texts, ru: Mf2Texts, uk: Mf2Texts, bg: Mf2Texts, be: Mf2Texts, pl: Mf2Texts, cs: Mf2Texts, fi: Mf2Texts, sv: Mf2Texts, hu: Mf2Texts, tr: Mf2Texts, ar: Mf2Texts, ar_eg: Mf2Texts, he: Mf2Texts, hi: Mf2Texts, bn: Mf2Texts, mr: Mf2Texts, ne: Mf2Texts, my: Mf2Texts, ak: Mf2Texts, haw: Mf2Texts, vi: Mf2Texts, eu: Mf2Texts, lv: Mf2Texts, lt: Mf2Texts, as: Mf2Texts, ks: Mf2Texts, pa_pk: Mf2Texts, sr_me: Mf2Texts,
+}

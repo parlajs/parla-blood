@@ -69,15 +69,17 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 
 | Read                                         | Refused, for now                  |
 | -------------------------------------------- | --------------------------------- |
-| Text and variables                           | Dates, times, units               |
+| Text and variables                           | Units                             |
 | `select`                                     | Markup                            |
 | Cardinal, ordinal and exact plurals          | `offset`                          |
 | Integers (`i64`), grouped as the locale does | Plurals of decimals               |
 | Decimals, percentages, currencies (`f64`)    | Other number options              |
-| Each locale's own digits, as Persian's ۱۲۳   |                                   |
+| Each locale's own digits, as Persian's ۱۲۳   | Calendars but the Gregorian       |
+| Dates and times, in four lengths             | Zone names, date skeletons        |
 
 - A field is an `i64` where a text counts or formats it, as `{n, number}` does, and a `str` elsewhere.
 - It is an `f64` where a text asks for decimals: `{weight, number, ::.00}`, `{done, number, percent}`, `{price, number, ::currency/EUR}`, or MF2's `{$price :currency currency=EUR}`.
+- A date is a `std.time.Date`, a time a `std.time.TimeOfDay`, and both a `std.time.DateTime`: `{day, date, long}`, `{at, time, short}`, or MF2's `{$when :datetime}`. The app picks the time zone.
 - A namespace holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
 - An `i64` is always grouped: write a year or an id as `{year}`, which is a `str`.
 - It runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.
@@ -92,4 +94,4 @@ blood run example.main -- it   # prints the example in Italian
 pnpm install && pnpm site:dev  # the docs, with Node
 ```
 
-Plural rules and number formats are Unicode's, under [its license](UNICODE-LICENSE.txt).
+Plural rules, number and date formats are Unicode's, under [its license](UNICODE-LICENSE.txt).
