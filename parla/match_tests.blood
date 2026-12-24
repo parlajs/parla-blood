@@ -1,0 +1,39 @@
+namespace parla
+
+@derive(Copy, Eq, Locale) priv enum Shop { En, It, PtBr, ZhHant, Zh, Ar, EnGb, EnUs, Uz, UzArab, He }
+
+test "a tag is read in any case" {
+    assert Shop.from_tag("pt-BR") == .Some(.PtBr)
+    assert Shop.from_tag("PT_br") == .Some(.PtBr)
+    assert Shop.from_tag("zh-hant") == .Some(.ZhHant)
+    assert Shop.from_tag("pt") == .None
+    assert Shop.from_tag("") == .None
+    assert Shop.PtBr.tag() == "pt-BR"
+}
+
+test "the closest locale to a tag" {
+    assert Shop.matching("pt-PT") == .Some(.PtBr)
+    assert Shop.matching("en-AU") == .Some(.En)
+    assert Shop.matching("en-US") == .Some(.EnUs)
+    assert Shop.matching("en-GB-oxendict") == .Some(.EnGb)
+    assert Shop.matching("zh-TW") == .Some(.ZhHant)
+    assert Shop.matching("zh-AU") == .Some(.ZhHant)
+    assert Shop.matching("zh-Hans-TW") == .Some(.Zh)
+    assert Shop.matching("uz-AF") == .Some(.UzArab)
+    assert Shop.matching("iw_IL") == .Some(.He)
+    assert Shop.matching("de") == .None
+}
+
+test "the closest locale to a header" {
+    assert Shop.matching("fr-CH, fr;q=0.9, it;q=0.8, en;q=0.7, *;q=0.5") == .Some(.It)
+    assert Shop.matching("en;q=0.1,ar;q=0.5") == .Some(.Ar)
+    assert Shop.matching("it;q=0, en;q=1.5, ar ; q = 0.001") == .Some(.Ar)
+    assert Shop.matching("de, *;q=0.5") == .None
+    assert Shop.matching("") == .None
+}
+
+test "the direction of a locale's script" {
+    assert Shop.Ar.text_direction() == "rtl"
+    assert Shop.UzArab.text_direction() == "rtl"
+    assert Shop.Uz.text_direction() == "ltr"
+}

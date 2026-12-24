@@ -22,3 +22,38 @@ priv fn scripts(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
     }
     out.push("        _ => .None,\n    }\n}\n")
 }
+
+/// Writes `likely_subtags`, for the languages with CLDR data and those a script says run right to left.
+priv fn likely(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
+    let folder = "$root/cldr-numbers-full/main"
+    let entries = std.sys.Fs.list(folder) catch { _ => fail Error { message: "$folder cannot be read" } }
+    let languages: Set<str> = Set.new()
+    for entry in entries { languages.insert(entry.name.split("-")[0].clone()) }
+    let document = read("$root/cldr-core/supplemental/likelySubtags.json")?
+    let all = field(field(document, "supplemental")?, "likelySubtags")?
+    out.push("\n/// A language's usual script and region, then the region of its other scripts and the script of its other regions.\n")
+    if all is .Object { keys, values } {
+        let usual: Map<str, str> = Map.new()
+        let rest: Map<str, str> = Map.new()
+        for i in 0..keys.len() {
+            let key = keys[i].split("-")
+            let full = (values[i].as_str() ?? "").split("-")
+            if full.len() != 3 || key[0] == "und" { continue }
+            if key.len() == 1 {
+                if languages.contains(key[0]) || is_right_to_left(full[1]) { usual.insert(key[0].clone(), "${full[1]} ${full[2]}") }
+            } else if key.len() == 2 {
+                let other = if key[1].len() == 4 { full[2].clone() } else { full[1].clone() }
+                rest.insert(key[0].clone(), "${rest.get_cloned(key[0]) ?? ""} ${key[1]}=$other")
+            }
+        }
+        let names = usual.keys()
+        names.sort()
+        let groups: Vec<Group> = []
+        for name in names { add(mut groups, name, std.text.ascii_lower_str("${usual.get_cloned(name) ?? ""}${rest.get_cloned(name) ?? ""}")) }
+        push_match("likely_subtags", groups, mut out)
+    }
+}
+
+priv fn is_right_to_left(script: str) -> bool {
+    match script { "Adlm" | "Arab" | "Aran" | "Hebr" | "Mand" | "Nkoo" | "Rohg" | "Samr" | "Syrc" | "Thaa" | "Yezi" => true, _ => false }
+}

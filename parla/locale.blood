@@ -7,11 +7,15 @@ namespace parla
 }
 
 /// The BCP 47 tags of an enum of locales: `PtBr` is `pt-BR`.
-@deriver(parla.derive_locale, attrs: LocaleOptions)
+@deriver(parla.derive_locale, attrs: LocaleOptions, uses: [plain, closest])
 pub trait Locale {
     fn tag(locale: Self) -> str
-    /// The locale whose tag is exactly `tag`.
+    /// The locale with that tag, in any case.
     fn from_tag(tag: str) -> Option<Self>
+    /// The closest locale to a tag, or to an `Accept-Language` header, if one has a language it wants.
+    fn matching(wanted: str) -> Option<Self>
+    /// `ltr` or `rtl`, for the `dir` of a page.
+    fn text_direction(locale: Self) -> str
 }
 
 priv fn derive_locale(s: std.meta.Schema) -> std.meta.DerivePlan {
@@ -31,25 +35,52 @@ priv fn plan_locale(s: std.meta.Schema) -> std.meta.DerivePlan fails { std.meta.
     let target = s.target
     let tags: Vec<std.meta.MatchArm> = []
     let locales: Vec<std.meta.MatchArm> = []
+    let by_index: Vec<std.meta.MatchArm> = []
+    let directions: Vec<std.meta.MatchArm> = []
+    let known: Vec<str> = []
+    let likely: Vec<str> = []
     for v in variants {
         if !v.fields.is_empty() { fail refused(v.name, "a locale has no fields") }
         let name = v.name
         let pat = std.meta.push_pat(mut b, std.meta.PatNode.Variant { ty: target, variant: name.clone(), fields: [] })
         let tag = std.meta.str_lit(mut b, locale_tag(name))
         tags.push(std.meta.arm(mut b, pat, tag))
-        let text = std.meta.str_pat(mut b, locale_tag(name))
+        let own = plain(locale_tag(name))
+        let text = std.meta.str_pat(mut b, own)
         let locale = quote { std.Option.Some { value: $target.$name {} } }
         locales.push(std.meta.arm(mut b, text, locale))
+        let index = std.meta.push_pat(mut b, std.meta.PatNode.U64 { value: known.len() })
+        let locale = quote { std.Option.Some { value: $target.$name {} } }
+        by_index.push(std.meta.arm(mut b, index, locale))
+        let line = likely_line(own)
+        let direction = std.meta.str_lit(mut b, if is_right_to_left(full_subtags(own, line).script) { "rtl" } else { "ltr" })
+        let pat = std.meta.push_pat(mut b, std.meta.PatNode.Variant { ty: target, variant: name.clone(), fields: [] })
+        directions.push(std.meta.arm(mut b, pat, direction))
+        if !line.is_empty() && !likely.contains(line) { likely.push(line) }
+        known.push(own)
     }
     let rest = std.meta.wild_pat(mut b)
     let none = quote { std.Option.None }
     locales.push(std.meta.arm(mut b, rest, none))
+    let rest = std.meta.wild_pat(mut b)
+    let none = quote { std.Option.None }
+    by_index.push(std.meta.arm(mut b, rest, none))
     let locale = std.meta.param(mut b, 0u32)
-    let tag = std.meta.param(mut b, 0u32)
     let tag_body = std.meta.match_expr(mut b, locale, tags)
-    let from_tag_body = std.meta.match_expr(mut b, tag, locales)
+    let locale = std.meta.param(mut b, 0u32)
+    let direction_body = std.meta.match_expr(mut b, locale, directions)
+    let tag = std.meta.param(mut b, 0u32)
+    let own = std.meta.fn_call(mut b, std.meta.declared_use(s, "parla.plain")?, [std.meta.read_arg(tag)])
+    let from_tag_body = std.meta.match_expr(mut b, own, locales)
+    let wanted = std.meta.param(mut b, 0u32)
+    let known_text = std.meta.str_lit(mut b, std.text.join(known, " "))
+    let likely_text = std.meta.str_lit(mut b, std.text.join(likely, "\n"))
+    let index = std.meta.fn_call(mut b, std.meta.declared_use(s, "parla.closest")?, [std.meta.read_arg(wanted), std.meta.read_arg(known_text), std.meta.read_arg(likely_text)])
+    let matching_body = std.meta.match_expr(mut b, index, by_index)
     std.meta.emit(b, [
         std.meta.ImplFn { name: "tag", overflow: std.meta.OverflowMode.Default, body: tag_body },
         std.meta.ImplFn { name: "from_tag", overflow: std.meta.OverflowMode.Default, body: from_tag_body },
+        std.meta.ImplFn { name: "matching", overflow: std.meta.OverflowMode.Default, body: matching_body },
+        std.meta.ImplFn { name: "text_direction", overflow: std.meta.OverflowMode.Default, body: direction_body },
     ])
 }
