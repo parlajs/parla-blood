@@ -124,7 +124,7 @@ priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fa
     let catalogs: Vec<Texts> = []
     for v in variants {
         let key = locale_key(v.name)
-        let .Some(f) = find_field(fields, key) else { fail refused("", "no field $key, for the locale ${v.name}") }
+        let .Some(f) = find_field(fields, key) else { fail refused("", "no field `$key`, for the locale `${v.name}`") }
         let tag = locale_tag(v.name)
         let wider = parents_in(tags, tag)
         // What a region lacks, its language has.
@@ -137,7 +137,7 @@ priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fa
     }
     for catalog in catalogs {
         for f in catalog.fields {
-            if find_field(catalogs[0].fields, f.name) is .None { fail refused(f.name, "${catalog.key} has a text, and ${catalogs[0].key} has none") }
+            if find_field(catalogs[0].fields, f.name) is .None { fail refused(f.name, "`${catalog.key}` has a text, and `${catalogs[0].key}` has none") }
         }
     }
     catalogs
@@ -152,7 +152,7 @@ priv fn read_entry(catalogs: Vec<Texts>, key: str, format: Format) -> Entry fail
     for at in 0..catalogs.len() {
         let catalog = catalogs[at]
         let .Some(f) = find_field(catalog.fields, key) else {
-            if !catalog.partial { fail refused(key, "has no text in ${catalog.key}") }
+            if !catalog.partial { fail refused(key, "has no text in `${catalog.key}`") }
             entry.messages.push(.None)
             continue
         }
@@ -267,11 +267,11 @@ priv fn write_entry(mut w: Writer, catalogs: Vec<Texts>, entry: Entry, locale: s
     for i in 0..catalogs.len() {
         let from = i
         for wider in catalogs[i].wider { if entry.messages[from].is_none() { from = wider } }
-        let .Some(message) = entry.messages[from] else { fail refused(entry.key, "has no text in ${catalogs[0].key}") }
+        let .Some(message) = entry.messages[from] else { fail refused(entry.key, "has no text in `${catalogs[0].key}`") }
         let scope = Scope { page: catalogs[i].tag.clone(), language: catalogs[from].tag.clone(), fields: entry.fields.clone() }
         let body = try { write_message(mut w, scope, message.parts)? } catch {
             Error { message: why } => {
-                let borrowed = if from == i { "" } else { ", with the text of ${catalogs[from].key}" }
+                let borrowed = if from == i { "" } else { ", with the text of `${catalogs[from].key}`" }
                 fail refused(entry.key, "${catalogs[i].key}$borrowed: $why")
             }
         }

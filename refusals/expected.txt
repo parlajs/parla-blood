@@ -1,20 +1,20 @@
-BorrowedText: count: tlh, with the text of en: CLDR has no numbers for tlh
+BorrowedText: count: tlh, with the text of `en`: CLDR has no numbers for tlh
 BrokenIcu: hello: en: ICU needs "}" or "," after {name, at 8
 BrokenMf2: hello: en: MF2 "}" is missing, at 9
 IntegerAndDecimal: left: it: $n is read both as an integer and as a decimal
 LocaleNotAnEnum: locale: is not an enum
 LocaleStruct: locales are the variants of an enum
 LocaleWithFields: Other: a locale has no fields
-NoCatalog: no field it, for the locale It
+NoCatalog: no field `it`, for the locale `It`
 NoDateStyle: due: it: $day is a date, and this text does not say how to write it
 NoDefault: hello: en: a text is a str with a default
 NoLocale: no field locale, whose type is the enum of locales
-NoSourceText: hello: it has a text, and en has none
+NoSourceText: hello: `it` has a text, and `en` has none
 NoSuchCurrency: price: en: "EURO" is no currency in use
 NoSuchLocale: fr: is no locale
 NoSuchNumbers: count: tlh: CLDR has no numbers for tlh
 NoSuchPlurals: count: tlh: CLDR has no cardinal plurals for tlh
-NoText: hello: has no text in it
+NoText: hello: has no text in `it`
 NotACatalog: it: is neither the enum of locales nor a catalog
 NotAStruct: a namespace is a struct, and so is a catalog
 NotAText: hello: en: a text is a str with a default
