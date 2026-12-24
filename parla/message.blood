@@ -3,7 +3,11 @@ namespace parla
 /// Why a text cannot be compiled, for the person who writes it.
 priv struct Error { pub message: str }
 
-@derive(Copy, Eq) priv enum Kind { Integer, Text }
+/// `Number` is an integer unless another text needs a decimal.
+@derive(Copy, Eq) priv enum Kind { Number, Integer, Decimal, Text }
+
+/// How a decimal is written: at least `min` digits after the point, and at most `max`.
+@derive(Copy) priv struct NumberFormat { pub percent: bool, pub min: u64, pub max: u64 }
 
 /// What picks a variant: the variable's own value, or its plural category.
 @derive(Copy, Eq) priv enum Matcher { Cardinal, Ordinal, Exact, Text }
@@ -18,7 +22,8 @@ priv struct Variant {
 
 priv enum Part {
     Text { value: str },
-    Variable { name: str },
+    /// `format` is `.None` where the text asks for none.
+    Variable { name: str, format: Option<NumberFormat> },
     /// The variants go from the best match to the one that takes anything.
     Choice { selectors: Vec<Selector>, variants: Vec<Variant> },
 }
@@ -36,13 +41,28 @@ priv fn kind_of(by: Matcher) -> Kind {
 priv fn note_variable(mut variables: Vec<Variable>, name: str, kind: Option<Kind>) fails { Error } {
     for known in mut variables {
         if known.name != name { continue }
-        if known.kind is .None { known.kind = kind }
-        else if kind is .Some(wanted) && known.kind != .Some(wanted) {
-            fail Error { message: "$$$name is read both as a string and as a number" }
+        let .Some(wanted) = kind else { return }
+        let before = known.kind ?? wanted
+        if before != wanted {
+            if before == .Text || wanted == .Text { fail Error { message: "$$$name is read both as a string and as a number" } }
+            if before != .Number && wanted != .Number { fail Error { message: "$$$name is read both as an integer and as a decimal" } }
         }
+        known.kind = .Some(if before == .Number { wanted } else { before })
         return
     }
     variables.push(Variable { name: name.clone(), kind })
+}
+
+/// The most digits `Intl` writes after the point.
+priv const MAX_FRACTION: u64 = 100
+
+/// `Intl` writes up to 3 digits where a text does not say, and none in a percentage.
+priv fn number_format(percent: bool, min: Option<u64>, max: Option<u64>) -> NumberFormat fails { Error } {
+    let least = min ?? 0
+    let most = max ?? std.num.max(least, if percent { 0 } else { 3 })
+    if most > MAX_FRACTION { fail Error { message: "a number has at most $MAX_FRACTION digits after the point" } }
+    if least > most { fail Error { message: "a number cannot have at least $least digits after the point and at most $most" } }
+    NumberFormat { percent, min: least, max: most }
 }
 
 priv fn is_category(key: str) -> bool {

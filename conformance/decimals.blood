@@ -1,0 +1,37 @@
+namespace parla.conformance.decimals
+
+/// Two locales, where JavaScript has them, of each way to write a decimal.
+@derive(Copy, Eq, parla.Locale) pub enum Locale { Ak, Asa, Af, Agq, Am, Ar, ArDz, ArLy, Brx, EnIn, Ast, Bas, Be, Ce, Cv, Ee, Eu, Fi, Ga, Gsw, Qu, Hy, Ka, Kk, KkArab, Ku, KuLatnIq, Ky, Lo, Lv, Oc, Os, Ru, Sah, Smn, So, Syr, Tk, To, Uz, UzCyrl, Yue, YueHantCn, YueHans, En, It, Es, Te, PtPt }
+
+pub struct AmountsTexts {
+    pub fixed: str = "{n, number, ::.00}",
+    pub percent: str = "{n, number, percent}",
+}
+
+@derive(parla.Icu) pub struct Amounts {
+    locale: Locale,
+    ak: AmountsTexts, asa: AmountsTexts, af: AmountsTexts, agq: AmountsTexts, am: AmountsTexts, ar: AmountsTexts, ar_dz: AmountsTexts, ar_ly: AmountsTexts, brx: AmountsTexts, en_in: AmountsTexts, ast: AmountsTexts, bas: AmountsTexts, be: AmountsTexts, ce: AmountsTexts, cv: AmountsTexts, ee: AmountsTexts, eu: AmountsTexts, fi: AmountsTexts, ga: AmountsTexts, gsw: AmountsTexts, qu: AmountsTexts, hy: AmountsTexts, ka: AmountsTexts, kk: AmountsTexts, kk_arab: AmountsTexts, ku: AmountsTexts, ku_latn_iq: AmountsTexts, ky: AmountsTexts, lo: AmountsTexts, lv: AmountsTexts, oc: AmountsTexts, os: AmountsTexts, ru: AmountsTexts, sah: AmountsTexts, smn: AmountsTexts, so: AmountsTexts, syr: AmountsTexts, tk: AmountsTexts, to: AmountsTexts, uz: AmountsTexts, uz_cyrl: AmountsTexts, yue: AmountsTexts, yue_hant_cn: AmountsTexts, yue_hans: AmountsTexts, en: AmountsTexts, it: AmountsTexts, es: AmountsTexts, te: AmountsTexts, pt_pt: AmountsTexts,
+}
+
+@derive(Copy, Eq, parla.Locale) pub enum Few { En, It, Tr, ArDz }
+
+pub struct IcuTexts {
+    pub fixed: str = "{n, number, ::.00}",
+    pub up_to: str = "{n, number, ::.0##}",
+    pub whole: str = "{n, number, ::.}",
+    pub percent: str = "{n, number, percent}",
+    pub precise: str = "{n, number, ::percent .0#}",
+    pub both: str = "{n, number} is {n, number, ::%}",
+}
+
+@derive(parla.Icu) pub struct Icu { locale: Few, en: IcuTexts, it: IcuTexts, tr: IcuTexts, ar_dz: IcuTexts }
+
+pub struct Mf2Texts {
+    pub fixed: str = r"{$n :number minimumFractionDigits=2 maximumFractionDigits=2}",
+    pub at_least: str = r"{$n :number minimumFractionDigits=4}",
+    pub at_most: str = r".local $x = {$n :number maximumFractionDigits=|1|} {{{$x} {$x :number} {$n}}}",
+    pub percent: str = r"{$n :percent}",
+    pub precise: str = r".input {$n :percent maximumFractionDigits=1} {{{$n}}}",
+}
+
+@derive(parla.Mf2) pub struct Mf2 { locale: Few, en: Mf2Texts, it: Mf2Texts, tr: Mf2Texts, ar_dz: Mf2Texts }

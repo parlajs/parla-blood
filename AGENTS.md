@@ -20,7 +20,7 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
   `blood run parla.cldr.main -- <clone>/cldr-json parla/cldr_data.blood`.
 - **Nothing is dropped silently**: what a deriver cannot compile it refuses, naming the key and the locale.
   A new refusal goes in `refusals/`: `./refusals/check.sh --write` writes the errors, so read the diff.
-- **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1 and `Intl` with ICU 78.3: an expectation changes only for what those print.
+- **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1, `intl-messageformat` 12.2 and `Intl` with ICU 78.3: an expectation changes only for what those print.
 - **A namespace is Parla's**: a catalog per locale with the same keys, and types that come from the texts. A catalog is a struct whose defaults are the texts, as a macro sees those and cannot read a file.
 - **The generated enum is `{T}.Message`**: Blood cannot name an output by an attribute yet.
 - **Blood caps a derive**: 64 MiB, 50 million steps, and the size of what it writes, whatever `@budget` says. In `parla/`, keep what runs per text small: a plural rule is a call, not its conditions.

@@ -101,6 +101,57 @@ sl	latn	.	−	3	3	2
 tok	latn	\u{a0}	-	2	2	1
 """
 
+/// Decimal point, NaN, and a percentage's prefix, suffix, first group and other groups, after the
+/// locales. A locale that writes as its parent is left out.
+priv const DECIMALS: str = """
+aa ab ak an ann apc arn asa ba bal bem bew bez bgc bho blt bm bn bo bqi bss byn cad cch ccp ceb cgg cho chr cic co cop csw cu cy dav de-CH de-LI dje doi dv ebu en es-419 es-BR es-BZ es-CU es-DO es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-SV es-US ff-Adlm fil frr gaa gd gez gn guz gv ha ha-Arab-SD haw he hnj ig ii io it-CH iu ja jbo jmc kaa kaj kam kcg kde kek ken khq ki kln km kn ko kok kpe ks-Deva ksb ku-Arab kw kxv la lag lg lkt ltg luo luy lzz mai mas mdf mer mfe mg mgo mhn mi mic ml mn mn-Mong-MN mni moh mr ms mt mus mww myv naq nd nqo nso nus nv ny nyn oka om or osa pap pcm pi pis quc raj rhg rhg-Rohg-BD rif rof rwk saq sat sbp sd-Deva ses sgs shn si sid skr sma smj sms sn ssy st suz sw ta-MY ta-SG te teo th ti tig tn tpi trv trw twq tyv ug und ur vai vo vun wa wal wbp xh xog yi yo za zh zh-Hans-HK zh-Hans-MO zh-Hans-MY zh-Hans-SG zu	.	NaN		%	3	3
+af agq az bg bs dyo el en-BE en-CZ en-EE en-ES en-FR en-GE en-HU en-ID en-IT en-LT en-LV en-NL en-PL en-PT en-RO en-SI en-SK en-UA en-ZA eo es-AR es-BO es-CL es-CO es-CR es-EC es-PY es-UY es-VE et ewo ff ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL fr-CH fur fy hu ia id ie is it jgo jv kab kea kgp kkj ksf lij lld lmo ln lu mgh ms-Arab-BN ms-BN ms-ID mua nl nmg nnh nr pl pms prg pt rm rw sc scn seh sg shi sq sr sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn-BA sr-Latn-ME sr-Latn-XK ss su sw-CD szl tg tok ts tzm uk ve vec vi vmw wae wo yav yrl	,	NaN		%	3	3
+am	.	በቁጥር\u{a0}ሊገለጽ\u{a0}የማይችል		%	3	3
+ar	.	ليس\u{a0}رقمًا		\u{200e}%\u{200e}	3	3
+ar-BH ar-DJ ar-EG ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-YE	٫	ليس\u{a0}رقمًا		٪\u{61c}	3	3
+ar-DZ ar-LY ar-MA ar-TN	,	ليس\u{a0}رقمًا		\u{200e}%\u{200e}	3	3
+as brx en-IN gu hi ne pa sa ta xnr	.	NaN		%	3	2
+ast	,	ND		%	3	3
+az-Arab bgn ks lrc mzn pa-Arab ps uz-Arab	٫	NaN		٪	3	3
+bas be br bua ca ca-ES-valencia cs da de dsb dua en-AT en-DE en-DK en-FI en-NO en-SE es fo fr gl hr hsb ht kl ksh lb lt mk nb nds nn no qu-BO rn ro se sk sl sv tt zgh	,	NaN		\u{a0}%	3	3
+blo	,	NaN	%\u{a0}		0	0
+ce	.	Терхьаш\u{a0}дац		\u{a0}%	3	3
+ckb	٫	NaN		\u{a0}٪	3	3
+cv	,	хисеп\u{a0}мар		\u{a0}%	3	3
+dz	.	ཨང་མད		\u{a0}%	3	2
+ee	.	mnn		%	3	3
+eu	,	NaN	%\u{a0}		3	3
+fa	٫	ناعدد		٪	3	3
+fi	,	epäluku		\u{a0}%	3	3
+ga	.	Nuimh		%	3	3
+gsw qu	.	NaN		\u{a0}%	3	3
+hy	,	ՈչԹ		%	3	3
+ka	,	არ\u{a0}არის\u{a0}რიცხვი		%	3	3
+kk	,	сан\u{a0}емес		%	3	3
+kk-Arab	.	سان\u{a0}ەمەس		%	3	3
+ku ku-Latn-IQ ku-Latn-SY tr	,	NaN	%		3	3
+ky	,	сан\u{a0}эмес		%	3	3
+lo	,	ບໍ່\u{200b}ແມ່ນ\u{200b}ໂຕ\u{200b}ເລກ		%	3	3
+lv	,	NS		%	3	3
+my	.	ဂဏန်းမဟုတ်သော		%	3	3
+oc	,	NaN		\u{202f}%	3	3
+os	,	НН		%	3	3
+ru	,	не\u{a0}число		\u{a0}%	3	3
+sah	,	чыыһыла\u{a0}буотах		%	3	3
+sd	.	NaN		٪\u{61c}	3	3
+sdh	٫	NaN		٪\u{61c}	3	3
+smn	,	epiloho		\u{a0}%	3	3
+so	.	MaL		%	3	3
+syr	.	ܠܝܬ\u{a0}ܡܢܝܢܐ		%	3	3
+tk	,	san\u{a0}däl		\u{a0}%	3	3
+to	.	TF		%	3	3
+ur-IN	٫	NaN		%	3	3
+uz	,	son\u{a0}emas		%	3	3
+uz-Cyrl	,	ҳақиқий\u{a0}сон\u{a0}эмас		%	3	3
+yue yue-Hant-CN yue-Hant-MO zh-Hant	.	非數值		%	3	3
+yue-Hans	.	非数值		%	3	3
+"""
+
 /// The category of an integer without its sign, as its `category_index`.
 pub fn plural_category(rules: u64, n: u64) -> u64 {
     match rules {

@@ -12,8 +12,12 @@ priv fn refuses(format: Format, source: str, reason: str) needs { std.test.Asser
 }
 
 test "refuses the ICU it cannot compile" {
-    refuses(.Icu, "{n, number, ::percent}", "not supported yet")
-    refuses(.Icu, "{n, number, percent}", "not supported yet")
+    refuses(.Icu, "{n, number, 0.00}", "the number style \"0.00\" is not supported yet")
+    refuses(.Icu, "{n, number, ::}", "not supported yet")
+    refuses(.Icu, "{n, number, ::currency/EUR}", "not supported yet")
+    refuses(.Icu, "{n, number, ::.00*}", "not supported yet")
+    refuses(.Icu, "{n, number, ::.00 .0}", "not supported yet")
+    refuses(.Icu, "{n, number, ::percent scale/100}", "not supported yet")
     refuses(.Icu, "{d, date}", "not supported yet")
     refuses(.Icu, "<b>x</b>", "tags are not supported yet")
     refuses(.Icu, "{n, plural, offset:1 other {#}}", "not supported yet")
@@ -29,6 +33,8 @@ test "refuses broken ICU" {
     refuses(.Icu, "{n, plural, =x {#} other {#}}", "matches no integer")
     refuses(.Icu, "{n, select, a {1} a {2} other {3}}", "twice")
     refuses(.Icu, "{n, select, a {1} other {{n, number}}}", "both as a string and as a number")
+    refuses(.Icu, "{n, plural, other {{n, number, ::.0}}}", "both as an integer and as a decimal")
+    refuses(.Icu, "{n, number, percent}{n, number, integer}", "both as an integer and as a decimal")
 }
 
 test "a plural matches a negative number" {
@@ -46,6 +52,8 @@ test "refuses the MF2 it cannot compile" {
     refuses(.Mf2, "{$$d :datetime}", ":datetime is not supported yet")
     refuses(.Mf2, "{$$n :number style=percent}", "option style of :number is not supported yet")
     refuses(.Mf2, "{$$n :integer minimumFractionDigits=1}", "not supported yet")
+    refuses(.Mf2, "{$$n :percent select=exact}", "option select of :percent is not supported yet")
+    refuses(.Mf2, ".input {$$n :number minimumFractionDigits=1} {{{$$n :percent}}}", "has number options already")
     refuses(.Mf2, "{#b}x{/b}", "markup is not supported yet")
 }
 
@@ -61,4 +69,19 @@ test "refuses broken MF2" {
     refuses(.Mf2, ".input {$$n :integer} .match $$n * * {{x}}", "more keys")
     refuses(.Mf2, ".input {$$n :integer} .match $$n 1 {{x}} 1 {{y}} * {{z}}", "the same keys")
     refuses(.Mf2, ".input {$$n :integer} .match $$n 1.5 {{x}} * {{z}}", "matches no integer")
+    refuses(.Mf2, ".input {$$n :percent} .match $$n 1 {{x}} * {{z}}", "both as an integer and as a decimal")
+    refuses(.Mf2, "{$$n :number maximumFractionDigits=x}", "takes a whole number")
+    refuses(.Mf2, "{$$n :number maximumFractionDigits=$$m}", "takes no variable")
+    refuses(.Mf2, "{$$n :number maximumFractionDigits=1 maximumFractionDigits=2}", "given twice")
+    refuses(.Mf2, "{$$n :number maximumFractionDigits=101}", "at most 100 digits")
+    refuses(.Mf2, "{$$n :number minimumFractionDigits=2 maximumFractionDigits=1}", "at least 2 digits after the point and at most 1")
+}
+
+priv fn kind_in(source: str) -> Option<Kind> fails { Error } { parse(.Icu, source)?.variables[0].kind }
+
+test "a number is an integer until a text needs a decimal" {
+    assert kind_in("{n, number}")? == .Some(.Number)
+    assert kind_in("{n, number}{n, number, ::.0}")? == .Some(.Decimal)
+    assert kind_in("{n, number, ::.0}{n, number}")? == .Some(.Decimal)
+    assert kind_in("{n, number}{n, plural, other {}}")? == .Some(.Integer)
 }

@@ -72,10 +72,12 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 | Text and variables                           | Dates, times, currencies, units   |
 | `select`                                     | Markup                            |
 | Cardinal, ordinal and exact plurals          | `offset`                          |
-| Integers (`i64`), grouped as the locale does | Decimals, and every number option |
+| Integers (`i64`), grouped as the locale does | Plurals of decimals               |
+| Decimals and percentages (`f64`)             | Other number options              |
 | Locales written with Latin digits            | Other digits, as Persian's        |
 
 - A field is an `i64` where a text counts or formats it, as `{n, number}` does, and a `str` elsewhere.
+- It is an `f64` where a text asks for decimals: `{price, number, ::.00}`, `{done, number, percent}`, or MF2's `{$done :percent}`.
 - A namespace holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
 - An `i64` is always grouped: write a year or an id as `{year}`, which is a `str`.
 - It runs natively and as `wasm32-unknown-unknown`, where it imports nothing of the host.

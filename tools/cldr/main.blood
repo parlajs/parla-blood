@@ -17,11 +17,13 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
 
 priv fn write_table(root: str, out_file: str) needs { std.sys.Fs } fails { Error } {
     let rules = Rules { codes: [] }
-    let out = "/// Unicode's CLDR ${version(root)?}, as `tools/cldr` writes it: do not edit.\nnamespace parla\n\n/// Type and `plural_category` rules, after the locales that share them.\npub const PLURALS: str = \"\"\"\n"
+    let out = "/// Unicode's CLDR ${version(root)?}, as `tools/cldr` writes it: do not edit.\nnamespace parla\n\n/// Type and `plural_category` rules, after the locales that share them.\npriv const PLURALS: str = \"\"\"\n"
     plurals(root, "plurals", "cardinal", mut rules, mut out)?
     plurals(root, "ordinals", "ordinal", mut rules, mut out)?
-    out.push("\"\"\"\n\n/// Digits, separator, minus, first group, other groups and leading digits, after the locales. A\n/// locale that writes as its parent is left out.\npub const NUMBERS: str = \"\"\"\n")
-    numbers(root, mut out)?
+    out.push("\"\"\"\n\n/// Digits, separator, minus, first group, other groups and leading digits, after the locales. A\n/// locale that writes as its parent is left out.\npriv const NUMBERS: str = \"\"\"\n")
+    numbers(root, false, mut out)?
+    out.push("\"\"\"\n\n/// Decimal point, NaN, and a percentage's prefix, suffix, first group and other groups, after the\n/// locales. A locale that writes as its parent is left out.\npriv const DECIMALS: str = \"\"\"\n")
+    numbers(root, true, mut out)?
     out.push("\"\"\"\n\n/// The category of an integer without its sign, as its `category_index`.\npub fn plural_category(rules: u64, n: u64) -> u64 {\n    match rules {\n")
     for i in 0..rules.codes.len() - 1 { out.push("        $i => ${rules.codes[i]},\n") }
     out.push("        _ => ${rules.codes[rules.codes.len() - 1]},\n    }\n}\n")
@@ -155,7 +157,7 @@ priv fn plural_code(value: std.json.Value) -> str fails { Error } {
     fail Error { message: "a language's plural rules have no \"other\"" }
 }
 
-priv fn numbers(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
+priv fn numbers(root: str, decimals: bool, mut out: str) needs { std.sys.Fs } fails { Error } {
     let folder = "$root/cldr-numbers-full/main"
     let entries = std.sys.Fs.list(folder) catch { _ => fail Error { message: "$folder cannot be read" } }
     let locales = [entry.name.clone() for entry in entries]
@@ -165,7 +167,7 @@ priv fn numbers(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
     for locale in locales {
         let document = read("$folder/$locale/numbers.json")?
         let all = field(field(field(document, "main")?, locale)?, "numbers")?
-        let row = number_row(all) catch { Error { message } => fail Error { message: "$locale: $message" } }
+        let row = try { if decimals { decimal_row(all)? } else { number_row(all)? } } catch { Error { message } => fail Error { message: "$locale: $message" } }
         let parent = parla.parent_locale(locale)
         if parent is .Some(tag) && rows.get_view(tag) is .Some(same) && same == row { continue }
         rows.insert(locale.clone(), row.clone())
@@ -178,13 +180,40 @@ priv fn number_row(all: std.json.Value) -> str fails { Error } {
     let digits = text_of(all, "defaultNumberingSystem")?
     let symbols = field(all, "symbols-numberSystem-$digits")?
     let pattern = text_of(field(all, "decimalFormats-numberSystem-$digits")?, "standard")?
-    let whole = pattern.split(".")[0]
-    let groups = whole.split(",")
-    let first = if groups.len() > 1 { groups[groups.len() - 1].len() } else { 0 }
-    let rest = if groups.len() > 2 { groups[groups.len() - 2].len() } else { first }
+    let (first, rest) = group_sizes(pattern.split(".")[0])
     let separator = escape(text_of(symbols, "group")?)
     let minus = escape(text_of(symbols, "minusSign")?)
     "$digits\t$separator\t$minus\t$first\t$rest\t${text_of(all, "minimumGroupingDigits")?}"
+}
+
+/// The sizes of the first group and of the others, 0 without groups, in a pattern as `#,##,##0`.
+priv fn group_sizes(pattern: str) -> (u64, u64) {
+    let groups = pattern.split(",")
+    let first = if groups.len() > 1 { groups[groups.len() - 1].len() } else { 0 }
+    (first, if groups.len() > 2 { groups[groups.len() - 2].len() } else { first })
+}
+
+priv fn decimal_row(all: std.json.Value) -> str fails { Error } {
+    let digits = text_of(all, "defaultNumberingSystem")?
+    let symbols = field(all, "symbols-numberSystem-$digits")?
+    let pattern = text_of(field(all, "percentFormats-numberSystem-$digits")?, "standard")?
+    let start = pattern.len()
+    let end: u64 = 0
+    for i in 0..pattern.len() {
+        let c = pattern.byte(i)
+        if c == '#' || c == ',' || c == '0' {
+            start = std.num.min(start, i)
+            end = i + 1
+        }
+    }
+    // A pattern of its own for negatives puts the minus where no `prefix` can.
+    let none: (u64, u64) = (0, 0)
+    let (first, rest) = if pattern.contains(";") { none } else { group_sizes(pattern[start..end]) }
+    let sign = text_of(symbols, "percentSign")?
+    let prefix = escape(pattern[..start].clone().replace("%", sign))
+    let suffix = escape(pattern[end..].clone().replace("%", sign))
+    let point = escape(text_of(symbols, "decimal")?)
+    "$point\t${escape(text_of(symbols, "nan")?)}\t$prefix\t$suffix\t$first\t$rest"
 }
 
 /// The inside of a string literal. What an editor would not show is written as its code point.
