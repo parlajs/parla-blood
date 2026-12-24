@@ -1,5 +1,6 @@
 BrokenIcu: hello: en: ICU needs "}" or "," after {name, at 8
 BrokenMf2: hello: en: MF2 "}" is missing, at 9
+IntegerAndDecimal: left: it: $n is read both as an integer and as a decimal
 LocaleNotAnEnum: locale: is not an enum
 LocaleStruct: locales are the variants of an enum
 LocaleWithFields: Other: a locale has no fields
@@ -15,6 +16,7 @@ NotACatalog: it: is neither the enum of locales nor a catalog
 NotAStruct: a namespace is a struct, and so is a catalog
 NotAText: hello: en: a text is a str with a default
 OtherDigits: count: fa, with the text of en: the digits of fa (arabext) are not supported yet
+OtherPercentages: done: blo: how blo writes a percentage is not supported yet
 PartialSource: en: the first locale has every text
 TwoKinds: whose: it: $who is read both as a string and as a number
 UnknownVariable: hello: it: the text reads nome, which the first locale's does not

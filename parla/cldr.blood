@@ -60,3 +60,11 @@ priv fn integer_style(locale: str) -> IntegerStyle fails { Error } {
         first: whole(fields[3])?, rest: whole(fields[4])?, min_leading: whole(fields[5])?
     }
 }
+
+priv fn decimal_style(locale: str) -> DecimalStyle fails { Error } {
+    let fields = row(DECIMALS, locale, "") ?? { fail Error { message: "CLDR has no decimals for $locale" } }
+    DecimalStyle {
+        point: fields[0].clone(), nan: fields[1].clone(), prefix: fields[2].clone(), suffix: fields[3].clone()
+        first: whole(fields[4])?, rest: whole(fields[5])?
+    }
+}

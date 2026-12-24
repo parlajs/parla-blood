@@ -49,6 +49,12 @@ pub struct TwoKindsIt { whose: str = "{who, plural, other {#}}" }
 
 @derive(parla.Icu) pub struct TwoKinds { locale: Locale, en: TwoKindsEn, it: TwoKindsIt }
 
+pub struct IntegerAndDecimalEn { left: str = "{n, plural, one {# kilo} other {# kilos}}" }
+
+pub struct IntegerAndDecimalIt { left: str = "{n, number, ::.0} chili" }
+
+@derive(parla.Icu) pub struct IntegerAndDecimal { locale: Locale, en: IntegerAndDecimalEn, it: IntegerAndDecimalIt }
+
 pub struct BrokenIcuEn { hello: str = "Hi {name" }
 
 @derive(parla.Icu) pub struct BrokenIcu { locale: Locale, en: BrokenIcuEn, it: Hello }
@@ -74,3 +80,9 @@ pub struct NoSuchPluralsTlh { count: str = "{n, plural, one {1} other {2}}" }
 @derive(parla.Icu) pub struct NoSuchPlurals { locale: Klingon, tlh: NoSuchPluralsTlh }
 
 @derive(parla.Icu) pub struct NoSuchNumbers { locale: Klingon, tlh: OtherDigitsEn }
+
+@derive(Copy, parla.Locale) pub enum Anii { Blo }
+
+pub struct OtherPercentagesBlo { done: str = "{n, number, percent}" }
+
+@derive(parla.Icu) pub struct OtherPercentages { locale: Anii, blo: OtherPercentagesBlo }
