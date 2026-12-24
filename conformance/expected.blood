@@ -32,6 +32,11 @@ priv fn check_decimals(mut wrong: Vec<str>, text: (f64) -> str, want: str) {
     check(mut wrong, std.text.join([text(n) for n in decimal_values()], "|"), want)
 }
 
+priv fn check_integers(mut wrong: Vec<str>, text: (i64) -> str, want: str) {
+    let counts: [i64; 5] = [0, 1, 2026, -1234, 1234567]
+    check(mut wrong, std.text.join([text(n) for n in counts], "|"), want)
+}
+
 priv fn check_prices(mut wrong: Vec<str>, text: (f64) -> str, want: str) {
     let prices: [f64; 5] = [0.0, 1.005, 999.9995, -1234.5, 12345678.9]
     check(mut wrong, std.text.join([text(n) for n in prices], "|"), want)
@@ -96,6 +101,7 @@ pub fn mismatches() -> Vec<str> {
     currencies_0(mut wrong)
     currencies_1(mut wrong)
     digits_0(mut wrong)
+    grouping_0(mut wrong)
     dates_0(mut wrong)
     wrong
 }
@@ -1112,6 +1118,74 @@ priv fn digits_0(mut wrong: Vec<str>) {
     check_digits(mut wrong, .Ps, "۰|۱٬۲۳۴|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٬۸۹۰", "۰٫۲۹|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٫۸۹|۲۹٪|\u{200e}-\u{200e}۱۲۳٬۴۵۶٬۷۸۹٪|€\u{a0}۰٫۲۹|\u{200e}-\u{200e}€\u{a0}۱٬۲۳۴٬۵۶۷٫۸۹")
     check_digits(mut wrong, .PaPk, "۰|۱٬۲۳۴|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٬۸۹۰", "۰٫۲۹|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٫۸۹|۲۹٪|\u{200e}-\u{200e}۱۲۳٬۴۵۶٬۷۸۹٪|€\u{a0}۰٫۲۹|\u{200e}-\u{200e}€\u{a0}۱٬۲۳۴٬۵۶۷٫۸۹")
     check_digits(mut wrong, .UzAf, "۰|۱٬۲۳۴|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٬۸۹۰", "۰٫۲۹|\u{200e}-\u{200e}۱٬۲۳۴٬۵۶۷٫۸۹|۲۹٪|\u{200e}-\u{200e}۱۲۳٬۴۵۶٬۷۸۹٪|€\u{a0}۰٫۲۹|\u{200e}-\u{200e}€\u{a0}۱٬۲۳۴٬۵۶۷٫۸۹")
+}
+
+priv fn grouping_0(mut wrong: Vec<str>) {
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Year { n }.text(.En) }, "0|1|2026|-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Concise { n }.text(.En) }, "0 of 0|1 of 1|2026 of 2,026|-1234 of -1,234|1234567 of 1,234,567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Counted { n }.text(.En) }, "0: 0|1: 1|2,026: 2026|-1,234: -1234|1,234,567: 1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Year { n }.text(.It) }, "0|1|2026|-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Concise { n }.text(.It) }, "0 of 0|1 of 1|2026 of 2026|-1234 of -1234|1234567 of 1.234.567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Counted { n }.text(.It) }, "0: 0|1: 1|2026: 2026|-1234: -1234|1.234.567: 1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Year { n }.text(.EnIn) }, "0|1|2026|-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Concise { n }.text(.EnIn) }, "0 of 0|1 of 1|2026 of 2,026|-1234 of -1,234|1234567 of 12,34,567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Counted { n }.text(.EnIn) }, "0: 0|1: 1|2,026: 2026|-1,234: -1234|12,34,567: 1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Year { n }.text(.Fa) }, "۰|۱|۲۰۲۶|\u{200e}−۱۲۳۴|۱۲۳۴۵۶۷")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Concise { n }.text(.Fa) }, "۰ of ۰|۱ of ۱|۲۰۲۶ of ۲٬۰۲۶|\u{200e}−۱۲۳۴ of \u{200e}−۱٬۲۳۴|۱۲۳۴۵۶۷ of ۱٬۲۳۴٬۵۶۷")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Counted { n }.text(.Fa) }, "۰: ۰|۱: ۱|۲٬۰۲۶: ۲۰۲۶|\u{200e}−۱٬۲۳۴: \u{200e}−۱۲۳۴|۱٬۲۳۴٬۵۶۷: ۱۲۳۴۵۶۷")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Year { n }.text(.ArDz) }, "0|1|2026|\u{200e}-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Concise { n }.text(.ArDz) }, "0 of 0|1 of 1|2026 of 2.026|\u{200e}-1234 of \u{200e}-1.234|1234567 of 1.234.567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Icu.Message.Counted { n }.text(.ArDz) }, "0: 0|1: 1|2.026: 2026|\u{200e}-1.234: \u{200e}-1234|1.234.567: 1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Year { n }.text(.En) }, "0|1|2026|-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Whole { n }.text(.En) }, "0 of 0|1 of 1|2026 of 2,026|-1234 of -1,234|1234567 of 1,234,567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Declared { n }.text(.En) }, "0 0|one|2026 2026|-1234 -1234|1234567 1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Year { n }.text(.It) }, "0|1|2026|-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Whole { n }.text(.It) }, "0 of 0|1 of 1|2026 of 2026|-1234 of -1234|1234567 of 1.234.567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Declared { n }.text(.It) }, "0 0|one|2026 2026|-1234 -1234|1234567 1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Year { n }.text(.EnIn) }, "0|1|2026|-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Whole { n }.text(.EnIn) }, "0 of 0|1 of 1|2026 of 2,026|-1234 of -1,234|1234567 of 12,34,567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Declared { n }.text(.EnIn) }, "0 0|one|2026 2026|-1234 -1234|1234567 1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Year { n }.text(.Fa) }, "۰|۱|۲۰۲۶|\u{200e}−۱۲۳۴|۱۲۳۴۵۶۷")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Whole { n }.text(.Fa) }, "۰ of ۰|۱ of ۱|۲۰۲۶ of ۲٬۰۲۶|\u{200e}−۱۲۳۴ of \u{200e}−۱٬۲۳۴|۱۲۳۴۵۶۷ of ۱٬۲۳۴٬۵۶۷")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Declared { n }.text(.Fa) }, "one|one|۲۰۲۶ ۲۰۲۶|\u{200e}−۱۲۳۴ \u{200e}−۱۲۳۴|۱۲۳۴۵۶۷ ۱۲۳۴۵۶۷")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Year { n }.text(.ArDz) }, "0|1|2026|\u{200e}-1234|1234567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Whole { n }.text(.ArDz) }, "0 of 0|1 of 1|2026 of 2.026|\u{200e}-1234 of \u{200e}-1.234|1234567 of 1.234.567")
+    check_integers(mut wrong, { (n: i64) -> str => grouping.Mf2.Message.Declared { n }.text(.ArDz) }, "0 0|one|2026 2026|\u{200e}-1234 \u{200e}-1234|1234567 1234567")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Fixed { n }.text(.En) }, "0.00|1.01|1000.00|-1234.50|12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Percent { n }.text(.En) }, "0%|101%|100000%|-123450%|1234567890%")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Price { n }.text(.En) }, "€0.00|€1.01|€1000.00|-€1234.50|€12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Both { n }.text(.En) }, "0 is 0.0|1.005 is 1.0|1000 is 1,000.0|-1234.5 is -1,234.5|12345678.9 is 12,345,678.9")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Fixed { n }.text(.It) }, "0,00|1,01|1000,00|-1234,50|12345678,90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Percent { n }.text(.It) }, "0%|101%|100000%|-123450%|1234567890%")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Price { n }.text(.It) }, "0,00\u{a0}€|1,01\u{a0}€|1000,00\u{a0}€|-1234,50\u{a0}€|12345678,90\u{a0}€")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Both { n }.text(.It) }, "0 is 0,0|1,005 is 1,0|1000 is 1000,0|-1234,5 is -1234,5|12345678,9 is 12.345.678,9")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Fixed { n }.text(.EnIn) }, "0.00|1.01|1000.00|-1234.50|12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Percent { n }.text(.EnIn) }, "0%|101%|100000%|-123450%|1234567890%")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Price { n }.text(.EnIn) }, "€0.00|€1.01|€1000.00|-€1234.50|€12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Both { n }.text(.EnIn) }, "0 is 0.0|1.005 is 1.0|1000 is 1,000.0|-1234.5 is -1,234.5|12345678.9 is 1,23,45,678.9")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Fixed { n }.text(.Fa) }, "۰٫۰۰|۱٫۰۱|۱۰۰۰٫۰۰|\u{200e}−۱۲۳۴٫۵۰|۱۲۳۴۵۶۷۸٫۹۰")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Percent { n }.text(.Fa) }, "۰٪|۱۰۱٪|۱۰۰۰۰۰٪|\u{200e}−۱۲۳۴۵۰٪|۱۲۳۴۵۶۷۸۹۰٪")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Price { n }.text(.Fa) }, "\u{200e}€۰٫۰۰|\u{200e}€۱٫۰۱|\u{200e}€۱۰۰۰٫۰۰|\u{200e}−\u{200e}€۱۲۳۴٫۵۰|\u{200e}€۱۲۳۴۵۶۷۸٫۹۰")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Both { n }.text(.Fa) }, "۰ is ۰٫۰|۱٫۰۰۵ is ۱٫۰|۱۰۰۰ is ۱٬۰۰۰٫۰|\u{200e}−۱۲۳۴٫۵ is \u{200e}−۱٬۲۳۴٫۵|۱۲۳۴۵۶۷۸٫۹ is ۱۲٬۳۴۵٬۶۷۸٫۹")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Fixed { n }.text(.ArDz) }, "0,00|1,01|1000,00|\u{200e}-1234,50|12345678,90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Percent { n }.text(.ArDz) }, "0\u{200e}%\u{200e}|101\u{200e}%\u{200e}|100000\u{200e}%\u{200e}|\u{200e}-123450\u{200e}%\u{200e}|1234567890\u{200e}%\u{200e}")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Price { n }.text(.ArDz) }, "\u{200f}0,00\u{a0}€|\u{200f}1,01\u{a0}€|\u{200f}1000,00\u{a0}€|\u{200f}\u{200e}-1234,50\u{a0}€|\u{200f}12345678,90\u{a0}€")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.IcuAmounts.Message.Both { n }.text(.ArDz) }, "0 is 0,0|1,005 is 1,0|1000 is 1.000,0|\u{200e}-1234,5 is \u{200e}-1.234,5|12345678,9 is 12.345.678,9")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Fixed { n }.text(.En) }, "0.00|1.01|1000.00|-1234.50|12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Percent { n }.text(.En) }, "0%|101%|100000%|-123450%|1234567890%")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Price { n }.text(.En) }, "€0.00|€1.01|€1000.00|-€1234.50|€12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Fixed { n }.text(.It) }, "0,00|1,01|1000,00|-1234,50|12345678,90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Percent { n }.text(.It) }, "0%|101%|100000%|-123450%|1234567890%")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Price { n }.text(.It) }, "0,00\u{a0}€|1,01\u{a0}€|1000,00\u{a0}€|-1234,50\u{a0}€|12345678,90\u{a0}€")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Fixed { n }.text(.EnIn) }, "0.00|1.01|1000.00|-1234.50|12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Percent { n }.text(.EnIn) }, "0%|101%|100000%|-123450%|1234567890%")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Price { n }.text(.EnIn) }, "€0.00|€1.01|€1000.00|-€1234.50|€12345678.90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Fixed { n }.text(.Fa) }, "۰٫۰۰|۱٫۰۱|۱۰۰۰٫۰۰|\u{200e}−۱۲۳۴٫۵۰|۱۲۳۴۵۶۷۸٫۹۰")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Percent { n }.text(.Fa) }, "۰٪|۱۰۱٪|۱۰۰۰۰۰٪|\u{200e}−۱۲۳۴۵۰٪|۱۲۳۴۵۶۷۸۹۰٪")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Price { n }.text(.Fa) }, "\u{200e}€۰٫۰۰|\u{200e}€۱٫۰۱|\u{200e}€۱۰۰۰٫۰۰|\u{200e}−\u{200e}€۱۲۳۴٫۵۰|\u{200e}€۱۲۳۴۵۶۷۸٫۹۰")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Fixed { n }.text(.ArDz) }, "0,00|1,01|1000,00|\u{200e}-1234,50|12345678,90")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Percent { n }.text(.ArDz) }, "0\u{200e}%\u{200e}|101\u{200e}%\u{200e}|100000\u{200e}%\u{200e}|\u{200e}-123450\u{200e}%\u{200e}|1234567890\u{200e}%\u{200e}")
+    check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Price { n }.text(.ArDz) }, "\u{200f}0,00\u{a0}€|\u{200f}1,01\u{a0}€|\u{200f}1000,00\u{a0}€|\u{200f}\u{200e}-1234,50\u{a0}€|\u{200f}12345678,90\u{a0}€")
 }
 
 priv fn dates_0(mut wrong: Vec<str>) {

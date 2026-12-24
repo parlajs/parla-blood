@@ -7,6 +7,7 @@ description: The ICU and MessageFormat 2 that compile, and what is refused.
 | -------------- | ---------------------------------- | ------------------------------------- |
 | A variable     | `{name}`                           | `{$name}`                             |
 | An integer     | `{n, number}`                      | `{$n :integer}`, `{$n :number}`       |
+| No separators  | `{n, number, ::group-off}`         | `{$n :number useGrouping=never}`      |
 | Two decimals   | `{n, number, ::.00}`               | `{$n :number minimumFractionDigits=2 maximumFractionDigits=2}` |
 | A percentage   | `{n, number, percent}`             | `{$n :percent}`                       |
 | A currency     | `{n, number, ::currency/EUR}`      | `{$n :currency currency=EUR}`         |
@@ -39,6 +40,7 @@ A text that asks for digits after the point, a percentage or a currency makes it
 
 - In MF2, `:number` and `:percent` take `minimumFractionDigits` and `maximumFractionDigits`.
 - In MF2, `:currency` takes `currency` and `fractionDigits`.
+- `group-off` and `useGrouping=never` go with any of these: `::currency/EUR group-off` is `12345,00 €`.
 - The text names the currency, not the app. Any in use today works, and a code that is not in use does not compile.
 - A half rounds away from zero, as in JavaScript: 1.005 with `::.00` is `1.01`.
 - `{n, number}` takes an integer, unless another text of the same message asks for decimals of `n`: it then writes up to three digits.
@@ -89,7 +91,7 @@ Each of these is a compile error, never dropped in silence:
 - A currency that a variable names, and its narrow symbol, name or code
 - Markup, as `<b>` or `{#b}`
 - A plural of a decimal
-- Number options but the digits after the point
+- Number options but the digits after the point and the separators
 - ICU's `offset`
 
 Plural rules, number and date formats are Unicode's CLDR 48.2.0. The tests compare the output with JavaScript's, for every plural rule CLDR has. Where `Intl` writes other currencies as the locale's own, as in `en-DE`, Parla follows CLDR, as it does for the 24-hour clock of Kurdish in Iraq.

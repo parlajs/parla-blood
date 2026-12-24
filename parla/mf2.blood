@@ -213,6 +213,7 @@ priv struct Given { name: str, value: str }
 priv fn takes(function: str, option: str) -> bool {
     match option {
         "select" => function == "number" || function == "integer",
+        "useGrouping" => function == "number" || function == "integer" || function == "percent" || function == "currency",
         "minimumFractionDigits" | "maximumFractionDigits" => function == "number" || function == "percent",
         "currency" | "fractionDigits" => function == "currency",
         "length" => function == "date",
@@ -250,9 +251,17 @@ priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
     let min: Option<u64> = .None
     let max: Option<u64> = .None
     let unit: Unit = if name == "percent" { .Percent } else { .Plain }
+    let grouped = true
     for option in mf2_options(mut p, name)? {
         match option.name {
             "currency" => { unit = .Currency { code: option.value.clone() } }
+            "useGrouping" => {
+                grouped = match option.value {
+                    "auto" => true,
+                    "never" => false,
+                    _ => fail mf2_error(p, "useGrouping takes auto or never"),
+                }
+            }
             "select" => {
                 by = match option.value {
                     "plural" => .Cardinal,
@@ -270,10 +279,9 @@ priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
         }
     }
     if name == "currency" && unit == .Plain { fail mf2_error(p, ":currency needs one, as currency=EUR") }
-    if unit != .Plain || min.is_some() || max.is_some() {
-        return Function { by: .Some(by), kind: .Decimal, format: .Some(Style.Number { format: number_format(unit, min, max)? }) }
-    }
-    Function { by: .Some(by), kind: if name == "integer" { .Integer } else { .Number }, format: .None }
+    let kind: Kind = if unit != .Plain || min.is_some() || max.is_some() { .Decimal } else if name == "integer" { .Integer } else { .Number }
+    if kind != .Decimal && grouped { return Function { by: .Some(by), kind, format: .None } }
+    Function { by: .Some(by), kind, format: .Some(Style.Number { format: number_format(unit, min, max, grouped)? }) }
 }
 
 /// `:date`, `:time` or `:datetime`, whose lengths are Parla's where none is given.

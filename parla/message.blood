@@ -8,8 +8,8 @@ priv struct Error { pub message: str }
 
 @derive(Eq) priv enum Unit { Plain, Percent, Currency { code: str } }
 
-/// How a decimal is written: at least `min` digits after the point, and at most `max`.
-priv struct NumberFormat { pub unit: Unit, pub min: Option<u64>, pub max: Option<u64> }
+/// How a number is written: at least `min` digits after the point and at most `max`, with separators where `grouped`.
+priv struct NumberFormat { pub unit: Unit, pub min: Option<u64>, pub max: Option<u64>, pub grouped: bool = true }
 
 @derive(Copy, Eq) priv enum Length { Full, Long, Medium, Short }
 
@@ -90,12 +90,12 @@ priv fn length_named(name: str, time: bool) -> Length fails { Error } {
 /// The most digits `Intl` writes after the point.
 priv const MAX_FRACTION: u64 = 100
 
-priv fn number_format(unit: Unit, min: Option<u64>, max: Option<u64>) -> NumberFormat fails { Error } {
+priv fn number_format(unit: Unit, min: Option<u64>, max: Option<u64>, grouped: bool) -> NumberFormat fails { Error } {
     let least = min ?? 0
     let most = max ?? least
     if most > MAX_FRACTION { fail Error { message: "a number has at most $MAX_FRACTION digits after the point" } }
     if least > most { fail Error { message: "a number cannot have at least $least digits after the point and at most $most" } }
-    NumberFormat { unit: unit.clone(), min, max }
+    NumberFormat { unit: unit.clone(), min, max, grouped }
 }
 
 priv fn is_category(key: str) -> bool {
