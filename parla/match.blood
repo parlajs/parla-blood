@@ -1,7 +1,14 @@
 namespace parla
 
 /// The parts of a tag that tell locales apart, in lower case.
-priv struct Subtags { language: str, script: str, area: str }
+priv struct Subtags {
+    language: str, script: str, area: str
+    /// Whether the tag itself names no region.
+    general: bool = false,
+}
+
+/// A locale of the app, and the regions CLDR has read it before their language: `es-419` has Mexico.
+priv struct Known { tag: str, parts: Subtags, under: str }
 
 priv struct Wanted { tag: str, weight: u64 }
 
@@ -24,9 +31,9 @@ priv fn plain(text: str) -> str {
     out
 }
 
-/// Java and older Android write some languages with a code since replaced.
+/// Java and older Android write some languages with a code since replaced, and Norwegian Bokmål has two.
 priv fn current_language(code: str) -> str {
-    match code { "iw" => "he", "in" => "id", "ji" => "yi", "mo" => "ro", "tl" => "fil", _ => code.clone() }
+    match code { "iw" => "he", "in" => "id", "ji" => "yi", "mo" => "ro", "tl" => "fil", "nb" => "no", _ => code.clone() }
 }
 
 /// The parts of a `plain` tag, with those it leaves out as `likely` has them, a `likely_line` per language.
@@ -39,6 +46,7 @@ priv fn full_subtags(tag: str, likely: str) -> Subtags {
         else if word.len() == 2 || (word.len() == 3 && is_digit(word.byte(0))) { full.area = word; break }
         else { break }
     }
+    full.general = full.area.is_empty()
     at = 0
     while at < likely.len() {
         let line = cut(likely, mut at, '\n')
@@ -101,21 +109,41 @@ priv fn wanted_tags(header: str) -> Vec<Wanted> {
     wanted
 }
 
-/// Which of `tags`, `plain` and with a space between, is the closest to what `header` wants, or how many they are.
-priv fn closest(header: str, tags: str, likely: str) -> u64 {
-    let known: Vec<str> = []
+/// How well `known` serves a reader of `want`, 0 for another language.
+priv fn closeness(known: Known, want: Subtags) -> u64 {
+    if known.parts.language != want.language { return 0 }
+    // zh-Hant is not zh-Hans: a script outranks a region.
+    let score: u64 = if known.parts.script == want.script { 9 } else { 1 }
+    if known.parts.area == want.area { score += 4 }
+    if has_word(known.under, want.area) { score += 2 }
+    if known.parts.general { score += 1 }
+    score
+}
+
+priv fn has_word(words: str, word: str) -> bool {
     let at: u64 = 0
-    while at < tags.len() { known.push(cut(tags, mut at, ' ')) }
-    let locales = [full_subtags(tag, likely) for tag in known]
+    while at < words.len() { if cut(words, mut at, ' ') == word { return true } }
+    false
+}
+
+/// Which of `tags` is the closest to what `header` wants, or how many they are. Each is `plain`, on a line, with
+/// its `regions_under` after a space.
+priv fn closest(header: str, tags: str, likely: str) -> u64 {
+    let known: Vec<Known> = []
+    let at: u64 = 0
+    while at < tags.len() {
+        let line = cut(tags, mut at, '\n')
+        let from: u64 = 0
+        let tag = cut(line, mut from, ' ')
+        known.push(Known { tag: tag.clone(), parts: full_subtags(tag, likely), under: if from < line.len() { line[from..].clone() } else { "" } })
+    }
     for wanted in wanted_tags(header) {
-        for i in 0..known.len() { if known[i] == wanted.tag { return i } }
+        for i in 0..known.len() { if known[i].tag == wanted.tag { return i } }
         let want = full_subtags(wanted.tag, likely)
         let best = known.len()
         let most: u64 = 0
-        for i in 0..locales.len() {
-            if locales[i].language != want.language { continue }
-            // zh-Hant is not zh-Hans: a script outranks a region.
-            let score: u64 = 1 + (if locales[i].script == want.script { 2 } else { 0 }) + (if locales[i].area == want.area { 1 } else { 0 })
+        for i in 0..known.len() {
+            let score = closeness(known[i], want)
             if score > most {
                 most = score
                 best = i

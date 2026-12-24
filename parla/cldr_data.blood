@@ -667,6 +667,18 @@ priv fn likely_subtags(locale: str) -> str {
     }
 }
 
+/// The regions that read a locale, as `es-419`, before their language's own: CLDR's parent locales.
+priv fn regions_under(locale: str) -> str {
+    match locale {
+        "en-001" => "150 ag ai au bb bm bs bw bz cc ck cm cx cy dg dm er fj fk fm gb gd gg gh gi gm gs gy hk id ie il im in io je jm ke ki kn ky lc lr ls mg mo ms mt mu mv mw my na nf ng nr nu nz pg pk pn pw rw sb sc sd sg sh sl ss sx sz tc tk to tt tv tz ug vc vg vu ws za zm zw at be ch cz de dk ee es fi fr ge hu it lt lv nl no pl pt ro se si sk ua",
+        "en-150" => "at be ch cz de dk ee es fi fr ge hu it lt lv nl no pl pt ro se si sk ua",
+        "es-419" => "ar bo br bz cl co cr cu do ec gt hn jp mx ni pa pe pr py sv us uy ve",
+        "pt-pt" => "ao ch cv fr gq gw lu mo mz st tl",
+        "zh-hk" => "mo",
+        _ => "",
+    }
+}
+
 /// Dates in full, long, medium and short, then times in medium and short, then what joins a date of each length, `{1}`,
 /// to a time, `{0}`. The dates are empty where the calendar is not the Gregorian one. A locale that writes as its parent
 /// is left out.

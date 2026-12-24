@@ -24,6 +24,19 @@ test "the closest locale to a tag" {
     assert Shop.matching("de") == .None
 }
 
+@derive(Copy, Eq, Locale) priv enum Regional { EnGb, En, Es, Es419, Pt, PtPt, ZhHantTw, ZhHk, No }
+
+test "a region reads its closest relative, in any order of the enum" {
+    assert Regional.matching("es-MX") == .Some(.Es419)
+    assert Regional.matching("es-GQ") == .Some(.Es)
+    assert Regional.matching("en-CA") == .Some(.En)
+    assert Regional.matching("en-GB-oxendict") == .Some(.EnGb)
+    assert Regional.matching("pt-AO") == .Some(.PtPt)
+    assert Regional.matching("zh-MO") == .Some(.ZhHk)
+    assert Regional.matching("zh-Hant") == .Some(.ZhHantTw)
+    assert Regional.matching("nb-NO") == .Some(.No)
+}
+
 test "the closest locale to a header" {
     assert Shop.matching("fr-CH, fr;q=0.9, it;q=0.8, en;q=0.7, *;q=0.5") == .Some(.It)
     assert Shop.matching("en;q=0.1,ar;q=0.5") == .Some(.Ar)

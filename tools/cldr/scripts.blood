@@ -54,6 +54,33 @@ priv fn likely(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
     }
 }
 
+/// Writes `regions_under`, for what a region reads before its language: `es-MX` is under `es-419`.
+priv fn regions_under(root: str, mut out: str) needs { std.sys.Fs } fails { Error } {
+    let document = read("$root/cldr-core/supplemental/parentLocales.json")?
+    let parents = field(field(field(document, "supplemental")?, "parentLocales")?, "parentLocale")?
+    out.push("\n/// The regions that read a locale, as `es-419`, before their language's own: CLDR's parent locales.\n")
+    let .Object { keys, .. } = parents else { fail Error { message: "parentLocale is no object" } }
+    let under: Map<str, str> = Map.new()
+    for i in 0..keys.len() {
+        let parts = keys[i].split("-")
+        let tag = keys[i].clone()
+        // `en-AT` is under `en-150`, which is under `en-001`.
+        while parents.get_view(tag) is .Some(parent) {
+            tag = parent.as_str() ?? ""
+            let above = tag.split("-")
+            if above[0] != parts[0] || above.len() < 2 { break }
+            let place = std.text.ascii_lower_str("${above[0]}-${above[above.len() - 1]}")
+            let area = std.text.ascii_lower_str(parts[parts.len() - 1])
+            let before = match under.get_cloned(place) { .Some(known) => "$known ", .None => "" }
+            under.insert(place, "$before$area")
+        }
+    }
+    let places = under.keys()
+    places.sort()
+    let groups = [Group { locales: [place.clone()], row: under.get_cloned(place) ?? "" } for place in places]
+    push_match("regions_under", groups, mut out)
+}
+
 priv fn is_right_to_left(script: str) -> bool {
     match script { "Adlm" | "Arab" | "Aran" | "Hebr" | "Mand" | "Nkoo" | "Rohg" | "Samr" | "Syrc" | "Thaa" | "Yezi" => true, _ => false }
 }

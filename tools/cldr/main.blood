@@ -30,6 +30,7 @@ priv fn write_table(root: str, out_file: str) needs { std.sys.Fs } fails { Error
     out.push("        _ => ${rules.codes[rules.codes.len() - 1]},\n    }\n}\n")
     scripts(root, mut out)?
     likely(root, mut out)?
+    regions_under(root, mut out)?
     dates(root, mut out)?
     try { std.sys.write_text(out_file, out)? } catch {
         std.sys.IoError { .. } => fail Error { message: "$out_file cannot be written" },
