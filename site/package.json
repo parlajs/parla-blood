@@ -13,7 +13,7 @@
     "@astrojs/markdown-remark": "7.4.0",
     "@astrojs/mdx": "8.1.6",
     "@astrojs/starlight": "0.43.3",
-    "@parlajs/site-kit": "github:parlajs/site-kit#aa27963c56a5e4a15375733201f9d3341e88237d",
+    "@parlajs/site-kit": "github:parlajs/site-kit#cad11e8ee4679b3f6c2dd61f11e7390ee366e322",
     "astro": "7.4.13",
     "starlight-links-validator": "0.27.2"
   },
