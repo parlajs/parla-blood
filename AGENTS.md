@@ -26,6 +26,7 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 - **A namespace is Parla's**: a catalog per locale with the same keys, and types that come from the texts. A catalog is a struct whose defaults are the texts, as a macro sees those and cannot read a file.
 - **Only `parla.Icu`, `parla.Mf2`, `parla.Locale` and `parla.Page` are public**: what derived code calls is `priv` and listed in a deriver's `uses`.
 - **The generated enum is `{T}.Message`**: Blood cannot name an output by an attribute yet.
+- **`{T}.lookup` finds only messages without variables**: a key from data brings no values, and the docs say so.
 - **The page's locale is a service**, `parla.Page`: Blood has no globals, and no generic services, so it holds a tag and not the app's enum.
   Its layer is `{Locale}.Page`, as four letters name no language: `{Locale}.In` was one.
 - **Blood caps a derive**: 64 MiB, 50 million steps, and the size of what it writes, whatever `@budget` says. In `parla/`, keep what runs per text small: a plural rule is a call, not its conditions.

@@ -27,3 +27,10 @@ test "a catalog lists its keys in any order" {
     assert Night.Message.GoodNight.text(.It) == "Buona notte"
     assert Night.Message.SleepWell { name: "Ada" }.text(.It) == "Dormi bene, Ada"
 }
+
+test "lookup finds a message by its key, where it needs no value" {
+    assert Night.lookup("good_night") == .Some(Night.Message.GoodNight)
+    assert Night.lookup("GoodNight") is .None
+    assert Night.lookup("good") is .None
+    assert Night.lookup("sleep_well") is .None
+}

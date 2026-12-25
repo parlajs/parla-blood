@@ -89,6 +89,16 @@ Cart.t(status(3)) // 3 articoli
 
 So a function that has no locale can still return a message. You can keep messages in a `Vec`, match on them, or compare them with `==`.
 
+## A key from data
+
+Where a file or an API names a message, `lookup` finds it by its key, as the catalog spells it:
+
+```blood
+if Items.lookup(row.item) is .Some(item) { Items.t(item) } else { row.item.clone() }
+```
+
+It gives `.None` for a key the namespace lacks, and for a message with variables, as a key brings no values. So a text that data names has none.
+
 ## Which texts it needs
 
 Every catalog needs every key, or the namespace does not compile. [Locales](/guide/locales/#a-partial-locale) covers the exception.

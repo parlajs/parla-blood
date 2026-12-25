@@ -15,6 +15,7 @@ For a namespace `Cart`, they write:
 | ----------------------------------------------------- | -------------------------------------------------------------- |
 | `Cart.Message`                                        | An enum: a variant per key, whose fields are `i64`, `f64`, `str` or a `std.time` type |
 | `Cart.t(message: Cart.Message) -> str needs { parla.Page }` | The message in the [page's locale](../guide/locales.md#the-page) |
+| `Cart.lookup(key: str) -> Option<Cart.Message>`       | The message with [a key from data](../guide/messages.md#a-key-from-data) |
 | `Cart.Message.text(message: Self, locale: Locale) -> str` | The message in a locale                                    |
 | `==`                                                  | Whether two messages are the same, with the same fields        |
 

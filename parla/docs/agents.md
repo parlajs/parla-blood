@@ -88,7 +88,7 @@ pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
 
 ## Rules
 
-- A key `out_of_stock` is the message `OrderError.Message.OutOfStock`. A key is never a string: there is no `t("cart.title")`.
+- A key `out_of_stock` is the message `OrderError.Message.OutOfStock`. A key is not a string: there is no `t("cart.title")`. Only for a key that comes from data, `Items.lookup(key)` gives an `Option` of a message.
 - The texts give a message its fields: an `i64` where one counts or formats it, an `f64` for decimals and prices, a [`std.time` type](reference/syntax.md#dates-and-times) for dates, and a `str` elsewhere.
 - `Cart.t(…)` writes in the page's locale, and a function that calls it, or calls one that does, declares `needs { parla.Page }`. Set the locale once, with `provide { Locale.Page(locale) } { … }`, where the page or the request starts.
 - `Cart.Message.Title.text(.It)` is for a locale other than the page's.
