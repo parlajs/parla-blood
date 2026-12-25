@@ -35,12 +35,12 @@ priv struct Scope {
 priv struct Field { name: str, kind: Kind }
 
 /// A namespace whose texts are ICU MessageFormat: a struct with a field `locale`, which names the enum
-/// of locales, and a catalog for each. Its messages are the variants of `Message`, and `{T}.t` writes one for the `Page`.
+/// of locales, and a catalog for each. Its messages are the variants of `Message`: `{T}.t` writes one for the `Page`, and `{T}.lookup` finds one by its key.
 @deriver(
     parla.derive_icu,
     attr_owner: parla.Locale,
-    uses: [Runtime, Page, page_locale, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
-    outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "impl std.Eq for {T}.Message"],
+    uses: [Runtime, Page, page_locale, std.Eq, std.Option, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "fn {T}.lookup", "impl std.Eq for {T}.Message"],
 )
 pub trait Icu {}
 
@@ -48,8 +48,8 @@ pub trait Icu {}
 @deriver(
     parla.derive_mf2,
     attr_owner: parla.Locale,
-    uses: [Runtime, Page, page_locale, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
-    outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "impl std.Eq for {T}.Message"],
+    uses: [Runtime, Page, page_locale, std.Eq, std.Option, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "fn {T}.lookup", "impl std.Eq for {T}.Message"],
 )
 pub trait Mf2 {}
 
@@ -241,6 +241,8 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     let variants: Vec<std.meta.Variant> = []
     let kinds: Vec<Vec<Field>> = []
     let arms: Vec<std.meta.MatchArm> = []
+    let found: Vec<std.meta.MatchArm> = []
+    let option = std.meta.declared_use(s, "std.Option")?
     if keys.is_empty() { fail refused("", "`${catalogs[0].key}` has no texts") }
     let taken: Map<str, u64> = []
     for place in 0..keys.len() {
@@ -261,12 +263,26 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
         let by_locale = write_entry(mut w, catalogs, entry, locale)?
         let pat = std.meta.variant_bind_pat(mut w.b, message_def, name, "field_", fields)
         arms.push(std.meta.arm(mut w.b, pat, by_locale))
+        if fields.is_empty() {
+            let by_key = std.meta.str_pat(mut w.b, key)
+            let value = std.meta.push_expr(mut w.b, std.meta.ExprNode.EnumInit { ty: message_def, type_args: [], variant: name.clone(), fields: [] })
+            let some = std.meta.push_expr(mut w.b, std.meta.ExprNode.EnumInit {
+                ty: option, type_args: [message_ty], variant: "Some", fields: [std.meta.FieldInit { name: "value", value }],
+            })
+            found.push(std.meta.arm(mut w.b, by_key, some))
+        }
         variants.push(std.meta.Variant { name, fields, attrs: [], doc: entry.source.clone() })
         kinds.push(entry.fields.clone())
     }
     let message = std.meta.param(mut w.b, 0u32)
     let text = std.meta.match_expr(mut w.b, message, arms)
     let same = write_eq(mut w, message_def, variants, kinds)
+    let other = std.meta.wild_pat(mut w.b)
+    let none = std.meta.push_expr(mut w.b, std.meta.ExprNode.EnumInit { ty: option, type_args: [message_ty], variant: "None", fields: [] })
+    found.push(std.meta.arm(mut w.b, other, none))
+    let key = std.meta.param(mut w.b, 0u32)
+    let lookup = std.meta.match_expr(mut w.b, key, found)
+    let option_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Named { def: option, args: [message_ty] })
     let name = "${std.meta.def_info(s, s.target).name}.Message"
     let eq = std.meta.declared_use(s, "std.Eq")?
     let page_ty = std.meta.named_ty(mut w.b, std.meta.declared_use(s, "parla.Page")?)
@@ -288,6 +304,14 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
             needs: [page_ty],
             overflow: std.meta.OverflowMode.Default,
             body: t,
+        },
+        std.meta.Item.Fn {
+            name: "${std.meta.def_info(s, s.target).name}.lookup",
+            params: [new_param("key", str_ty)],
+            return_type: option_ty,
+            needs: [],
+            overflow: std.meta.OverflowMode.Default,
+            body: lookup,
         },
         std.meta.Item.Impl {
             trait_def: eq,

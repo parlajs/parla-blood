@@ -65,6 +65,7 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 - A missing text does not compile, but in a `partial` locale, or in a region such as `EnGb` where `En` is a locale: it is borrowed from the language, then from the first locale, with that text's plurals and the page's numbers.
 - `Cart.t(.Title)` writes a message in the page's locale, which `provide { Locale.Page(.It) } { … }` sets once. A function that calls it declares `needs { parla.Page }`.
 - `Cart.Message.Title.text(.It)` writes it in a locale you name.
+- `Items.lookup("iron_sword")` finds the message of a key from data, if it has no variables.
 - `Locale.from_tag("pt-BR")`, `Locale.matching(accept_language)`, `.tag()` and `.text_direction()` come from `parla.Locale`.
 
 A coding agent finds these docs [in the package](https://parlajs.github.io/parla-blood/agents/).
