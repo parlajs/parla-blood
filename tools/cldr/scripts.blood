@@ -71,7 +71,7 @@ priv fn regions_under(root: str, mut out: str) needs { std.sys.Fs } fails { Erro
             if above[0] != parts[0] || above.len() < 2 { break }
             let place = std.text.ascii_lower_str("${above[0]}-${above[above.len() - 1]}")
             let area = std.text.ascii_lower_str(parts[parts.len() - 1])
-            let before = match under.get_cloned(place) { .Some(known) => "$known ", .None => "" }
+            let before = match under.get_view(place) { .Some(known) => "$known ", .None => "" }
             under.insert(place, "$before$area")
         }
     }

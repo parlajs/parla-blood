@@ -4,7 +4,10 @@ set -eu
 cd "$(dirname "$0")"
 
 blood check
-blood lint
+lint=$(blood lint 2>&1) || { echo "$lint"; exit 1; }
+echo "$lint"
+# It exits with 0 where all it has is advice
+case $lint in *'lint['*) exit 1 ;; esac
 blood test
 ./refusals/check.sh
 
