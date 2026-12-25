@@ -1,0 +1,158 @@
+---
+import { readFile } from 'node:fs/promises';
+
+import { locales, readPage } from '../demo/blood.ts';
+import type { Locale } from '../demo/blood.ts';
+import { nameOf } from '../demo/showcase.ts';
+
+import CodePanel from './CodePanel.astro';
+
+const start: Locale = 'it';
+
+// What a page without scripts or WebAssembly keeps
+const { instance } = await WebAssembly.instantiate(await readFile('public/demo.wasm'));
+const page = readPage(instance);
+---
+
+<parla-page class="live not-content">
+  <div class="hero">
+    <div>
+      <h2>One page.<br />Switch it whenever you like.</h2>
+      <p class="lead">Only the page knows its language. Every text, price and date on it follows.</p>
+      <div class="languages" role="group" aria-label="Language">
+        {
+          locales.map((locale) => (
+            <button type="button" lang={locale} data-locale={locale} aria-pressed={String(locale === start)} disabled>
+              {nameOf(locale)}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="editor">
+      <div class="cart" aria-live="polite" set:html={page(start, 2)} />
+      <div class="value">
+        <button type="button" data-step="-1" aria-label="One bottle less" disabled>−</button>
+        <input type="range" min="0" max="12" value="2" aria-label="Bottles" disabled />
+        <button type="button" data-step="1" aria-label="One bottle more" disabled>+</button>
+      </div>
+    </div>
+  </div>
+  <CodePanel locale={start} />
+</parla-page>
+
+<script>
+  import { loadPage } from '../demo/blood.ts';
+  import type { Locale, Page } from '../demo/blood.ts';
+  import { fadeIn } from '../demo/fadeIn.ts';
+  import { onSettle } from '../demo/onSettle.ts';
+
+  /** Gives `cart` the lines of `next`, and keeps those that say the same, so that only a new text fades in. */
+  function update(cart: Element, next: Element): void {
+    const [shown, drawn] = [cart.firstElementChild, next.firstElementChild];
+    if (!shown || !drawn) {
+      return;
+    }
+    shown.setAttribute('lang', drawn.getAttribute('lang') ?? '');
+    shown.setAttribute('dir', drawn.getAttribute('dir') ?? '');
+    const lines = [...shown.children];
+    for (const [index, line] of [...drawn.children].entries()) {
+      const old = lines[index];
+      if (!old) {
+        shown.append(line);
+        fadeIn(line);
+      } else if (old.innerHTML !== line.innerHTML) {
+        old.innerHTML = line.innerHTML;
+        fadeIn(old);
+      }
+    }
+    for (const line of lines.slice(drawn.children.length)) {
+      line.remove();
+    }
+  }
+
+  class PageDemo extends HTMLElement {
+    async connectedCallback(): Promise<void> {
+      let page: Page;
+      try {
+        page = await loadPage();
+      } catch {
+        return;
+      }
+      const input = this.querySelector('input');
+      const cart = this.querySelector('.cart');
+      const code = this.querySelector<HTMLElement>('parla-code');
+      const languages = [...this.querySelectorAll<HTMLButtonElement>('.languages button')];
+      if (!input || !cart || !code) {
+        return;
+      }
+      for (const control of this.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')) {
+        control.disabled = false;
+      }
+
+      let locale = code.dataset['locale'] as Locale;
+      const render = (): void => {
+        const next = document.createElement('div');
+        next.innerHTML = page(locale, input.valueAsNumber);
+        update(cart, next);
+        for (const language of languages) {
+          language.ariaPressed = String(language.dataset['locale'] === locale);
+        }
+      };
+      for (const language of languages) {
+        language.addEventListener('click', () => {
+          locale = language.dataset['locale'] as Locale;
+          code.dataset['locale'] = locale;
+          render();
+        });
+      }
+      for (const step of this.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+        step.addEventListener('click', () => {
+          input.stepUp(Number(step.dataset['step']));
+          render();
+        });
+      }
+      onSettle(input, render);
+      // A reload keeps the range where it was
+      render();
+    }
+  }
+  customElements.define('parla-page', PageDemo);
+</script>
+
+<style is:global>
+  .live .lead {
+    margin: 0.9rem 0 1.1rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .live .languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-inline-start: -0.75rem;
+  }
+
+  .live .cart {
+    /* The title and four lines, so that nothing moves as they come and go */
+    min-height: 13.5rem;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .live .cart h3 {
+    margin: 0 0 0.6rem;
+    font-size: 1.4rem;
+    font-weight: 650;
+    line-height: 1.2;
+    color: var(--sl-color-white);
+  }
+
+  .live .cart p {
+    margin: 0.35rem 0;
+  }
+
+  .live .cart strong {
+    font-weight: 600;
+    color: var(--blood);
+  }
+</style>

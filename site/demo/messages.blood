@@ -25,3 +25,15 @@ namespace demo
     ja: locales.ja.OrderError,
     zh: locales.zh.OrderError,
 }
+
+@derive(parla.Icu) pub struct Page {
+    locale: Locale,
+    en: locales.en.Page,
+    it: locales.it.Page,
+    de: locales.de.Page,
+    es: locales.es.Page,
+    ru: locales.ru.Page,
+    ar: locales.ar.Page,
+    ja: locales.ja.Page,
+    zh: locales.zh.Page,
+}

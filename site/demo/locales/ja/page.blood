@@ -1,0 +1,7 @@
+namespace demo.locales.ja
+
+pub struct Page {
+    title: str = "カート",
+    total: str = "合計: {price, number, ::currency/EUR}",
+    best_before: str = "賞味期限: {day, date, long}",
+}

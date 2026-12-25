@@ -9,17 +9,17 @@ import wasm from '../../../../demo/wasm.blood?raw';
 
 Messages need no operating system, so they run as `wasm32-unknown-unknown` and import nothing of the host. The [showcase](/showcase/) is built this way.
 
-Export a function that writes the text to memory JavaScript gives it:
+Export functions that write their text to memory JavaScript gives them:
 
 <Code lang="blood" title="site/demo/wasm.blood" code={wasm.trimEnd()} />
 
-Name the function in `package.blood`, with `ffi: Ffi { symbols: ["demo_text"] }`, then build:
+Name them in `package.blood`, with `ffi: Ffi { symbols: ["demo_text", "demo_page"] }`, then build:
 
 ```sh
 blood build demo --target wasm32-unknown-unknown --emit cdylib -o demo.wasm
 ```
 
-In JavaScript, take memory from `blood_alloc`, call the function and decode the bytes:
+In JavaScript, take memory from `blood_alloc`, call a function and decode the bytes:
 
 ```js
 const { instance } = await WebAssembly.instantiateStreaming(fetch('demo.wasm'));

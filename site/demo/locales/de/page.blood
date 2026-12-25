@@ -1,0 +1,7 @@
+namespace demo.locales.de
+
+pub struct Page {
+    title: str = "Dein Warenkorb",
+    total: str = "Summe: {price, number, ::currency/EUR}",
+    best_before: str = "Haltbar bis {day, date, long}",
+}

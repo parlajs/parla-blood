@@ -1,0 +1,7 @@
+namespace demo.locales.zh
+
+pub struct Page {
+    title: str = "购物车",
+    total: str = "总计：{price, number, ::currency/EUR}",
+    best_before: str = "最佳饮用期至 {day, date, long}",
+}

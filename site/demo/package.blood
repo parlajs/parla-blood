@@ -2,5 +2,5 @@
 Package {
     name: "demo"
     deps: [Dep { name: "parla" }]
-    ffi: Ffi { symbols: ["demo_text"] }
+    ffi: Ffi { symbols: ["demo_text", "demo_page"] }
 }
