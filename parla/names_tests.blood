@@ -16,3 +16,12 @@ test "a derived locale reads and writes its tag" {
     assert Sample.from_tag("zh-Hant-TW") == .Some(.ZhHantTw)
     assert Sample.from_tag("pt") == .None
 }
+
+test "a locale's name is a tag" {
+    for name in ["En", "Fil", "PtBr", "Es419", "ZhHant", "ZhHantTw", "CaEsValencia", "BeTarask", "De1996", "SlRozajBiske1994"] {
+        std.test.assert_eq(name, "${is_locale_name(name)}", "true")
+    }
+    for name in ["E", "EN", "EnUS", "English", "Sr_Latn", "ZhHANT", "ZhTwHant", "EnGbUs", "ZhHantHans", "EsMx419", "Es41", "BeTaraskBy", "Valencian", "BeTaras_k", "EsAbc", "EnUsUnbelievable"] {
+        std.test.assert_eq(name, "${is_locale_name(name)}", "false")
+    }
+}

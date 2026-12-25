@@ -3,6 +3,7 @@ BrokenIcu: hello: en: ICU needs "}" or "," after {name, at 8
 BrokenMf2: hello: en: MF2 "}" is missing, at 9
 EnumCatalog: it: a catalog is a struct
 IntegerAndDecimal: left: it: `n` is read both as an integer and as a decimal
+LocaleInCapitals: EnUS: is no language tag: write `en-US` as `EnUs`, and `zh-Hant` as `ZhHant`
 LocaleNotAnEnum: locale: is not an enum
 LocaleStruct: locales are the variants of an enum
 LocaleWithFields: Other: a locale has no fields

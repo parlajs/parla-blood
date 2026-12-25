@@ -39,6 +39,8 @@ pub struct NotATextEn { hello: i64 = 1 }
 
 @derive(parla.Locale) pub enum LocaleWithFields { En, Other { tag: str } }
 
+@derive(parla.Locale) pub enum LocaleInCapitals { En, EnUS }
+
 @derive(parla.Locale) pub struct LocaleStruct { pub tag: str }
 
 pub struct UnknownVariableEn { hello: str = "Hi {name}" }
