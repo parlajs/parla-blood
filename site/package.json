@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "wasm": "./wasm.sh",
+    "agent-docs": "node agentDocs.ts",
     "dev": "pnpm run wasm && astro dev",
-    "build": "pnpm run wasm && astro build",
+    "build": "pnpm run wasm && pnpm run agent-docs && astro build",
     "preview": "astro preview",
     "typecheck": "astro sync && tsc -p tsconfig.json"
   },

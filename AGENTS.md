@@ -18,6 +18,7 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 - **Run `./validate.sh` before handing work over**, and `pnpm typecheck && pnpm site:build` where `site/` changed.
 - **Never hand-edit `parla/cldr_data.blood`.** CLDR is 48.2.0. To update it, clone `unicode-org/cldr-json` at a tag and run
   `blood run parla.cldr.main -- <clone>/cldr-json parla/cldr_data.blood`.
+- **Never hand-edit `parla/docs/`**: `pnpm site:build` writes it from the site's pages, for coding agents. Commit it: Blood fetches what a tag has. A new component in a page needs a rule in `site/src/markdown.ts`.
 - **Nothing is dropped silently**: what a deriver cannot compile it refuses, naming the key and the locale.
   A parser's new refusal goes in `parla/parser_tests.blood`, and a deriver's in `refusals/`: `./refusals/check.sh --write` writes the errors, so read the diff.
 - **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1, `intl-messageformat` 12.2 and `Intl` with ICU 78.3 (dates are its `dateStyle` and `timeStyle`, as in Parla): an expectation changes only for what those print. One differs on purpose: `::currency/EUR .#` may write no cents, as in ICU, where `intl-messageformat` writes one.
