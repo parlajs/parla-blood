@@ -8,30 +8,15 @@ prev: false
 next: false
 ---
 
-import { Code } from '@astrojs/starlight/components';
-
-import en from '../../../demo/locales/en/cart.blood?raw';
-import it from '../../../demo/locales/it/cart.blood?raw';
-import messages from '../../../demo/messages.blood?raw';
 import FeatureCard from '@parlajs/site-kit/FeatureCard.astro';
+import Page from '../../components/Page.astro';
 import Showcase from '../../components/Showcase.astro';
 
 <div class="showcase">
 
 <Showcase />
 
-The texts above come from Blood, compiled to WebAssembly. The first two come from a catalog per language, and the namespace that names them:
-
-<Code lang="blood" title="site/demo/locales/en/cart.blood" wrap code={en.trimEnd()} />
-
-<Code lang="blood" title="site/demo/locales/it/cart.blood" wrap code={it.trimEnd()} />
-
-<Code
-  lang="blood"
-  title="site/demo/messages.blood"
-  wrap
-  code={messages.slice(0, messages.indexOf('@derive(parla.Icu) pub struct OrderError')).trimEnd()}
-/>
+<Page />
 
 ## How each part works
 
@@ -45,8 +30,11 @@ The texts above come from Blood, compiled to WebAssembly. The first two come fro
   <FeatureCard icon="warning" title="Error" href="/guide/errors/">
     A message to fail with, in every language.
   </FeatureCard>
+  <FeatureCard icon="translate" title="Switch" href="/guide/locales/#the-page">
+    Change the page's locale and draw again: no call names it.
+  </FeatureCard>
   <FeatureCard icon="laptop" title="This page" href="/guide/webassembly/">
-    One exported function writes the text for JavaScript to read.
+    Two exported functions write what JavaScript shows.
   </FeatureCard>
 </div>
 

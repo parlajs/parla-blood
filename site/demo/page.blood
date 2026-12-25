@@ -1,0 +1,23 @@
+namespace demo
+
+@derive(Copy) pub struct State { locale: Locale, bottles: i64 }
+
+priv const STOCK: i64 = 12
+
+/// No locale here: `t` writes in the page's.
+priv fn cart(bottles: i64) -> str needs { parla.Page } {
+    let html = "<h3>${Page.t(.Title)}</h3><p>${Cart.t(.Items { count: bottles })}</p>"
+    if bottles > 0 {
+        let day = std.time.Date { year: 2031, month: 12, day: 31 }
+        html.push("<p>${Page.t(.Total { price: bottles.to_f64() * 12.5 })}</p><p>${Page.t(.BestBefore { day })}</p>")
+    }
+    let left = STOCK - bottles
+    if left <= 3 { html.push("<p><strong>${OrderError.t(.OutOfStock { product: "Chianti", left })}</strong></p>") }
+    html
+}
+
+/// The one place that names it. A switch changes the state, and draws again.
+pub fn draw(state: State) -> str {
+    let (lang, dir) = (state.locale.tag(), state.locale.text_direction())
+    provide { Locale.Page(state.locale) } { "<div lang=\"$lang\" dir=\"$dir\">${cart(state.bottles)}</div>" }
+}

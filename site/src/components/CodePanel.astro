@@ -1,0 +1,229 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import blood from '@parlajs/site-kit/icons/blood.svg';
+
+import { locales } from '../demo/blood.ts';
+import { parlaLines } from '../demo/sources.ts';
+import type { Source } from '../demo/sources.ts';
+import { base } from '../site.ts';
+
+interface Props {
+  /** The locale the page starts in. */
+  readonly locale: string;
+}
+
+const { locale: shown } = Astro.props;
+const files = import.meta.glob<string>('../../demo/**/*.blood', { query: '?raw', import: 'default', eager: true });
+const read = (path: string): string => {
+  const code = files[`../../demo/${path}`];
+  if (code === undefined) {
+    throw new Error(`no demo/${path}`);
+  }
+  return code.trimEnd();
+};
+const page = read('page.blood');
+// A tab each: a file, or a catalog in every locale
+const tabs: ReadonlyArray<ReadonlyArray<Source>> = [
+  [{ label: 'page.blood', code: page, parla: parlaLines(page) }],
+  [{ label: 'messages.blood', code: read('messages.blood') }],
+  ...['page', 'cart', 'order_error'].map((name) =>
+    locales.map((locale) => ({ label: `${locale}/${name}.blood`, code: read(`locales/${locale}/${name}.blood`), locale })),
+  ),
+];
+const mark = `${base}/icon.svg`;
+const isHidden = ({ locale }: Source): boolean => locale !== undefined && locale !== shown;
+---
+
+<noscript>
+  <style is:inline>
+    .code-panel .file-tabs {
+      display: none;
+    }
+    .code-panel [role='tabpanel'][hidden] {
+      display: block;
+    }
+  </style>
+</noscript>
+
+<parla-code class="code-panel not-content" data-locale={shown}>
+  <ul class="legend">
+    <li><span class="line"></span>A line that uses Parla</li>
+    <li><span><img src={blood.src} alt="" /><img src={mark} alt="" /></span>Blood that uses Parla</li>
+    <li><span><img src={mark} alt="" /></span>A file only Parla needs: the namespaces and their texts</li>
+  </ul>
+  <div class="files">
+    <div class="file-tabs" role="tablist" aria-label="The page's code">
+      {
+        tabs.map((sources, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`file-tab-${index}`}
+            aria-controls={`file-${index}`}
+            aria-selected={String(index === 0)}
+            tabindex={index === 0 ? 0 : -1}
+            disabled>
+            {sources[0]?.parla && <img src={blood.src} alt="" />}
+            <img src={mark} alt="" />
+            {sources.map((source) => (
+              <span data-locale={source.locale} hidden={isHidden(source)}>
+                {source.label}
+              </span>
+            ))}
+          </button>
+        ))
+      }
+    </div>
+    {
+      tabs.map((sources, index) => (
+        <div role="tabpanel" id={`file-${index}`} aria-labelledby={`file-tab-${index}`} hidden={index !== 0}>
+          {sources.map((source) => (
+            <div data-locale={source.locale} hidden={isHidden(source)}>
+              <Code lang="blood" frame="none" wrap code={source.code} mark={[...(source.parla ?? [])]} />
+            </div>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</parla-code>
+
+<script>
+  /** The files behind the page. Setting `data-locale` shows the catalogs of that locale. */
+  class CodePanel extends HTMLElement {
+    static readonly observedAttributes = ['data-locale'];
+
+    connectedCallback(): void {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+      const panels = [...this.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+      const select = (selected: number): void => {
+        for (const [index, tab] of tabs.entries()) {
+          tab.ariaSelected = String(index === selected);
+          tab.tabIndex = index === selected ? 0 : -1;
+        }
+        for (const [index, panel] of panels.entries()) {
+          panel.hidden = index !== selected;
+        }
+      };
+      for (const [index, tab] of tabs.entries()) {
+        tab.disabled = false;
+        tab.addEventListener('click', () => {
+          select(index);
+        });
+        tab.addEventListener('keydown', ({ key }) => {
+          const step = { ArrowLeft: -1, ArrowRight: 1 }[key];
+          if (step === undefined) {
+            return;
+          }
+          const next = (index + step + tabs.length) % tabs.length;
+          select(next);
+          tabs[next]?.focus();
+        });
+      }
+    }
+
+    attributeChangedCallback(): void {
+      for (const part of this.querySelectorAll<HTMLElement>('[data-locale]')) {
+        part.hidden = part.dataset['locale'] !== this.dataset['locale'];
+      }
+    }
+  }
+  customElements.define('parla-code', CodePanel);
+</script>
+
+<style is:global>
+  .code-panel {
+    --line: var(--sl-color-gray-5);
+
+    display: block;
+    margin-block: 1rem 2.5rem;
+  }
+
+  .code-panel [hidden] {
+    display: none;
+  }
+
+  .code-panel .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    font-size: 0.875rem;
+    list-style: none;
+  }
+
+  .code-panel .legend li,
+  .code-panel .legend li > span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .code-panel .legend li > span {
+    flex: none;
+    gap: 0.25rem;
+  }
+
+  .code-panel .legend .line {
+    width: 2rem;
+    height: 1rem;
+    border-inline-start: 3px solid light-dark(#2563eb, #60a5fa);
+    background: light-dark(#2563eb1f, #60a5fa2b);
+  }
+
+  .code-panel img {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .code-panel .files {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+  }
+
+  .code-panel .file-tabs {
+    display: flex;
+    gap: 0.125rem;
+    overflow-x: auto;
+    padding: 0.375rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .code-panel [role='tab'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-radius: 0.55rem;
+    font: 0.8125rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color: var(--sl-color-gray-2);
+    background: none;
+    cursor: pointer;
+  }
+
+  .code-panel [role='tab'][aria-selected='true'] {
+    /* The tab speaks its file: the logo's bubble */
+    border-end-start-radius: 0;
+    font-weight: 600;
+    color: light-dark(#1d4ed8, #bfd3ff);
+    background: light-dark(#e6edfd, #1d2b52);
+  }
+
+  .code-panel [role='tab']:focus-visible {
+    /* The row scrolls, and would cut an outline drawn outside */
+    outline-offset: -2px;
+  }
+
+  .code-panel .expressive-code {
+    --ec-brdWd: 0;
+    --ec-tm-markBg: light-dark(#2563eb1f, #60a5fa2b);
+    --ec-tm-markBrdCol: light-dark(#2563eb, #60a5fa);
+
+    margin: 0;
+  }
+</style>

@@ -22,7 +22,7 @@ const text = readText(instance);
           <button type="button" data-message="outOfStock" aria-pressed="false" disabled>Error</button>
         </div>
       </div>
-      <p class="code"><code set:html={callOf('items', 3)} /></p>
+      <p class="call"><code set:html={callOf('items', 3)} /></p>
       <div class="value">
         <button type="button" data-step="-1" aria-label="One less" disabled>−</button>
         <input type="range" min="0" max="120" value="3" aria-label="Value" disabled />
@@ -50,6 +50,8 @@ const text = readText(instance);
 <script>
   import { loadText, locales } from '../demo/blood.ts';
   import type { Locale, Message, Text } from '../demo/blood.ts';
+  import { fadeIn } from '../demo/fadeIn.ts';
+  import { onSettle } from '../demo/onSettle.ts';
   import { callOf, formsOf } from '../demo/showcase.ts';
 
   function showForms(target: Element, locale: Locale, message: Message, value: number): void {
@@ -74,7 +76,7 @@ const text = readText(instance);
         return;
       }
       const input = this.querySelector('input');
-      const editor = this.querySelector('.code code');
+      const editor = this.querySelector('.call code');
       const bubbles = [...this.querySelectorAll('.bubbles li')];
       const tabs = [...this.querySelectorAll<HTMLButtonElement>('[data-message]')];
       if (!input || !editor) {
@@ -102,10 +104,7 @@ const text = readText(instance);
           const next = text(message, locale, value);
           if (shown.textContent !== next) {
             shown.textContent = next;
-            // A drag would restart the fade at every step, and the text would stay dim
-            if (!calm.matches && shown.getAnimations().length === 0) {
-              shown.animate({ opacity: [0.35, 1], translate: ['0 0.2rem', '0 0'] }, 200);
-            }
+            fadeIn(shown);
           }
           showForms(forms, locale, message, value);
         }
@@ -123,7 +122,7 @@ const text = readText(instance);
           render();
         });
       }
-      input.addEventListener('input', render);
+      onSettle(input, render);
       render();
 
       // A short count on arrival shows that the bubbles answer to the value
@@ -241,7 +240,7 @@ const text = readText(instance);
     background: light-dark(#e6edfd, #1d2b52);
   }
 
-  .live .code {
+  .live .call {
     /* The longest call takes three lines */
     min-height: calc(3lh + 2.2rem);
     margin: 0;
@@ -249,18 +248,18 @@ const text = readText(instance);
     font: 1rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
 
-  .live .code code {
+  .live .call code {
     padding: 0;
     font: inherit;
     background: none;
   }
 
-  .live .code b {
+  .live .call b {
     font-weight: inherit;
     color: light-dark(#8250df, #d2a8ff);
   }
 
-  .live .code i {
+  .live .call i {
     font-style: normal;
     color: light-dark(#0550ae, #79c0ff);
   }

@@ -1,0 +1,7 @@
+namespace demo.locales.es
+
+pub struct Page {
+    title: str = "Tu carrito",
+    total: str = "Total: {price, number, ::currency/EUR}",
+    best_before: str = "Consumir antes del {day, date, long}",
+}

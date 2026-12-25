@@ -1,0 +1,7 @@
+namespace demo.locales.ar
+
+pub struct Page {
+    title: str = "سلة التسوق",
+    total: str = "المجموع: {price, number, ::currency/EUR}",
+    best_before: str = "يفضل استهلاكه قبل {day, date, long}",
+}

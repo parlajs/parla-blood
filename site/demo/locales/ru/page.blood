@@ -1,0 +1,7 @@
+namespace demo.locales.ru
+
+pub struct Page {
+    title: str = "Ваша корзина",
+    total: str = "Итого: {price, number, ::currency/EUR}",
+    best_before: str = "Употребить до {day, date, long}",
+}
