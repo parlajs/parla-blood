@@ -52,3 +52,9 @@ test "a currency's code is three letters, and anything else is written as it is"
 test "a price that is no number says so" {
     assert price(std.f64.NAN, "USD", "en") == "$$NaN"
 }
+
+test "a language without plural rules of its own has the root's" {
+    let other = plural_rules("ja", "cardinal")?
+    for locale in ["tt", "tg", "qu", "nds-NL"] { assert plural_rules(locale, "cardinal")? == other && plural_rules(locale, "ordinal")? == other }
+    assert (plural_rules("tlh", "cardinal") catch { Error { .. } => 99 }) == 99
+}
