@@ -9,7 +9,8 @@ on:
       - main
 
 concurrency:
-  group: '${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}'
+  # every deploy shares a group, whoever starts it, so an older one never lands last
+  group: ${{ github.event_name == 'pull_request' && format('site-{0}', github.event.pull_request.number) || 'pages' }}
   # a deploy cut off midway leaves Pages half-updated
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 

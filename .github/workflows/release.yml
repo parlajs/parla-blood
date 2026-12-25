@@ -147,6 +147,12 @@ jobs:
             echo "::error::CHANGELOG.md has no entry for ${TAG}"
             exit 1
           fi
+          # `--target` moves no tag that exists, so the release would be of another commit
+          tagged="$(gh api "repos/${GH_REPO}/git/matching-refs/tags/${TAG}" --jq '.[] | select(.ref == "refs/tags/" + env.TAG).object.sha')"
+          if [ -n "${tagged}" ] && [ "${tagged}" != "${GITHUB_SHA}" ]; then
+            echo "::error::${TAG} is already the tag of ${tagged}"
+            exit 1
+          fi
           gh release create "${TAG}" --target "${GITHUB_SHA}" --title "${TAG}" --notes "${notes}"
 
   site:
