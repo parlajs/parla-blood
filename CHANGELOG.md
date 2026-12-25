@@ -1,5 +1,89 @@
 # @parlajs/blood
 
+## 0.8.0
+
+### 💥 Breaking changes
+
+- Needs Blood 0.0.23 ([#70](https://github.com/parlajs/parla-blood/pull/70) by [@marcalexiei](https://github.com/marcalexiei))
+
+  Install it with `blood toolchain install 0.0.23`, pin it with `blood toolchain use 0.0.23`, then run `blood pkg fetch` once.
+
+- A locale whose name is no language tag does not compile ([#52](https://github.com/parlajs/parla-blood/pull/52) by [@marcalexiei](https://github.com/marcalexiei))
+
+  `EnUS` was read as `en-u-s` in silence. Write `en-US` as `EnUs`.
+
+- `lookup` finds a message by its key ([#67](https://github.com/parlajs/parla-blood/pull/67) by [@marcalexiei](https://github.com/marcalexiei))
+
+  For a key that comes from data, such as a game's items:
+
+  ```blood
+  Items.lookup("iron_sword") // .Some(Items.Message.IronSword)
+  ```
+
+  It gives `.None` for a key the namespace lacks, and for a message with variables. An app's own `Items.lookup` needs another name.
+
+- `t` writes a message in the page's locale ([#60](https://github.com/parlajs/parla-blood/pull/60) by [@marcalexiei](https://github.com/marcalexiei))
+
+  Set the locale once, and leave it out of each call:
+
+  ```blood
+  fn header(count: i64) -> str needs { parla.Page } {
+      "${Cart.t(.Title)}: ${Cart.t(.Items { count })}"
+  }
+
+  provide { Locale.Page(.It) } { header(3) } // Il tuo carrello: 3 articoli
+  ```
+
+  `.text(locale)` stays, for a message in another language than the page's. An app's own `Cart.t` or `Locale.Page` needs another name.
+
+### ✨ Features
+
+- The docs ship in the package, for coding agents ([#62](https://github.com/parlajs/parla-blood/pull/62) by [@marcalexiei](https://github.com/marcalexiei))
+
+  They are in the `docs/` of the folder that `blood pkg info parla` prints as `cached`. [AI agents](https://parlajs.github.io/parla-blood/agents/) has what to add to your `AGENTS.md`.
+
+- A namespace holds about four times as many plain texts ([#66](https://github.com/parlajs/parla-blood/pull/66) by [@marcalexiei](https://github.com/marcalexiei))
+
+  In 10 languages, 1,000 messages of plain text now compile, in any order of the keys. Messages with many plural cases reach the same limit as before.
+
+- A currency named by a variable ([#45](https://github.com/parlajs/parla-blood/pull/45) by [@marcalexiei](https://github.com/marcalexiei))
+
+  A MessageFormat 2 text may take the currency from the app, as a `str`:
+
+  ```blood
+  total: str = r"Total: {$price :currency currency=$code}",
+
+  Shop.Message.Total { price: 12.5, code: "EUR" }.text(.En) // Total: €12.50
+  ```
+
+- Numbers without separators ([#44](https://github.com/parlajs/parla-blood/pull/44) by [@marcalexiei](https://github.com/marcalexiei))
+
+  A year or an id is an `i64` that prints as `2026`, not `2,026`, in the digits of its locale:
+
+  ```blood
+  founded: str = "Founded in {year, number, ::group-off}",
+  // MessageFormat 2
+  founded: str = r"Founded in {$year :number useGrouping=never}",
+  ```
+
+  Decimals, percentages and currencies take it too.
+
+### 🐛 Fixes
+
+- A text may write a currency's code in lower case, as `currency=eur` ([#49](https://github.com/parlajs/parla-blood/pull/49) by [@marcalexiei](https://github.com/marcalexiei))
+
+- An MF2 function after a declaration keeps its options ([#50](https://github.com/parlajs/parla-blood/pull/50) by [@marcalexiei](https://github.com/marcalexiei))
+
+  `useGrouping=auto` undoes a declared `never`, and `:date` and `:time` may follow `.input {$when :datetime}`.
+
+- Errors that gave the wrong reason ([#53](https://github.com/parlajs/parla-blood/pull/53) by [@marcalexiei](https://github.com/marcalexiei))
+
+  Among them `=+1`, `=1` in a `select`, an MF2 text that starts with `.`, and `u:locale`. An MF2 attribute may have a namespace.
+
+- Plurals compile in a language whose rules CLDR leaves out, such as Tatar ([#51](https://github.com/parlajs/parla-blood/pull/51) by [@marcalexiei](https://github.com/marcalexiei))
+
+  They have only `other`, as CLDR says. So do the ordinals of Norwegian Nynorsk and Maltese.
+
 ## 0.7.0
 
 ### 💥 Breaking changes
