@@ -14,6 +14,7 @@ pub struct Mf2Texts {
     pub year: str = r"{$n :number useGrouping=never}",
     pub whole: str = r"{$n :integer useGrouping=never} of {$n :integer useGrouping=auto}",
     pub declared: str = r".input {$n :number useGrouping=never} .match $n one {{one}} * {{{$n} {$n :integer}}}",
+    pub undone: str = r".input {$n :number useGrouping=never} .local $m = {$n :number useGrouping=auto} {{{$n} {$m}}}",
 }
 
 @derive(parla.Mf2) pub struct Mf2 { locale: Locale, en: Mf2Texts, it: Mf2Texts, en_in: Mf2Texts, fa: Mf2Texts, ar_dz: Mf2Texts }
@@ -30,6 +31,7 @@ pub struct IcuAmountTexts {
 }
 
 pub struct Mf2AmountTexts {
+    pub undone: str = r".input {$n :number useGrouping=never maximumFractionDigits=1} {{{$n :number useGrouping=auto}}}",
     pub fixed: str = r"{$n :number minimumFractionDigits=2 maximumFractionDigits=2 useGrouping=never}",
     pub percent: str = r"{$n :percent useGrouping=never}",
     pub price: str = r"{$n :currency currency=EUR useGrouping=never}",

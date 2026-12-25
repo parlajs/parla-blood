@@ -26,6 +26,7 @@ pub struct Mf2Texts {
     pub full: str = r"{$when :datetime dateStyle=full}",
     pub long: str = r"{$when :datetime dateLength=long timeStyle=medium}",
     pub short: str = r".input {$when :datetime dateStyle=short} {{{$when}}}",
+    pub apart: str = r".input {$when :datetime} {{{$when :date}, {$when :time}, {$when}}}",
 }
 
 @derive(parla.Mf2) pub struct Mf2 {
