@@ -120,7 +120,6 @@ priv fn named(s: std.meta.Schema, f: std.meta.Field) -> std.meta.Def fails { std
 /// The catalog of each locale, in the enum's order.
 priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fails { std.meta.Refused } {
     let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else { fail refused("locale", "is not an enum") }
-    if variants.is_empty() { fail refused("locale", "has no variants") }
     let fields = struct_fields(s, s.target, "")?
     let tags = [locale_tag(v.name) for v in variants]
     let catalogs: Vec<Texts> = []
@@ -168,7 +167,7 @@ priv fn read_entry(catalogs: Vec<Texts>, key: str, format: Format) -> Entry fail
         if at == 0 { entry.source = source.clone() }
         entry.messages.push(.Some(message))
     }
-    for v in variables { entry.fields.push(Field { name: v.name.clone(), kind: if v.kind is .Some(.Number) { .Integer } else { v.kind ?? .Text } }) }
+    for v in variables { entry.fields.push(Field { name: v.name.clone(), kind: v.kind ?? .Text }) }
     entry
 }
 
@@ -414,7 +413,6 @@ priv fn field_local(mut w: Writer, name: str) -> std.meta.Expr { std.meta.local(
 
 /// The text itself, or a string that statements add to.
 priv fn write_message(mut w: Writer, scope: Scope, parts: Vec<Part>) -> std.meta.Expr fails { Error } {
-    if parts.is_empty() { return std.meta.str_lit(mut w.b, "") }
     if parts.len() == 1 && parts[0] is .Text(value) { return std.meta.str_lit(mut w.b, value) }
     let plurals: Vec<Selector> = []
     collect_plurals(parts, mut plurals)
