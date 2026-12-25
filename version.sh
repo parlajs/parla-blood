@@ -14,3 +14,5 @@ replace() {
 replace parla/package.blood 'version: "'
 replace README.md 'parla-blood@v'
 replace site/src/content/docs/getting-started.mdx 'parla-blood@v'
+# The package's docs hold the version too
+node site/agentDocs.ts

@@ -5,7 +5,8 @@ export const base = '/parla-blood';
 export const description =
   'Typed, localized messages for Blood: a macro reads ICU and MessageFormat 2 while it compiles.';
 export const repo = 'https://github.com/parlajs/parla-blood';
-export const dev = import.meta.env.DEV;
+// Node imports this module too, and has no `env`
+export const dev = (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true;
 export const { blog, parla } = siteLinks({ dev });
 
 // `slug` fails the build for a page that does not exist
@@ -15,6 +16,7 @@ export const sidebar = [
     items: [
       { label: 'What is it?', slug: 'introduction' },
       { label: 'Getting started', slug: 'getting-started' },
+      { label: 'AI agents', slug: 'agents' },
     ],
   },
   {

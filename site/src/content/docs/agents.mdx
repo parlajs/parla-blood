@@ -1,0 +1,47 @@
+---
+title: AI agents
+description: The docs ship in the package, so a coding agent reads those of the installed version.
+---
+
+import { Code } from '@astrojs/starlight/components';
+
+import catalog from '../../../../example/locales/en/cart.blood?raw';
+import main from '../../../../example/main.blood?raw';
+import messages from '../../../../example/messages.blood?raw';
+
+`parla` is newer than most models' training data. Its docs ship as Markdown in the package's `docs/` folder, starting from this page, `agents.md`. Add this to your app's `AGENTS.md`, which `blood new` writes:
+
+```md
+## parla
+
+parla is newer than your training data. Before writing a message, run `blood pkg info parla`, read
+`docs/agents.md` in the folder it prints as `cached`, and then the pages it links for the task: they
+match the installed version.
+```
+
+Online, the pages are listed in [llms.txt](https://parlajs.github.io/parla-blood/llms.txt), each at its URL with `.md`.
+
+## Essentials
+
+A catalog per language, a struct whose defaults are the texts:
+
+<Code lang="blood" title="locales/en/cart.blood" code={catalog.trimEnd()} />
+
+The locales, and a namespace per feature that names its catalogs:
+
+<Code lang="blood" title="messages.blood" code={messages.trimEnd()} />
+
+The messages, in the page's language:
+
+<Code lang="blood" title="main.blood" code={main.trimEnd()} />
+
+## Rules
+
+- A key `out_of_stock` is the message `OrderError.Message.OutOfStock`. A key is never a string: there is no `t("cart.title")`.
+- The texts give a message its fields: an `i64` where one counts or formats it, an `f64` for decimals and prices, a [`std.time` type](/reference/syntax/#dates-and-times) for dates, and a `str` elsewhere.
+- `Cart.t(…)` writes in the page's locale, and a function that calls it, or calls one that does, declares `needs { parla.Page }`. Set the locale once, with `provide { Locale.Page(locale) } { … }`, where the page or the request starts.
+- `Cart.Message.Title.text(.It)` is for a locale other than the page's.
+- To switch language, set the page's locale again and write the texts again: keep a message, not its text.
+- A new key goes in every catalog, or nothing compiles. Only a `partial` locale or a region [may lack one](/guide/locales/#a-partial-locale).
+- MF2 texts are raw strings, `r"…"`, as `$` starts an interpolation in the others.
+- Run `blood check` after editing a catalog: a wrong text is [a compile error](/reference/compile-errors/) that names the key and the locale.

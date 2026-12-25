@@ -67,6 +67,8 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 - `Cart.Message.Title.text(.It)` writes it in a locale you name.
 - `Locale.from_tag("pt-BR")`, `Locale.matching(accept_language)`, `.tag()` and `.text_direction()` come from `parla.Locale`.
 
+A coding agent finds these docs [in the package](https://parlajs.github.io/parla-blood/agents/).
+
 ## What it reads
 
 | Read                                         | Refused, for now                  |
