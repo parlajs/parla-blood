@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Blood
-        uses: marcalexiei/setup-blood@ae16dfd7ff4e9871830345f4cafb9e9d2ed6bd5d # main
+        uses: marcalexiei/setup-blood@0229111db551967f3f2b8223a743a87a2f0c00ce # v1.0.0
 
       # wasm-ld must read what clang writes, so it is the version of the runner's clang
       - name: Install wasm-ld

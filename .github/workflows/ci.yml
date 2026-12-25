@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Blood
-        uses: marcalexiei/setup-blood@ae16dfd7ff4e9871830345f4cafb9e9d2ed6bd5d # main
+        uses: marcalexiei/setup-blood@0229111db551967f3f2b8223a743a87a2f0c00ce # v1.0.0
 
       - name: Setup wasmtime
         uses: bytecodealliance/actions/wasmtime/setup@9152e710e9f7182e4c29ad218e4f335a7b203613 # v1.1.3
