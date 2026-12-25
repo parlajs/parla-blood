@@ -11,6 +11,7 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 | `example/`     | Messages in three languages, and a `main`                               |
 | `conformance/` | Derived code against JavaScript's output, native and WebAssembly        |
 | `refusals/`    | Namespaces that must not compile, against their errors                  |
+| `limits/`      | A big namespace that must compile                                       |
 | `site/`        | The docs (Starlight) and the showcase, whose messages run as WebAssembly |
 
 ## Rules
@@ -28,6 +29,7 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 - **The page's locale is a service**, `parla.Page`: Blood has no globals, and no generic services, so it holds a tag and not the app's enum.
   Its layer is `{Locale}.Page`, as four letters name no language: `{Locale}.In` was one.
 - **Blood caps a derive**: 64 MiB, 50 million steps, and the size of what it writes, whatever `@budget` says. In `parla/`, keep what runs per text small: a plural rule is a call, not its conditions.
+  In a macro, binding `catalogs[at]` copies it, and a write to a field copies its whole struct.
 - **The site shows real source**: `site/demo/` runs in its showcase, and its pages import `refusals/`. `pnpm site:dev` and `pnpm site:build` compile the demo first.
 - **Blood is pinned** in `workspace.blood`: a pre-1.0 update may change its syntax and its macros.
 - **A change users see adds a changeset**: `pnpm changeset`, for `@parlajs/blood`. Its first line is a conventional commit with no scope (`feat: currencies`),

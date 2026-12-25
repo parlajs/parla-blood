@@ -55,7 +55,9 @@ pub trait Mf2 {}
 
 /// One locale of a namespace, and its texts.
 priv struct Texts {
-    variant: str, key: str, tag: str, partial: bool, fields: Vec<std.meta.Field>
+    variant: str, key: str, tag: str, partial: bool,
+    /// In the order of the first locale's, `.None` where it lacks one.
+    texts: Vec<Option<str>>
     /// The locales whose texts it borrows, closest first.
     wider: Vec<u64>
 }
@@ -117,12 +119,15 @@ priv fn named(s: std.meta.Schema, f: std.meta.Field) -> std.meta.Def fails { std
     fail refused(f.name, "is neither the enum of locales nor a catalog")
 }
 
-/// The catalog of each locale, in the enum's order.
-priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fails { std.meta.Refused } {
+/// The keys, and the catalog of each locale in the enum's order.
+priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> (Vec<str>, Vec<Texts>) fails { std.meta.Refused } {
     let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, locale).shape else { fail refused("locale", "is not an enum") }
     let fields = struct_fields(s, s.target, "")?
     let tags = [locale_tag(v.name) for v in variants]
     let catalogs: Vec<Texts> = []
+    let keys: Vec<str> = []
+    // Finds a text at once: a scan per text would spend a big namespace's budget
+    let places: Map<str, u64> = []
     for v in variants {
         let key = locale_key(v.name)
         let .Some(f) = find_field(fields, key) else { fail refused("", "no field `$key`, for the locale `${v.name}`") }
@@ -132,37 +137,44 @@ priv fn read_catalogs(s: std.meta.Schema, locale: std.meta.Def) -> Vec<Texts> fa
         // What a region lacks, its language has.
         let partial = !catalogs.is_empty() && (!wider.is_empty() || std.meta.attr_bool(v.attrs, "partial")?)
         wider.push(0)
-        catalogs.push(Texts { variant: v.name.clone(), key, tag, partial, fields: struct_fields(s, named(s, f)?, key)?, wider })
+        let catalog = struct_fields(s, named(s, f)?, key)?
+        if catalogs.is_empty() {
+            for at in 0..catalog.len() {
+                keys.push(catalog[at].name.clone())
+                places.insert(catalog[at].name.clone(), at)
+            }
+        }
+        let texts: Vec<Option<str>> = [.None for _ in keys]
+        for text in catalog {
+            let .Some(at) = places.lookup(text.name) else { fail refused(text.name, "`$key` has a text, and `${catalogs[0].key}` has none") }
+            let .Literal { value: std.meta.Literal.Str { value: source } } = text.default else {
+                fail refused(text.name, "$key: a text is a str with a default")
+            }
+            texts[at] = .Some(source.clone())
+        }
+        catalogs.push(Texts { variant: v.name.clone(), key, tag, partial, texts, wider })
     }
     for f in fields {
         if f.name != "locale" && !has_locale(catalogs, f.name) { fail refused(f.name, "is no locale") }
     }
-    for catalog in catalogs {
-        for f in catalog.fields {
-            if find_field(catalogs[0].fields, f.name) is .None { fail refused(f.name, "`${catalog.key}` has a text, and `${catalogs[0].key}` has none") }
-        }
-    }
-    catalogs
+    (keys, catalogs)
 }
 
 /// What a message says in each locale, `.None` where it has no text.
 priv struct Entry { key: str, source: str, messages: Vec<Option<Message>>, fields: Vec<Field> }
 
-priv fn read_entry(catalogs: Vec<Texts>, key: str, format: Format) -> Entry fails { std.meta.Refused } {
+priv fn read_entry(catalogs: Vec<Texts>, key: str, place: u64, format: Format) -> Entry fails { std.meta.Refused } {
     let entry = Entry { key: key.clone(), source: "", messages: [], fields: [] }
     let variables: Vec<Variable> = []
     for at in 0..catalogs.len() {
-        let catalog = catalogs[at]
-        let .Some(f) = find_field(catalog.fields, key) else {
-            if !catalog.partial { fail refused(key, "has no text in `${catalog.key}`, which is not `partial`") }
+        // Binding `catalogs[at]` would copy the catalog, once per text
+        let .Some(source) = catalogs[at].texts[place] else {
+            if !catalogs[at].partial { fail refused(key, "has no text in `${catalogs[at].key}`, which is not `partial`") }
             entry.messages.push(.None)
             continue
         }
-        let .Literal { value: std.meta.Literal.Str { value: source } } = f.default else {
-            fail refused(key, "${catalog.key}: a text is a str with a default")
-        }
         let message = try { read_text(source, format, mut variables, at == 0)? } catch {
-            Error { message: why } => fail refused(key, "${catalog.key}: $why"),
+            Error { message: why } => fail refused(key, "${catalogs[at].key}: $why"),
         }
         if at == 0 { entry.source = source.clone() }
         entry.messages.push(.Some(message))
@@ -215,7 +227,7 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
         fail refused("", "no field locale, whose type is the enum of locales")
     }
     let locale = named(s, locale_field)?
-    let catalogs = read_catalogs(s, locale)?
+    let (keys, catalogs) = read_catalogs(s, locale)?
     let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, integers: [], decimals: [], dates: [], plurals: [] }
     let message_def = std.meta.emitted_def(0)
     let message_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Emitted { item: 0 })
@@ -229,14 +241,15 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     let variants: Vec<std.meta.Variant> = []
     let kinds: Vec<Vec<Field>> = []
     let arms: Vec<std.meta.MatchArm> = []
-    if catalogs[0].fields.is_empty() { fail refused("", "`${catalogs[0].key}` has no texts") }
-    for f in catalogs[0].fields {
-        let entry = read_entry(catalogs, f.name, format)?
-        let name = variant_name(f.name)
-        if !is_field_name(name) { fail refused(f.name, "names no message: it needs a letter first") }
-        for at in 0..variants.len() {
-            if variants[at].name == name { fail refused(f.name, "is the message `$name`, as `${catalogs[0].fields[at].name}` is") }
-        }
+    if keys.is_empty() { fail refused("", "`${catalogs[0].key}` has no texts") }
+    let taken: Map<str, u64> = []
+    for place in 0..keys.len() {
+        let key = keys[place].clone()
+        let entry = read_entry(catalogs, key, place, format)?
+        let name = variant_name(key)
+        if !is_field_name(name) { fail refused(key, "names no message: it needs a letter first") }
+        if taken.lookup(name) is .Some(other) { fail refused(key, "is the message `$name`, as `${keys[other]}` is") }
+        taken.insert(name.clone(), place)
         let fields: Vec<std.meta.Field> = []
         for v in entry.fields {
             let ty = match v.kind {

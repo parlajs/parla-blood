@@ -132,13 +132,18 @@ priv fn mf2_escaped(mut p: Mf2Reader) -> str fails { Error } {
     text
 }
 
+priv fn mf2_special(c: u8) -> bool { c == '{' || c == '}' || c == '\\' }
+
 /// Text and expressions: a quoted pattern up to its `}}`, a simple one up to the end.
 priv fn mf2_pattern(mut p: Mf2Reader, quoted: bool) -> Vec<Part> fails { Error } {
     let parts: Vec<Part> = []
     let start = p.at
     while p.at < p.source.len() {
+        // In a macro a write to `p` copies its source, so plain text takes one
+        let plain = p.at
+        while plain < p.source.len() && !mf2_special(p.source.byte(plain)) { plain += 1 }
+        if plain != p.at { p.at = plain; continue }
         let c = p.source.byte(p.at)
-        if c != '{' && c != '}' && c != '\\' { p.at += 1; continue }
         push_text(mut parts, p.source[start..p.at].clone())
         if c == '\\' { push_text(mut parts, mf2_escaped(mut p)?) }
         else if c == '{' {

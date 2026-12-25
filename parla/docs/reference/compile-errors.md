@@ -181,12 +181,13 @@ Add `needs { parla.Page }` after its return type, or `provide { Locale.Page(loca
 
 ## A namespace that is too big
 
-Blood limits what one macro may do. Past [about 600 texts](../guide/messages.md#how-many-fit-in-a-namespace) it stops with one of these, which name no message:
+Blood limits what one macro may do. Past [some size](../guide/messages.md#how-many-fit-in-a-namespace) it stops with one of these, which name no message:
 
 - `names: walk visit limit`
 - `plan wired visit limit`
 - `VM byte cap spent`
 - `step_budget_exceeded`
+- `plan expression node budget`
 - `reflection: adaptation exceeded 1000000 steps`
 
 Split the namespace in two.

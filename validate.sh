@@ -10,6 +10,7 @@ echo "$lint"
 case $lint in *'lint['*) exit 1 ;; esac
 blood test
 ./refusals/check.sh
+./limits/check.sh
 
 blood build parla.conformance --target wasm32-unknown-unknown --emit cdylib -o build/conformance.wasm
 mismatches=$(wasmtime run --invoke mismatch_count build/conformance.wasm)
