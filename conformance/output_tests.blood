@@ -12,7 +12,9 @@ test "messages are equal when their dates and times are" {
     assert dates.Icu.Message.Both { when } == dates.Icu.Message.Both { when }
     assert dates.Icu.Message.Both { when } != dates.Icu.Message.Both { when: later }
     assert dates.Icu.Message.Both { when } != dates.Icu.Message.Both { when: tomorrow }
-    assert dates.Icu.Message.Full { d: when.date } != dates.Icu.Message.Full { d: tomorrow.date }
+    for other in [day(2026, 7, 6), day(2026, 8, 5), day(2027, 7, 5)] {
+        assert dates.Icu.Message.Full { d: when.date } != dates.Icu.Message.Full { d: other }
+    }
     assert dates.Icu.Message.Clock { t: when.time } != dates.Icu.Message.Clock { t: later.time }
 }
 

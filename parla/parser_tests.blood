@@ -27,6 +27,7 @@ test "refuses the ICU it cannot compile" {
     refuses(.Icu, "{t, time, full}", "a full time names its zone")
     refuses(.Icu, "{n, duration}", "duration is not supported yet")
     refuses(.Icu, "<b>x</b>", "tags are not supported yet")
+    refuses(.Icu, "x</b>", "tags are not supported yet")
     refuses(.Icu, "{n, plural, offset:1 other {#}}", "not supported yet")
 }
 
@@ -99,6 +100,8 @@ test "refuses the MF2 it cannot compile" {
     refuses(.Mf2, ".input {$$n :percent} {{{$$n :number}}}", "has number options already")
     refuses(.Mf2, ".local $$p = {$$n :currency currency=EUR} {{{$$p :number}}}", "has number options already")
     refuses(.Mf2, "{#b}x{/b}", "markup is not supported yet")
+    refuses(.Mf2, "x{/b}", "markup is not supported yet")
+    refuses(.Mf2, "{:app}", "a function without a value is not supported yet")
 }
 
 test "refuses broken MF2" {
@@ -142,14 +145,18 @@ test "refuses broken MF2" {
 }
 
 test "MF2 skips wide spaces and marks of direction" {
-    let message = parse(.Mf2, "{\u{2068}$$n\u{3000}:integer\u{2069}}")?
-    assert message.variables[0].kind == .Some(.Integer)
+    for mark in ["\u{2068}", "\u{61c}", "\u{200e}", "\u{200f}"] {
+        let message = parse(.Mf2, "{$mark$$n\u{3000}:integer$mark}")?
+        assert message.variables[0].kind == .Some(.Integer)
+    }
 }
 
 test "a currency's sign touches the digits, and its letters do not" {
     for sign in ["$$", "£", "֏", "؋", "৲", "৳", "฿", "៛", "₿", "﷼", "￥"] { assert with_symbol("¤", sign, true) == sign }
     assert with_symbol("¤", "CHF", true) == "CHF\u{a0}"
     assert with_symbol("¤", "CHF", false) == "\u{a0}CHF"
+    assert with_symbol("¤", "US$$", true) == "US$$"
+    assert with_symbol("¤", "US$$", false) == "\u{a0}US$$"
 }
 
 priv fn kind_in(source: str) -> Option<Kind> fails { Error } { parse(.Icu, source)?.variables[0].kind }
@@ -170,4 +177,24 @@ test "a variable read as a date and as a time is both" {
 
 test "an attribute may have a namespace" {
     assert parse(.Mf2, "{$$name @app:note=|for her| @x}")?.parts.len() == 1
+}
+
+/// What a text without variables says.
+priv fn said(format: Format, source: str) -> str fails { Error } {
+    let message = parse(format, source)?
+    if message.parts.len() == 1 && message.parts[0] is .Text { value } { return value.clone() }
+    "${message.parts.len()} parts"
+}
+
+test "a quote is ICU text" {
+    assert said(.Icu, "'{it''s}'")? == "{it's}"
+    assert said(.Icu, "'<b>' and '>'")? == "<b> and >"
+}
+
+test "a quoted MF2 text may name its type" {
+    assert said(.Mf2, "{|Ada| :string}")? == "Ada"
+}
+
+test "a name in ICU may have an underscore" {
+    assert parse(.Icu, "{user_name}")?.variables[0].name == "user_name"
 }
