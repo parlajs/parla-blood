@@ -1,0 +1,26 @@
+---
+title: Games
+description: Game logic returns messages, and only what draws knows the language.
+---
+
+import { Code } from '@astrojs/starlight/components';
+
+import game from '../../../../../example/game_tests.blood?raw';
+
+[A message is a value](/guide/messages/#a-message-is-a-value), so a game's logic returns messages and only its drawing calls `t`:
+
+<Code lang="blood" title="game_tests.blood" code={game.trimEnd()} />
+
+- **Logic names no language**: `loot` needs no service, so it runs in any task.
+- **An enum of your own joins namespaces**, for a queue that shows messages of several.
+- **To switch language**, draw the next frame with another locale: what is in the queue follows.
+- **A key from the game's data** goes through [`lookup`](/guide/messages/#a-key-from-data).
+
+## Every frame
+
+Calling `t` for each text of each frame is fine. A message with variables makes a new string, so a screen with thousands may keep them: write one again when its message changes, or `parla.Page.tag()` does.
+
+## Many texts
+
+- **A namespace per feature**, chapter or character, as each has [a limit](/guide/messages/#how-many-fit-in-a-namespace).
+- **Every language is in the program**: there is no download per language yet, nor texts loaded at run time, as for mods.

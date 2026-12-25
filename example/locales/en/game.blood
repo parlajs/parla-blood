@@ -1,0 +1,10 @@
+namespace example.locales.en
+
+pub struct Hud {
+    coins: str = "{coins, plural, one {# coin} other {# coins}}",
+}
+
+pub struct Items {
+    iron_sword: str = "Iron sword",
+    health_potion: str = "Health potion",
+}

@@ -28,6 +28,7 @@ export const sidebar = [
       { label: 'Errors that translate', slug: 'guide/errors' },
       { label: 'MessageFormat 2', slug: 'guide/mf2' },
       { label: 'WebAssembly', slug: 'guide/webassembly' },
+      { label: 'Games', slug: 'guide/games' },
     ],
   },
   {
