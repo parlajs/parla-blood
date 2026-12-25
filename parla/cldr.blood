@@ -138,8 +138,8 @@ priv fn percent_style(integer: IntegerStyle, fields: Vec<str>) -> DecimalStyle f
     style
 }
 
-/// `format` is the locale's in `CURRENCY_FORMATS`, and `symbols` its `currency_symbols`. As `Intl`, it writes a code that is
-/// not in use as it is, with two digits.
+/// `format` is the locale's in `CURRENCY_FORMATS`, and `symbols` its `currency_symbols`. As `Intl`, it writes a code CLDR
+/// does not know as it is, with two digits.
 priv fn currency_style(move style: DecimalStyle, format: Vec<str>, symbols: str, code: str) -> DecimalStyle fails { Error } {
     let fields = fields_of(symbols, code) ?? [code.clone()]
     let name = fields[0].clone()
@@ -152,7 +152,7 @@ priv fn currency_style(move style: DecimalStyle, format: Vec<str>, symbols: str,
     style.separator = own[0].clone()
     style.point = own[1].clone()
     style.affixes = around
-    style.min = currency_digits(code) ?? 2
+    style.min = currency_digits(code) ?? old_currency_digits(code) ?? 2
     style.max = style.min
     style
 }

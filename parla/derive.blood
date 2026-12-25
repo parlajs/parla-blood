@@ -361,9 +361,10 @@ priv fn read_decimals(mut w: Writer, locale: str, unit: Unit) -> DecimalStyle fa
         .Plain | .CurrencyOf { .. } => decimal_style(integer, fields),
         .Percent => percent_style(integer, fields)?,
         .Currency { code } => {
-            if currency_digits(code).is_none() { fail Error { message: "\"$code\" is no currency in use" } }
+            let known = currency_code(code) ?? ""
+            if currency_digits(known).is_none() { fail Error { message: "\"$code\" is no currency in use" } }
             let Currencies { format, symbols } = read_currencies(mut w, at)?
-            currency_style(decimal_style(integer, fields), format, symbols, code)?
+            currency_style(decimal_style(integer, fields), format, symbols, known)?
         }
     }
     w.decimals[at].styles.push(UnitStyle { unit: unit.clone(), style: style.clone() })

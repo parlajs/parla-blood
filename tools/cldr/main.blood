@@ -24,7 +24,7 @@ priv fn write_table(root: str, out_file: str) needs { std.sys.Fs } fails { Error
     numbers(root, false, mut out)?
     out.push("\"\"\"\n\n/// Decimal point, NaN and what `affixes` reads for a percentage, after the locales. A locale that\n/// writes as its parent is left out.\npriv const DECIMALS: str = \"\"\"\n")
     numbers(root, true, mut out)?
-    let (digits, symbols) = currencies(root, mut out)?
+    let (digits, old, symbols) = currencies(root, mut out)?
     out.push("\"\"\"\n\n/// The category of an integer without its sign, as its `category_index`.\npriv fn plural_category(rules: u64, n: u64) -> u64 {\n    match rules {\n")
     for i in 0..rules.codes.len() - 1 { out.push("        $i => ${rules.codes[i]},\n") }
     out.push("        _ => ${rules.codes[rules.codes.len() - 1]},\n    }\n}\n")
@@ -34,12 +34,19 @@ priv fn write_table(root: str, out_file: str) needs { std.sys.Fs } fails { Error
     dates(root, mut out)?
     out.push("\n/// The symbol of each currency that has one but its code, then, where a locale writes it in a way of its own, a row as\n/// those of `CURRENCY_FORMATS`. A locale that writes as its parent is left out.\n")
     push_match("currency_symbols", symbols, mut out)
-    out.push("\n/// The digits after the point of a currency in use.\npriv fn currency_digits(code: str) -> Option<u64> {\n    match code {\n")
-    for group in digits { out.push("        \"${std.text.join(group.locales, "\" | \"")}\" => .Some(${group.row}),\n") }
-    out.push("        _ => .None,\n    }\n}\n")
+    out.push("\n/// The digits after the point of a currency in use.\n")
+    push_digits_of("currency_digits", digits, mut out)
+    out.push("\n/// As `currency_digits`, for a code that is not in use and has not two.\n")
+    push_digits_of("old_currency_digits", old, mut out)
     try { std.sys.write_text(out_file, out)? } catch {
         std.sys.IoError { .. } => fail Error { message: "$out_file cannot be written" },
     }
+}
+
+priv fn push_digits_of(name: str, digits: Vec<Group>, mut out: str) {
+    out.push("priv fn $name(code: str) -> Option<u64> {\n    match code {\n")
+    for group in digits { out.push("        \"${std.text.join(group.locales, "\" | \"")}\" => .Some(${group.row}),\n") }
+    out.push("        _ => .None,\n    }\n}\n")
 }
 
 priv fn read(path: str) -> std.json.Value needs { std.sys.Fs } fails { Error } {
@@ -250,8 +257,8 @@ priv fn around_number(pattern: str) -> (str, str, str) {
     (pattern[..start].clone(), pattern[end..].clone(), pattern[start..end].clone())
 }
 
-/// Writes `CURRENCY_FORMATS`, and returns what `currency_digits` and `currency_symbols` match.
-priv fn currencies(root: str, mut out: str) -> (Vec<Group>, Vec<Group>) needs { std.sys.Fs } fails { Error } {
+/// Writes `CURRENCY_FORMATS`, and returns what `currency_digits`, `old_currency_digits` and `currency_symbols` match.
+priv fn currencies(root: str, mut out: str) -> (Vec<Group>, Vec<Group>, Vec<Group>) needs { std.sys.Fs } fails { Error } {
     let data = read("$root/cldr-core/supplemental/currencyData.json")?
     let used = currencies_in_use(field(field(data, "supplemental")?, "currencyData")?)?
     let folder = "$root/cldr-numbers-full/main"
@@ -300,7 +307,13 @@ priv fn currencies(root: str, mut out: str) -> (Vec<Group>, Vec<Group>) needs { 
     let fractions = field(field(field(data, "supplemental")?, "currencyData")?, "fractions")?
     let digits: Vec<Group> = []
     for code in used { add(mut digits, code, text_of(fractions.get_view(code) ?? field(fractions, "DEFAULT")?, "_digits")?) }
-    (digits, symbol_rows)
+    let old: Vec<Group> = []
+    let .Object { keys, values } = fractions else { fail Error { message: "fractions is no object" } }
+    for i in 0..keys.len() {
+        let its = text_of(values[i], "_digits")?
+        if its != "2" && !used.contains(keys[i]) { add(mut old, keys[i], its) }
+    }
+    (digits, old, symbol_rows)
 }
 
 priv fn text_or(value: std.json.Value, name: str, other: str) -> str {

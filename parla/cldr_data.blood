@@ -1427,3 +1427,12 @@ priv fn currency_digits(code: str) -> Option<u64> {
         _ => .None,
     }
 }
+
+/// As `currency_digits`, for a code that is not in use and has not two.
+priv fn old_currency_digits(code: str) -> Option<u64> {
+    match code {
+        "ADP" | "BYR" | "ESP" | "ITL" | "LUF" | "MGF" | "MRO" | "SLL" | "STD" | "TMM" | "TRL" | "UYI" | "ZMK" | "ZWD" => .Some(0),
+        "CLF" | "UYW" => .Some(4),
+        _ => .None,
+    }
+}
