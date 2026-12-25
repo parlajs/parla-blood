@@ -41,7 +41,8 @@ A text that asks for digits after the point, a percentage or a currency makes it
 - In MF2, `:number` and `:percent` take `minimumFractionDigits` and `maximumFractionDigits`.
 - In MF2, `:currency` takes `currency` and `fractionDigits`.
 - `group-off` and `useGrouping=never` go with any of these: `::currency/EUR group-off` is `12345,00 €`.
-- The text names the currency, not the app. Any in use today works, and a code that is not in use does not compile.
+- A text may name any currency in use today: another code does not compile.
+- In MF2, a variable may name it, `{$price :currency currency=$code}`: `code` is then a `str`, as `"EUR"`. A code not in use prints as it is: `XYZ 12.50`.
 - A half rounds away from zero, as in JavaScript: 1.005 with `::.00` is `1.01`.
 - `{n, number}` takes an integer, unless another text of the same message asks for decimals of `n`: it then writes up to three digits.
 
@@ -88,7 +89,7 @@ Each of these is a compile error, never dropped in silence:
 - Units
 - A `long` or `full` time, which names its zone, and date skeletons, as `::yMMMd`
 - Dates in a calendar that is not the Gregorian one
-- A currency that a variable names, and its narrow symbol, name or code
+- A currency's narrow symbol, name or code, and in ICU one that a variable names
 - Markup, as `<b>` or `{#b}`
 - A plural of a decimal
 - Number options but the digits after the point and the separators

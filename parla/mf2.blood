@@ -208,7 +208,8 @@ priv fn mf2_function(mut p: Mf2Reader) -> Function fails { Error } {
     }
 }
 
-priv struct Given { name: str, value: str }
+/// An option, whose `value` is the name of a variable where `variable`.
+priv struct Given { name: str, value: str, variable: bool }
 
 priv fn takes(function: str, option: str) -> bool {
     match option {
@@ -241,8 +242,21 @@ priv fn mf2_options(mut p: Mf2Reader, function: str) -> Vec<Given> fails { Error
         mf2_space(mut p)
         mf2_expect(mut p, "=")?
         mf2_space(mut p)
-        if mf2_peek(p) == '$' { fail mf2_error(p, "$name takes no variable") }
-        options.push(Given { name, value: mf2_literal(mut p)? })
+        if mf2_peek(p) == '$' {
+            if name != "currency" { fail mf2_error(p, "$name takes no variable") }
+            p.at += 1
+            let read = mf2_name(mut p)?
+            p.taken.push(read.clone())
+            match mf2_lookup(p, read) {
+                .Text(value) => options.push(Given { name, value, variable: false }),
+                .Variable { name: variable, .. } => {
+                    note_variable(mut p.variables, variable, .Some(.Text))?
+                    options.push(Given { name, value: variable.clone(), variable: true })
+                }
+            }
+            continue
+        }
+        options.push(Given { name, value: mf2_literal(mut p)?, variable: false })
     }
 }
 
@@ -254,7 +268,7 @@ priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
     let grouped = true
     for option in mf2_options(mut p, name)? {
         match option.name {
-            "currency" => { unit = .Currency { code: option.value.clone() } }
+            "currency" => { unit = if option.variable { .CurrencyOf { variable: option.value.clone() } } else { .Currency { code: option.value.clone() } } }
             "useGrouping" => {
                 grouped = match option.value {
                     "auto" => true,

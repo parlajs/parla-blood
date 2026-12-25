@@ -12,6 +12,10 @@ priv trait Runtime {
         prefix: str, suffix: str, minus_prefix: str, minus_suffix: str,
         first: u64, rest: u64, min_leading: u64, zero: u64, scale: u64, min: u64, max: u64,
     )
+    /// Adds `value` in the currency `code`, as `currency_style` says.
+    fn push_currency(
+        mut out: str, value: f64, code: str, format: str, symbols: str, nan: str, min_leading: u64, zero: u64, digits: u64, grouped: bool,
+    )
     /// Adds `value` as `pattern` says, with the names its letters need.
     fn push_date(mut out: str, value: std.time.Date, pattern: str, months: str, days: str, zero: u64)
     fn push_time(mut out: str, value: std.time.TimeOfDay, pattern: str, parts: str, zero: u64)
@@ -45,6 +49,9 @@ priv struct DecimalStyle {
     pub min: u64,
     pub max: u64,
 }
+
+/// Asks `push_currency` for the digits the currency uses.
+priv const OWN_DIGITS: u64 = MAX_FRACTION + 1
 
 /// What goes around a number, with the sizes of its groups.
 priv struct Affixes {
@@ -101,6 +108,26 @@ impl Runtime for () {
         out.push(if below { minus_suffix } else { suffix })
     }
 
+    fn push_currency(
+        mut out: str, value: f64, code: str, format: str, symbols: str, nan: str, min_leading: u64, zero: u64, digits: u64, grouped: bool,
+    ) {
+        let plain = DecimalStyle {
+            separator: "", point: "", nan: nan.clone(), affixes: Affixes { prefix: "", suffix: "", minus_prefix: "", minus_suffix: "", first: 0, rest: 0 }
+            min_leading, zero, scale: 0, min: 0, max: 0
+        }
+        let style = currency_style(move plain, format.split("\t"), symbols, upper(code)) catch {
+            // Only a broken table gets here.
+            Error { .. } => { out.push("$code $value"); return }
+        }
+        let around = style.affixes.clone()
+        let least = if digits == OWN_DIGITS { style.min } else { digits }
+        Runtime.push_decimal<()>(
+            mut out, value, if grouped { style.separator.clone() } else { "" }, style.point, style.nan,
+            around.prefix, around.suffix, around.minus_prefix, around.minus_suffix,
+            around.first, around.rest, style.min_leading, style.zero, 0, least, least,
+        )
+    }
+
     fn push_date(mut out: str, value: std.time.Date, pattern: str, months: str, days: str, zero: u64) {
         let midnight = std.time.TimeOfDay { hour: 0, minute: 0, second: 0, nano: 0 }
         push_pattern(mut out, pattern, moment(value, midnight), Names { months: months.clone(), days: days.clone(), parts: "" }, zero)
@@ -116,6 +143,16 @@ impl Runtime for () {
     fn same_time(a: std.time.TimeOfDay, b: std.time.TimeOfDay) -> bool {
         a.hour == b.hour && a.minute == b.minute && a.second == b.second && a.nano == b.nano
     }
+}
+
+priv fn upper(code: str) -> str {
+    let out = ""
+    let bytes: [u8] = code
+    for c in bytes {
+        if c > 127 { return code.clone() }
+        out.push_byte((if c >= 'a' && c <= 'z' { c - 32 } else { c }) & 127)
+    }
+    out
 }
 
 priv fn push_grouped(mut out: str, digits: str, separator: str, first: u64, rest: u64, min_leading: u64, zero: u64) {
