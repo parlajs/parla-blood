@@ -55,8 +55,10 @@ priv fn whole(text: str) -> u64 fails { Error } {
 
 /// What `plural_category` takes for the plurals of `locale`. `type` is `cardinal` or `ordinal`.
 priv fn plural_rules(locale: str, type: str) -> u64 fails { Error } {
-    let fields = row(PLURALS, locale, type) ?? { fail Error { message: "CLDR has no $type plurals for $locale" } }
-    whole(fields[1])?
+    if row(PLURALS, locale, type) is .Some(fields) { return whole(fields[1])? }
+    // A language CLDR knows by its numbers alone has the root's plurals.
+    if row(NUMBERS, locale, "").is_some() && own_row(PLURALS, "und", type) is .Some(fields) { return whole(fields[1])? }
+    fail Error { message: "CLDR has no $type plurals for $locale" }
 }
 
 priv fn category_index(category: str) -> u64 {
