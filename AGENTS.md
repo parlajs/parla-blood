@@ -19,8 +19,8 @@ Typed, localized messages for Blood: a macro reads ICU and MF2 text while it com
 - **Never hand-edit `parla/cldr_data.blood`.** CLDR is 48.2.0. To update it, clone `unicode-org/cldr-json` at a tag and run
   `blood run parla.cldr.main -- <clone>/cldr-json parla/cldr_data.blood`.
 - **Nothing is dropped silently**: what a deriver cannot compile it refuses, naming the key and the locale.
-  A new refusal goes in `refusals/`: `./refusals/check.sh --write` writes the errors, so read the diff.
-- **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1, `intl-messageformat` 12.2 and `Intl` with ICU 78.3 (dates are its `dateStyle` and `timeStyle`, as in Parla): an expectation changes only for what those print.
+  A parser's new refusal goes in `parla/parser_tests.blood`, and a deriver's in `refusals/`: `./refusals/check.sh --write` writes the errors, so read the diff.
+- **`conformance/expected.blood` holds JavaScript's output**, from `messageformat` 4.1, `intl-messageformat` 12.2 and `Intl` with ICU 78.3 (dates are its `dateStyle` and `timeStyle`, as in Parla): an expectation changes only for what those print. One differs on purpose: `::currency/EUR .#` may write no cents, as in ICU, where `intl-messageformat` writes one.
 - **A namespace is Parla's**: a catalog per locale with the same keys, and types that come from the texts. A catalog is a struct whose defaults are the texts, as a macro sees those and cannot read a file.
 - **Only `parla.Icu`, `parla.Mf2` and `parla.Locale` are public**: what derived code calls is `priv` and listed in a deriver's `uses`.
 - **The generated enum is `{T}.Message`**: Blood cannot name an output by an attribute yet.
