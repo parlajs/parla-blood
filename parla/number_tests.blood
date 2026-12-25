@@ -31,3 +31,24 @@ test "takes the lowest integer" {
     assert magnitude(std.i64.MIN) == 9223372036854775808
     assert integer(std.i64.MIN, western(1)) == "-9.223.372.036.854.775.808"
 }
+
+priv fn price(value: f64, code: str, locale: str) -> str {
+    let format = row(CURRENCY_FORMATS, locale, "") ?? []
+    let out = ""
+    Runtime.push_currency<()>(mut out, value, code, std.text.join(format, "\t"), symbols_in(locale), "NaN", 1, '0', OWN_DIGITS, true)
+    out
+}
+
+test "a currency's code is three letters, and anything else is written as it is" {
+    assert price(12.5, "eUr", "en") == "€12.50"
+    for code in ["", "€", "abcd", "e1r", "éa", "A\tB", "AUD\tA$$\nBRL", "\nBR", "EUR\t€", "EUR\t€\t,", "CVE\t\u{200b}"] {
+        for locale in ["en", "en-CZ", "kea"] {
+            let got = price(12.5, code, locale)
+            if !got.contains(code) || !got.contains("50") { std.test.assert_eq("$locale: $code", got, "") }
+        }
+    }
+}
+
+test "a price that is no number says so" {
+    assert price(std.f64.NAN, "USD", "en") == "$$NaN"
+}

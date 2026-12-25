@@ -17,7 +17,7 @@ pub struct PricesTexts {
 
 pub struct IcuTexts {
     pub canadian: str = "{n, number, ::currency/CAD}",
-    pub yen: str = "{n, number, ::currency/JPY}",
+    pub yen: str = "{n, number, ::currency/jpy}",
     pub round: str = "{n, number, ::currency/USD .}",
     pub precise: str = "{n, number, ::.000 currency/JPY}",
     pub at_most: str = "{n, number, ::currency/EUR .#}",
@@ -41,9 +41,9 @@ pub struct ChosenTexts {
     pub named: str = r".local $euro = {|EUR|} {{{$n :currency currency=$euro} {$code}}}",
 }
 
-@derive(Copy, Eq, parla.Locale) pub enum Some { En, It, De, EnIn, Ar, ArDz, DeAt, EnCz, Kea, ZhTw }
+@derive(Copy, Eq, parla.Locale) pub enum Some { En, It, De, EnIn, Ar, ArDz, DeAt, EnCz, Kea, ZhTw, Fa, Bn }
 
 @derive(parla.Mf2) pub struct Chosen {
     locale: Some, en: ChosenTexts, it: ChosenTexts, de: ChosenTexts, en_in: ChosenTexts, ar: ChosenTexts, ar_dz: ChosenTexts
-    de_at: ChosenTexts, en_cz: ChosenTexts, kea: ChosenTexts, zh_tw: ChosenTexts
+    de_at: ChosenTexts, en_cz: ChosenTexts, kea: ChosenTexts, zh_tw: ChosenTexts, fa: ChosenTexts, bn: ChosenTexts
 }

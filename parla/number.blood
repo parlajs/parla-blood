@@ -115,7 +115,8 @@ impl Runtime for () {
             separator: "", point: "", nan: nan.clone(), affixes: Affixes { prefix: "", suffix: "", minus_prefix: "", minus_suffix: "", first: 0, rest: 0 }
             min_leading, zero, scale: 0, min: 0, max: 0
         }
-        let style = currency_style(move plain, format.split("\t"), symbols, upper(code)) catch {
+        let known = currency_code(code)
+        let style = currency_style(move plain, format.split("\t"), if known.is_some() { symbols } else { "" }, known ?? code) catch {
             // Only a broken table gets here.
             Error { .. } => { out.push("$code $value"); return }
         }
@@ -145,14 +146,16 @@ impl Runtime for () {
     }
 }
 
-priv fn upper(code: str) -> str {
+/// `code` in upper case, or `.None` where it is not three letters: a tab or a new line in it would match a part of a table.
+priv fn currency_code(code: str) -> Option<str> {
+    if code.len() != 3 { return .None }
     let out = ""
     let bytes: [u8] = code
     for c in bytes {
-        if c > 127 { return code.clone() }
-        out.push_byte((if c >= 'a' && c <= 'z' { c - 32 } else { c }) & 127)
+        if !is_letter(c) { return .None }
+        out.push_byte((if c >= 'a' { c - 32 } else { c }) & 127)
     }
-    out
+    .Some(out)
 }
 
 priv fn push_grouped(mut out: str, digits: str, separator: str, first: u64, rest: u64, min_leading: u64, zero: u64) {
