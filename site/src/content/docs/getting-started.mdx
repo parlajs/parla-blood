@@ -48,7 +48,7 @@ You need Blood 0.0.22.
    }
    ```
 
-   The macro reads both catalogs and writes `Cart.Message`, with a variant `Items { count: i64 }`.
+   The macro reads both catalogs and writes `Cart.Message`, with a variant `Items { count: i64 }`, and `Cart.t`, which writes one.
 
 4. **Print it**:
 
@@ -56,7 +56,9 @@ You need Blood 0.0.22.
    namespace app
 
    pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-       std.sys.Stdio.write_out("${Cart.Message.Items { count: 12345 }.text(.It)}\n")?
+       provide { Locale.Page(.It) } {
+           std.sys.Stdio.write_out("${Cart.t(.Items { count: 12345 })}\n")?
+       }
    }
    ```
 

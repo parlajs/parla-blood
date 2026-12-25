@@ -1,0 +1,14 @@
+namespace parla
+
+/// The language of the page, which `{T}.t` writes in: `provide { Locale.Page(.It) } { … }` sets it.
+pub shareable service Page {
+    /// Its BCP 47 tag.
+    fn tag() -> str;
+}
+
+/// The page's locale, or the closest: a package's namespaces may have other locales than the app's.
+priv fn page_locale<L: Locale>(move first: L) -> L needs { Page } {
+    let tag = Page.tag()
+    // `matching` finds it too, but takes 25 times as long
+    Locale.from_tag<L>(tag) ?? Locale.matching<L>(tag) ?? first
+}

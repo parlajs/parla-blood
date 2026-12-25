@@ -69,6 +69,20 @@ let locale = Locale.from_tag(cookie) ?? Locale.matching(header) ?? .En
 
 ## The page
 
+`Locale.Page` sets the locale that `Cart.t` writes in, for all that runs inside the block:
+
+```blood
+fn draw(state: State) -> str {
+    provide { Locale.Page(state.locale) } { header(state.count) }
+}
+```
+
+- **The enum is `pub`**, or only its own file can set the page.
+- **To switch language**, change the state and draw again: each `t` then writes in the new one. A text you kept is a `str`, so keep the message instead.
+- **On a server**, each request has its own block.
+- **A block inside another** puts a part of the page in another language.
+- **A package may have other locales than the app**: its messages take the closest to the page's, or their first.
+
 `tag` and `text_direction` are what HTML's `lang` and `dir` take:
 
 ```blood

@@ -23,6 +23,16 @@ And these are the namespaces, with their catalogs:
 
 <Code lang="blood" wrap code={refusals.slice(refusals.indexOf('pub struct Hello')).trimEnd()} />
 
+## A call with no page
+
+`t` writes in [the page's locale](/guide/locales/#the-page), so a function that calls it says so:
+
+```ansi
+rejected service_wiring: this call needs `parla.Page`, which the enclosing definition does not hold
+```
+
+Add `needs { parla.Page }` after its return type, or `provide { Locale.Page(locale) } { … }` where the page starts.
+
 ## A namespace that is too big
 
 Blood limits what one macro may do. Past [about 600 texts](/guide/messages/#how-many-fit-in-a-namespace) it stops with one of these, which name no message:

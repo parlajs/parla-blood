@@ -6,8 +6,8 @@ namespace parla
     pub partial: bool = false,
 }
 
-/// The BCP 47 tags of an enum of locales: `PtBr` is `pt-BR`.
-@deriver(parla.derive_locale, attrs: LocaleOptions, uses: [plain, closest])
+/// The BCP 47 tags of an enum of locales: `PtBr` is `pt-BR`. Its layer `{T}.Page` sets the locale of `Page`.
+@deriver(parla.derive_locale, attrs: LocaleOptions, uses: [plain, closest, Page], outputs: ["layer {T}.Page", "default"])
 pub trait Locale {
     fn tag(locale: Self) -> str
     /// The locale with that tag, in any case.
@@ -80,10 +80,27 @@ priv fn plan_locale(s: std.meta.Schema) -> std.meta.DerivePlan fails { std.meta.
     let likely_text = std.meta.str_lit(mut b, std.text.join(likely, "\n"))
     let index = std.meta.fn_call(mut b, std.meta.declared_use(s, "parla.closest")?, [std.meta.read_arg(wanted), std.meta.read_arg(known_text), std.meta.read_arg(likely_text)])
     let matching_body = std.meta.match_expr(mut b, index, by_index)
-    std.meta.emit(b, [
-        std.meta.ImplFn { name: "tag", overflow: std.meta.OverflowMode.Default, body: tag_body },
-        std.meta.ImplFn { name: "from_tag", overflow: std.meta.OverflowMode.Default, body: from_tag_body },
-        std.meta.ImplFn { name: "matching", overflow: std.meta.OverflowMode.Default, body: matching_body },
-        std.meta.ImplFn { name: "text_direction", overflow: std.meta.OverflowMode.Default, body: direction_body },
+    let page = std.meta.declared_use(s, "parla.Page")?
+    let self_ty = std.meta.push_ty(mut b, std.meta.TyNode.Named { def: target, args: [] })
+    let shown = std.meta.local(mut b, "locale")
+    let page_tag = std.meta.trait_call_typed(mut b, s.trait_def, "tag", [self_ty], [std.meta.read_arg(shown)])
+    std.meta.items(b, [
+        std.meta.Item.Layer {
+            name: "${std.meta.def_info(s, target).name}.Page",
+            params: [std.meta.ParamSig { name: "locale", ty: self_ty, convention: std.meta.Convention.Move, attrs: [], refined: .None }],
+            needs: [],
+            ops: [std.meta.ImplFn { name: "tag", overflow: std.meta.OverflowMode.Default, body: page_tag }],
+            target: .Some(page),
+        },
+        std.meta.Item.Impl {
+            trait_def: s.trait_def,
+            self_type: self_ty,
+            fns: [
+                std.meta.ImplFn { name: "tag", overflow: std.meta.OverflowMode.Default, body: tag_body },
+                std.meta.ImplFn { name: "from_tag", overflow: std.meta.OverflowMode.Default, body: from_tag_body },
+                std.meta.ImplFn { name: "matching", overflow: std.meta.OverflowMode.Default, body: matching_body },
+                std.meta.ImplFn { name: "text_direction", overflow: std.meta.OverflowMode.Default, body: direction_body },
+            ],
+        },
     ])
 }

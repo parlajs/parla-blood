@@ -1,0 +1,44 @@
+namespace example
+
+@derive(Copy, Eq, parla.Locale) priv enum Wider { En, ItCh }
+
+priv fn header(count: i64) -> str needs { parla.Page } { "${Cart.t(.Title)}: ${Cart.t(.Items { count })}" }
+
+test "t writes in the page's language" {
+    provide { Locale.Page(.It) } {
+        assert parla.Page.tag() == "it"
+        assert header(12345) == "Il tuo carrello: 12.345 articoli"
+        assert OrderError.t(.OutOfStock { product: "Chianti", left: 1 }) == "Resta solo 1 bottiglia di Chianti"
+    }
+}
+
+test "a part of a page may be in another language" {
+    provide { Locale.Page(.It) } {
+        provide { Locale.Page(.En) } { assert Cart.t(.Title) == "Your cart" }
+        assert Cart.t(.Title) == "Il tuo carrello"
+    }
+}
+
+@derive(Copy) priv struct State { locale: Locale, count: i64 }
+
+priv fn draw(state: State) -> str { provide { Locale.Page(state.locale) } { header(state.count) } }
+
+test "drawing again after a switch changes every text" {
+    let state = State { locale: .En, count: 2 }
+    assert draw(state) == "Your cart: 2 items"
+    state.locale = .It
+    assert draw(state) == "Il tuo carrello: 2 articoli"
+}
+
+test "a namespace without the page's locale takes the closest" {
+    provide { Wider.Page(.ItCh) } { assert Cart.t(.Title) == "Il tuo carrello" }
+    provide { Wider.Page(.En) } { assert Cart.t(.Title) == "Your cart" }
+}
+
+test "tasks write in the page's language" {
+    provide { Locale.Page(.It), std.tasks.Tasks.Deterministic } {
+        let (title, items) = all { Cart.t(.Title), Cart.t(.Items { count: 2 }) }
+        assert title == "Il tuo carrello"
+        assert items == "2 articoli"
+    }
+}

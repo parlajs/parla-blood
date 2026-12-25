@@ -118,14 +118,14 @@ Blood checks the fields.
 </div>
 
 ```blood title="cart.blood" wrap
-let items = Cart.Message.Items { count: 3 }
+provide { Locale.Page(.It) } {
+    Cart.t(.Items { count: 3 })
+    // 3 articoli nel carrello
 
-items.text(.En) // 3 items in your cart
-items.text(.It) // 3 articoli nel carrello
-
-// Neither compiles:
-Cart.Message.Items {}
-Cart.Message.Items { count: "3" }
+    // Neither compiles:
+    Cart.t(.Items {})
+    Cart.t(.Items { count: "3" })
+}
 ```
 
 </div>
