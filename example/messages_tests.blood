@@ -14,3 +14,16 @@ test "a message is a value" {
     assert same[0] != .Items { count: 3 }
     assert same[0] != same[1]
 }
+
+pub struct NightEn { good_night: str = "Good night", sleep_well: str = "Sleep well, {name}" }
+
+pub struct NightIt { sleep_well: str = "Dormi bene, {name}", good_night: str = "Buona notte" }
+
+@derive(Copy, parla.Locale) pub enum NightLocale { En, It }
+
+@derive(parla.Icu) pub struct Night { locale: NightLocale, en: NightEn, it: NightIt }
+
+test "a catalog lists its keys in any order" {
+    assert Night.Message.GoodNight.text(.It) == "Buona notte"
+    assert Night.Message.SleepWell { name: "Ada" }.text(.It) == "Dormi bene, Ada"
+}

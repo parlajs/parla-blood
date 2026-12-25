@@ -38,12 +38,18 @@ priv fn icu_expect(mut p: IcuReader, c: u8, what: str) fails { Error } {
     p.at += 1
 }
 
+priv fn icu_special(c: u8) -> bool { c == '{' || c == '}' || c == '\'' || c == '#' || c == '<' }
+
 /// Text and arguments: a case's up to its `}`, a message's up to the end, where `}` is text.
 /// `number` is what `#` stands for.
 priv fn icu_pattern(mut p: IcuReader, number: Option<str>, nested: bool) -> Vec<Part> fails { Error } {
     let parts: Vec<Part> = []
     let start = p.at
     while p.at < p.source.len() {
+        // In a macro a write to `p` copies its source, so plain text takes one
+        let plain = p.at
+        while plain < p.source.len() && !icu_special(p.source.byte(plain)) { plain += 1 }
+        if plain != p.at { p.at = plain; continue }
         let c = p.source.byte(p.at)
         let next: u8 = if p.at + 1 < p.source.len() { p.source.byte(p.at + 1) } else { 0 }
         if c == '}' && nested { break }

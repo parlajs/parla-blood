@@ -103,4 +103,4 @@ news: str = "{count, number} novità",
 
 ## How many fit in a namespace
 
-About 600 texts with many plural cases, as 75 messages in 8 languages, and more of plain ones. Blood limits what a macro may do, so use a namespace per feature. [Compile errors](../reference/compile-errors.md#a-namespace-that-is-too-big) lists what it says past the limit.
+In 10 languages, about 1,000 messages of plain text, or 60 with many plural cases. Blood limits what a macro may do, so use a namespace per feature. [Compile errors](../reference/compile-errors.md#a-namespace-that-is-too-big) lists what it says past the limit.
