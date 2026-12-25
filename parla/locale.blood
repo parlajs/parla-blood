@@ -28,7 +28,7 @@ priv fn plan_locale(s: std.meta.Schema) -> std.meta.DerivePlan fails { std.meta.
     let std.meta.DefShape.Enum { variants, .. } = std.meta.def_info(s, s.target).shape else {
         fail refused("", "locales are the variants of an enum")
     }
-    if !variants.is_empty() && std.meta.attr_bool(variants[0].attrs, "partial")? {
+    if std.meta.attr_bool(variants[0].attrs, "partial")? {
         fail refused(variants[0].name, "the first locale has every text")
     }
     let b = std.meta.builder(s)
