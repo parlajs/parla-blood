@@ -79,6 +79,7 @@ Then a namespace per feature, whose catalogs hold the same keys, each a text:
 
 - A field is an `i64` where a text counts or formats it, as `{n, number}` does, and a `str` elsewhere.
 - It is an `f64` where a text asks for decimals: `{weight, number, ::.00}`, `{done, number, percent}`, `{price, number, ::currency/EUR}`, or MF2's `{$price :currency currency=EUR}`.
+- A price whose currency the app knows is `{$price :currency currency=$code}`, in MF2 only: `code` is a `str`, as `"EUR"`.
 - A date is a `std.time.Date`, a time a `std.time.TimeOfDay`, and both a `std.time.DateTime`: `{day, date, long}`, `{at, time, short}`, or MF2's `{$when :datetime}`. The app picks the time zone.
 - A namespace holds about 600 texts with many plural cases, and more of plain ones: Blood limits what a macro may do. Use one per feature.
 - A year or an id takes no separators: `{year, number, ::group-off}`, or MF2's `{$year :number useGrouping=never}`.

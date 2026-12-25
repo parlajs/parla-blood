@@ -6,7 +6,13 @@ priv struct Error { pub message: str }
 /// `Number` is an integer unless another text needs a decimal.
 @derive(Copy, Eq) priv enum Kind { Number, Integer, Decimal, Text, Date, Time, DateTime }
 
-@derive(Eq) priv enum Unit { Plain, Percent, Currency { code: str } }
+@derive(Eq) priv enum Unit {
+    Plain,
+    Percent,
+    Currency { code: str },
+    /// The currency whose code is in a variable.
+    CurrencyOf { variable: str },
+}
 
 /// How a number is written: at least `min` digits after the point and at most `max`, with separators where `grouped`.
 priv struct NumberFormat { pub unit: Unit, pub min: Option<u64>, pub max: Option<u64>, pub grouped: bool = true }

@@ -6,15 +6,16 @@ priv struct Writer {
     runtime: std.meta.Def,
     integers: Vec<Integers>,
     decimals: Vec<Decimals>,
-    currencies: Vec<Vec<str>>,
     dates: Vec<Dates>,
     plurals: Vec<Plurals>,
 }
 
 priv struct Integers { locale: str, style: IntegerStyle }
 
-/// A locale's rows of `DECIMALS` and `CURRENCY_FORMATS`, the latter once a text needs it, and the styles made with them.
-priv struct Decimals { locale: str, fields: Vec<str>, format: Option<Vec<str>>, styles: Vec<UnitStyle> }
+/// A locale's row of `DECIMALS`, how it writes currencies, once a text needs it, and the styles made with them.
+priv struct Decimals { locale: str, fields: Vec<str>, currencies: Option<Currencies>, styles: Vec<UnitStyle> }
+
+priv struct Currencies { format: Vec<str>, symbols: str }
 
 priv struct Dates { locale: str, style: DateStyle }
 
@@ -216,7 +217,7 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     }
     let locale = named(s, locale_field)?
     let catalogs = read_catalogs(s, locale)?
-    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, integers: [], decimals: [], currencies: [], dates: [], plurals: [] }
+    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, integers: [], decimals: [], dates: [], plurals: [] }
     let message_def = std.meta.emitted_def(0)
     let message_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Emitted { item: 0 })
     let locale_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Named { def: locale, args: [] })
@@ -352,30 +353,30 @@ priv fn read_decimals(mut w: Writer, locale: str, unit: Unit) -> DecimalStyle fa
     while at < w.decimals.len() && w.decimals[at].locale != locale { at += 1 }
     if at == w.decimals.len() {
         let fields = row(DECIMALS, locale, "") ?? { fail Error { message: "CLDR has no decimals for $locale" } }
-        w.decimals.push(Decimals { locale: locale.clone(), fields, format: .None, styles: [] })
+        w.decimals.push(Decimals { locale: locale.clone(), fields, currencies: .None, styles: [] })
     }
     for known in w.decimals[at].styles { if known.unit == unit { return known.style.clone() } }
     let fields = w.decimals[at].fields.clone()
     let style = match unit {
-        .Plain => decimal_style(integer, fields),
+        .Plain | .CurrencyOf { .. } => decimal_style(integer, fields),
         .Percent => percent_style(integer, fields)?,
         .Currency { code } => {
-            if w.decimals[at].format.is_none() {
-                w.decimals[at].format = .Some(row(CURRENCY_FORMATS, locale, "") ?? { fail Error { message: "CLDR has no currencies for $locale" } })
-            }
-            let format = w.decimals[at].format.clone() ?? []
-            let currency = read_currency(mut w, code)?
-            currency_style(locale, decimal_style(integer, fields), format, currency)?
+            if currency_digits(code).is_none() { fail Error { message: "\"$code\" is no currency in use" } }
+            let Currencies { format, symbols } = read_currencies(mut w, at)?
+            currency_style(decimal_style(integer, fields), format, symbols, code)?
         }
     }
     w.decimals[at].styles.push(UnitStyle { unit: unit.clone(), style: style.clone() })
     style
 }
 
-priv fn read_currency(mut w: Writer, code: str) -> Vec<str> fails { Error } {
-    for known in w.currencies { if known[0] == code { return known.clone() } }
-    let found = currency(code)?
-    w.currencies.push(found.clone())
+/// How the locale of `w.decimals[at]` writes currencies.
+priv fn read_currencies(mut w: Writer, at: u64) -> Currencies fails { Error } {
+    if w.decimals[at].currencies is .Some(known) { return known.clone() }
+    let locale = w.decimals[at].locale.clone()
+    let format = row(CURRENCY_FORMATS, locale, "") ?? { fail Error { message: "CLDR has no currencies for $locale" } }
+    let found = Currencies { format, symbols: symbols_in(locale) }
+    w.decimals[at].currencies = .Some(found.clone())
     found
 }
 
@@ -463,6 +464,17 @@ priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fai
                 )
             }
             let style = read_decimals(mut w, scope.page, unit)?
+            if unit is .CurrencyOf { variable } {
+                let at: u64 = 0
+                while w.decimals[at].locale != scope.page { at += 1 }
+                let Currencies { format, symbols } = read_currencies(mut w, at)?
+                let code = field_local(mut w, variable)
+                let args: Vec<std.meta.CallArg> = [std.meta.inout_arg(out), std.meta.read_arg(value), std.meta.read_arg(code)]
+                for text in [std.text.join(format, "\t"), symbols, style.nan.clone()] { args.push(std.meta.read_arg(std.meta.str_lit(mut w.b, text))) }
+                for size in [style.min_leading, style.zero, min ?? OWN_DIGITS] { args.push(std.meta.read_arg(std.meta.u64_lit(mut w.b, size))) }
+                args.push(std.meta.read_arg(std.meta.bool_lit(mut w.b, grouped)))
+                return call(mut w, "push_currency", args)
+            }
             let least = min ?? style.min
             let most = max ?? std.num.max(style.max, least)
             let around = style.affixes.clone()

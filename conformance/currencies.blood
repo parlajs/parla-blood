@@ -33,3 +33,17 @@ pub struct Mf2Texts {
 }
 
 @derive(parla.Mf2) pub struct Mf2 { locale: Few, en: Mf2Texts, it: Mf2Texts, nl: Mf2Texts, de_ch: Mf2Texts }
+
+pub struct ChosenTexts {
+    pub plain: str = r"{$n :currency currency=$code}",
+    pub whole: str = r"{$n :currency currency=$code fractionDigits=0 useGrouping=never}",
+    pub declared: str = r".input {$code :string} .local $price = {$n :currency currency=$code} .match $code JPY {{{$price}!}} * {{{$price} {$code}}}",
+    pub named: str = r".local $euro = {|EUR|} {{{$n :currency currency=$euro} {$code}}}",
+}
+
+@derive(Copy, Eq, parla.Locale) pub enum Some { En, It, De, EnIn, Ar, ArDz, DeAt, EnCz, Kea, ZhTw }
+
+@derive(parla.Mf2) pub struct Chosen {
+    locale: Some, en: ChosenTexts, it: ChosenTexts, de: ChosenTexts, en_in: ChosenTexts, ar: ChosenTexts, ar_dz: ChosenTexts
+    de_at: ChosenTexts, en_cz: ChosenTexts, kea: ChosenTexts, zh_tw: ChosenTexts
+}

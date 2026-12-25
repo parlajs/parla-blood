@@ -80,24 +80,28 @@ priv fn affixes(fields: Vec<str>, from: u64) -> Affixes fails { Error } {
     }
 }
 
-/// The line of `code` in `CURRENCIES`.
-priv fn currency(code: str) -> Vec<str> fails { Error } {
+/// The fields after `code`, in the line of `table` that starts with it. `find` and `lines` would spend the memory a
+/// derive may use.
+priv fn fields_of(table: str, code: str) -> Option<Vec<str>> {
     let start = "$code\t"
-    for line in CURRENCIES.lines() { if line.matches_at(0, start) { return line.split("\t") } }
-    fail Error { message: "\"$code\" is no currency in use" }
+    let at: u64 = 0
+    while at < table.len() {
+        let end = at
+        while end < table.len() && table.byte(end) != '\n' { end += 1 }
+        if table.matches_at(at, start) {
+            let fields = table[at + start.len()..end].clone()
+            return .Some(fields.split("\t"))
+        }
+        at = end + 1
+    }
+    .None
 }
 
-/// The symbol in `locale` of the currency whose line `currency` is.
-priv fn symbol(locale: str, currency: Vec<str>) -> str {
+/// The `currency_symbols` of `locale`, or of its closest wider locale.
+priv fn symbols_in(locale: str) -> str {
     let tag = locale.clone()
-    loop {
-        let at: u64 = 3
-        while at < currency.len() {
-            if after_locales("${currency[at + 1]}\t", tag).is_some() { return currency[at].clone() }
-            at += 2
-        }
-        tag = match wider_locale(tag) { .Some(parent) => parent, .None => return currency[2].clone() }
-    }
+    while currency_symbols(tag).is_empty() { tag = wider_locale(tag) ?? { return "" } }
+    currency_symbols(tag)
 }
 
 /// `affix` with `symbol` for its `¤`, and a space where a letter would touch the digits.
@@ -134,10 +138,12 @@ priv fn percent_style(integer: IntegerStyle, fields: Vec<str>) -> DecimalStyle f
     style
 }
 
-/// `format` is the locale's in `CURRENCY_FORMATS`.
-priv fn currency_style(locale: str, move style: DecimalStyle, format: Vec<str>, currency: Vec<str>) -> DecimalStyle fails { Error } {
-    let own = own_row(OWN_FORMATS, "$locale/${currency[0]}", "") ?? format.clone()
-    let name = symbol(locale, currency)
+/// `format` is the locale's in `CURRENCY_FORMATS`, and `symbols` its `currency_symbols`. As `Intl`, it writes a code that is
+/// not in use as it is, with two digits.
+priv fn currency_style(move style: DecimalStyle, format: Vec<str>, symbols: str, code: str) -> DecimalStyle fails { Error } {
+    let fields = fields_of(symbols, code) ?? [code.clone()]
+    let name = fields[0].clone()
+    let own = if fields.len() > 1 { fields[1..].to_vec() } else { format.clone() }
     let around = affixes(own, 2)?
     around.prefix = with_symbol(around.prefix, name, true)
     around.suffix = with_symbol(around.suffix, name, false)
@@ -146,7 +152,7 @@ priv fn currency_style(locale: str, move style: DecimalStyle, format: Vec<str>, 
     style.separator = own[0].clone()
     style.point = own[1].clone()
     style.affixes = around
-    style.min = whole(currency[1])?
+    style.min = currency_digits(code) ?? 2
     style.max = style.min
     style
 }

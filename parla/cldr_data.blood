@@ -211,170 +211,6 @@ ur	,	.	¤		\u{200e}-¤		3	3
 xh	\u{a0}	.	¤		-¤		3	3
 """
 
-/// The same, after each locale and the currency it writes in a way of its own.
-priv const OWN_FORMATS: str = """
-en-150/EUR en-BE/EUR en-CH/EUR en-CZ/EUR en-DE/EUR en-DK/EUR en-EE/EUR en-ES/EUR en-FI/EUR en-FR/EUR en-GE/EUR en-HU/EUR en-IT/EUR en-LT/EUR en-LV/EUR en-NL/EUR en-NO/EUR en-PL/EUR en-PT/EUR en-RO/EUR en-SE/EUR en-SI/EUR en-SK/EUR en-UA/EUR	,	.	¤		-¤		3	3
-kea/CVE pt-CV/CVE	\u{a0}	$$		\u{a0}¤	-	\u{a0}¤	3	3
-"""
-
-/// The currencies in use: code, digits after the point, symbol, then each other symbol and its locales. A
-/// locale with its parent's is left out.
-priv const CURRENCIES: str = """
-AED	2	AED	د.إ.\u{200f}	ar	ए.इ.दि	brx	ߊߐߘ	nqo
-AFN	0	AFN	AWGA	bal-Latn	؋	bgn fa ps uz-Arab	ߊߝߊ	nqo
-ALL	0	ALL	ALBL	bal-Latn	अल	brx	ߊߟߟ	nqo	Lekë	sq
-AMD	2	AMD	ARMD	bal-Latn	ए.एम.दि	brx	֏	hy	ߊߡߘ	nqo
-AOA	2	AOA	ANGK	bal-Latn	ए.अ.ए	brx	Kz	ln-AO pt-AO	ߊ߲ߜ߭ߎ	nqo
-ARS	2	ARS	ARJP	bal-Latn	ए.आर.एस	brx	$$	es-AR	$$AR	fr ht	ARS	fr-CA	ߊߖ߭ߔ	nqo
-AUD	2	A$$	AU$$	am ar ca cs da de dz ee et fy id kea kgp ko lb lv nl pt th tr vi yrl yue zh	AUD	bg bs dsb eo es fi hr hsb hu is ka ky lt mk nb nn no pl ro sk sl sr sv uk vec	$$A	br	A$$	bs-Cyrl zh-Latn	$$	en-AU en-CC en-CX en-KI en-NF en-NR en-TV	$$AU	fr ht	$$\u{a0}AU	fr-CA	$$ߐ	nqo	AUD$$	to
-AWG	2	AWG	ARBF	bal-Latn	ए.दब्ल्यु.जि	brx	Afl	my	Afl.	nl-AW	ߊߥߖ߭	nqo
-AZN	2	AZN	₼	az	AZN	az-Arab	AZRM	bal-Latn	ए.जेत.एन	brx	ߊߖߣ	nqo
-BAM	2	BAM	BHBM	bal-Latn	बि.ए.एम	brx	KM	bs hr-BA sr-Latn	КМ	bs-Cyrl sr	ߓߍߡ	nqo
-BBD	2	BBD	BRBD	bal-Latn	बि.बि.दि	brx	$$	en-BB	ߓߓߘ	nqo	BBG	qu	DBB	so	Bds$$	sv
-BDT	2	BDT	BGDT	bal-Latn	৳	bn ccp	ߓߘߕ	nqo
-BHD	3	BHD	د.ب.\u{200f}	ar	बि.ऐत्स.दि	brx	ߓߤߘ	nqo
-BIF	0	BIF	BRDF	bal-Latn	बि.आइ.एफ	brx	FBu	en-BI fr-BI rn	ߓߙߝ	nqo
-BMD	2	BMD	BRMD	bal-Latn	बि.एम.डि	brx	$$	en-BM	$$BM	fr ht	BMD	fr-CA	ߓߡߘ	nqo	DBM	qu	BM$$	sv
-BND	2	BND	BRND	bal-Latn	$$BN	fr ht	BND	fr-CA	$$	ms-Arab-BN ms-BN	ߓߣߘ	nqo
-BOB	2	BOB	BLWB	bal-Latn	बि.अ.बि	brx	Bs	es-BO qu-BO	ߓߏߓ	nqo	BUB	yrl
-BRL	2	R$$	BRL	be bg br bs ca en-AU eo es fi hr hu is it ky lt nb nn no ro sk sl sq uk vec	R$$	bs-Cyrl es-BR	BR$$	sv
-BSD	2	BSD	BHMD	bal-Latn	बि.एस.दि	brx	$$	en-BS	ߓߛߘ	nqo	BS$$	sv
-BTN	2	BTN	BTNN	bal-Latn	Nu.	dz	ߓߕߒ	nqo
-BWP	2	BWP	BTSP	bal-Latn	बि.दब्ल्यु.पि	brx	P	en-BW tn-BW	ߓߥߔ	nqo
-BYN	2	BYN	BLRR	bal-Latn	Br	be ru-BY	बि.वाई.एन	brx	ߓߌߙ	nqo
-BZD	2	BZD	BLZD	bal-Latn	बि.जेद.डि	brx	$$	en-BZ es-BZ	$$BZ	fr ht	BZD	fr-CA	DBZ	qu	BZ$$	sv
-CAD	2	CA$$	CAD	af be bg bs ca en-AU eo es fi hr hu is ky lt ms nb nn no pl ro sk sl uk vec	KN$$	bal-Latn	$$CA	br fa fr ht qu	सि.ए $$	brx	CA$$	bs-Cyrl ms-Arab	$$	en-CA fr-CA	C$$	fy nl	KA$$	pcm
-CDF	2	CDF	KNGF	bal-Latn	सि.दि.एफ	brx	FC	fr-CD ln lu sw-CD	ߞߝ	nqo
-CHF	2	CHF	SWZF	bal-Latn	सि.ऐत्स.एफ	brx	ߛߥߝ	nqo
-CLP	0	CLP	सि.एल.पि	brx	$$	es-CL	$$CL	fr ht	CLP	fr-CA	ߛߟߔ	nqo
-CNY	2	CN¥	CHNY	bal-Latn	CNY	bg br bs ca en-AU eo es fi fr hr ht hu ka lt mk nb nn no pl ro sk sv ti uk vec	¥	bo ii zh	CN¥	bo-IN bs-Cyrl fr-CA zh-Hans-HK zh-Hans-MO zh-Hans-SG zh-Hant zh-Latn	सिएन¥	brx	¥CN	fa	\u{200e}CN¥\u{200e}	he	元	ja	ߛߣߦ	nqo	￥	ug
-COP	0	COP	KLBP	bal-Latn	सि.अ.पि	brx	$$	es-CO yrl	$$CO	fr ht	COP	fr-CA	ߞߐߔ	nqo
-CRC	2	CRC	KRK	bal-Latn	सि.आर.सि	brx	₡	es-CR	ߞߙߞ	nqo
-CUP	2	CUP	CBAP	bal-Latn	सि.इउ.पि	brx	$$	es-CU	ߞߎ߳ߔ	nqo
-CVE	2	CVE	KWRE	bal-Latn	सि.भि.इ	brx	\u{200b}	kea pt-CV	ߍߛߞ	nqo
-CZK	2	CZK	CHKK	bal-Latn	सि.जेद.के	brx	Кч	bs-Cyrl	Kč	cs	ߗߞߞ	nqo
-DJF	0	DJF	Fdj	aa-DJ ar-DJ fr-DJ so-DJ	DJBF	bal-Latn	दि.जे.एफ	brx	ߖߓߝ	nqo
-DKK	2	DKK	DNMK	bal-Latn	दि.के.के	brx	kr.	da en-DK fo-DK kl	kr	fo	ߘߞߞ	nqo	Dkr	se sv
-DOP	2	DOP	DOMP	bal-Latn	डि.अ.पि	brx	RD$$	es-DO sv	ߘߏߔ	nqo
-DZD	2	DZD	د.ج.\u{200f}	ar	ALJD	bal-Latn	दि.जेत.दि	brx	DA	fr-DZ kab	ߊߟߘ	nqo
-EGP	2	EGP	ج.م.\u{200f}	ar	MSRP	bal-Latn	ई.जि.पि	brx	ߡߛߔ	nqo	EG£	sv	EGPP	wo
-ERN	2	ERN	Nfk	aa-ER ar-ER byn en-ER gez-ER ssy ti-ER tig	ERTN	bal-Latn	इ.आर.एन	brx	ߋߙߝ	nqo
-ETB	2	ETB	Br	aa om sid so-ET ti wal	ብር	am	ETPB	bal-Latn	इ.ति.बि	brx	ߋߗߓ	nqo
-EUR	2	€	EUR	de-CH de-LI en-AU es-419 es-AR es-BO es-BR es-BZ es-CL es-CO es-CR es-CU es-DO es-EC es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-PY es-SV es-US es-UY es-VE hu is ro tk uk vec
-FJD	2	FJD	$$	en-FJ	$$FJ	fr ht	FJD	fr-CA	FJ$$	fy nl	FJC	kgp	$$ ߝߖ	nqo
-FKP	2	FKP	एफ.के.पि	brx	£	en-FK	£FK	fr ht	FKP	fr-CA	ߝߞߔ	nqo
-GBP	2	£	UK£	ar	GB£	ar-SS en-FK en-GI en-MT en-SH en-SS nus	BRTP	bal-Latn	GBP	bg bs en-AU eo es hr hu is ky lt mk nn pl ro sk sl sv tk uk vec	£ RU	br	£	bs-Cyrl fr-CA	£GB	fr ht
-GEL	2	GEL	JRJL	bal-Latn	जि.इ.एल	brx	₾	en-GE ka os	ߖ߭ߐߟ	nqo	GEL	os-RU
-GHS	2	GHS	GH₵	ak ee en-GH ff-Adlm-GH ff-Latn-GH ha-GH	GNAS	bal-Latn	जि.ऐत्स.एस	brx	ߜ߭ߛߘ	nqo	GHS.	wo
-GIP	2	GIP	GBRP	bal-Latn	जि.आइ.पि	brx	£	en-GI	£GI	fr ht	GIP	fr-CA	ߖ߭ߓߔ£	nqo	GIIP	wo
-GMD	2	GMD	GMBD	bal-Latn	जि.एम.दि	brx	D	en-GM ff-Adlm-GM ff-Latn-GM	ߜ߭ߓߘ	nqo
-GNF	0	GNF	GWNF	bal-Latn	जि.एन.एफ	brx	FG	ff-Adlm ff-Latn-GN fr-GN kpe-GN	GNF	ff-Adlm-BF ff-Adlm-CM ff-Adlm-GH ff-Adlm-GM ff-Adlm-GW ff-Adlm-LR ff-Adlm-MR ff-Adlm-NE ff-Adlm-NG ff-Adlm-SL ff-Adlm-SN	߿	nqo
-GTQ	2	GTQ	GTMK	bal-Latn	जि.ति.किउ	brx	Q	es-GT quc	ߜ߭ߕߞ	nqo	GT Q	wo
-GYD	2	GYD	जि.वाई.दि	brx	$$	en-GY	ߜ߭ߎ߳ߘ	nqo
-HKD	2	HK$$	HGKD	bal-Latn	HKD	bg bs en-AU eo es fi fr hr ht hu it ka ky lt mk nb nn no pl ro sk sv uk vec	$$ HK	br	ऐत्स.के$$	brx	HK$$	bs-Cyrl	$$HK	fa	$$\u{a0}HK	fr-CA	ߤߞߘ	nqo
-HNL	2	HNL	HNDL	bal-Latn	ऐत्स.एन.एल	brx	L	es-HN	ߤߘߟ	nqo
-HTG	2	HTG	HTNG	bal-Latn	ऐत्स.ति.जि	brx	G	fr-HT ht my	ߤߕߜ߭	nqo
-HUF	0	HUF	HGRF	bal-Latn	ऐत्स.इउ.एफ	brx	Ft	hu	ߤߜ߭ߝ	nqo
-IDR	0	IDR	ENDR	bal-Latn	Rp	en-ID id jv ms-ID su	ߍ߲ߘߙ	nqo
-ILS	2	₪	ILS	bg br bs cs dz en-AU eo es fi fr-CA hr hu ka ky lt mk nb nn no pl ro uk vec	₪	bs-Cyrl	NIS	sk
-INR	2	₹	HNDR	bal-Latn	INR	bg cs en-AU eo es fi fr-CA hr hu is it ka ky lt mk nb nn no pl ro sk sv uk vec	Rs	id
-IQD	0	IQD	Irak dinaa	ak	د.ع.\u{200f}	ar ckb lrc	आइ.किउ.दि	brx	ߌߞߘ	nqo
-IRR	0	IRR	ر.إ.	ar	ERNR	bal-Latn	ریال	bgn fa	ߌߙߙ	nqo
-ISK	0	ISK	ISLK	bal-Latn	आई.एस.के	brx	kr.	is	ߌߛߞ	nqo	Ikr	sv
-JMD	2	JMD	JMKD	bal-Latn	जे.एम.दि	brx	$$	en-JM	ߖߡߘ	nqo	JM$$	sv
-JOD	3	JOD	د.أ.\u{200f}	apc ar	जे.अ.दि	brx	ߖߐߘ	nqo
-JPY	0	JP¥	¥	ast bal-Latn be bs ca de doi dsb en es-US et fa fi fil fr-CA ga gsw ha he hsb hu ig ks lb lv mi ml or ru sd-Deva sl sr su ta th tr uk vi wae xh yue zh-Hant	JPY	bg br en-AU eo es fr hr ht it ka lt mk nb nn no pl ro sk sv ti vec	JP¥	en-001 en-150 en-AG en-AI en-AT en-BB en-BE en-BM en-BS en-BW en-BZ en-CA en-CC en-CH en-CK en-CM en-CX en-CY en-CZ en-DE en-DG en-DK en-DM en-Dsrt en-EE en-ER en-ES en-FI en-FJ en-FK en-FM en-FR en-GB en-GD en-GE en-GG en-GH en-GI en-GM en-GS en-GY en-HK en-HU en-ID en-IE en-IL en-IM en-IN en-IO en-IT en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-LT en-LV en-MG en-MO en-MS en-MT en-MU en-MV en-MW en-MY en-NA en-NF en-NG en-NL en-NO en-NR en-NU en-NZ en-PG en-PK en-PL en-PN en-PT en-PW en-RO en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SK en-SL en-SS en-SX en-SZ en-Shaw en-TC en-TK en-TO en-TT en-TV en-TZ en-UA en-UG en-VC en-VG en-VU en-WS en-ZA en-ZM en-ZW ha-Arab ks-Deva	￥	ja	ߗ߭ߔߦ	nqo
-KES	2	KES	KINS	bal-Latn	के.इ.एस	brx	Ksh	dav ebu en-KE guz kam ki kln luo luy mas mer om-KE saq so-KE sw teo-KE	ߞߋߛ	nqo
-KGS	2	KGS	KGSS	bal-Latn	के.जि.एस	brx	сом	ky ru-KG	ߞߜ߭ߛ	nqo
-KHR	2	KHR	KMBR	bal-Latn	៛	km	ߞߓߙ	nqo
-KMF	0	KMF	CF	ar-KM fr-KM	KMRF	bal-Latn	के.एम.एफ	brx	ߞߡߝ	nqo
-KPW	0	KPW	SHKW	bal-Latn	के.पि.दब्ल्यु	brx	ߞߞߥ	nqo
-KRW	0	₩	ZBKW	bal-Latn	KRW	bg br cy en-AU eo es fi fr-CA hr hu is it ka ky lt mk nb nn no pl ro sk sr sv uk vec	KR₩	dz	￦	yue zh-Hant	₩	zh-Hant-HK zh-Hant-MO
-KWD	3	KWD	د.ك.\u{200f}	ar	के.दब्ल्यु.दि	brx	ߞߥߘ	nqo
-KYD	2	KYD	KMID	bal-Latn	के.वाई.दि	brx	$$	en-KY	ߞߌߘ	nqo
-KZT	2	KZT	KZKT	bal-Latn	के.जेत.ति	brx	₸	kk ru-KZ	ߞߗ߭ߕ	nqo
-LAK	0	LAK	LTKK	bal-Latn	₭	lo	ߟߊߞ	nqo
-LBP	0	LBP	ل.ل.\u{200f}	ar	LBNP	bal-Latn	एल.बि.पि	brx	£LB	fr ht	LBP	fr-CA	ߟߓ£	nqo
-LKR	2	LKR	SRLR	bal-Latn	ߟߞߙ	nqo	රු.	si	Rs.	ta-LK
-LRD	2	LRD	LBRD	bal-Latn	एल.आर.दि	brx	$$	en-LR ff-Adlm-LR ff-Latn-LR kpe vai	LRD	kpe-GN	ߟ߾	nqo
-LSL	2	LSL	LSTL	bal-Latn	एल.एस.एल	brx	ЛСЛ	kk	LSL	kk-Arab	ឡូទី	km	ߟߛߟ	nqo	M	st-LS
-LYD	3	LYD	د.ل.\u{200f}	ar	LBYD	bal-Latn	एल.वाई.दि	brx	ߟߓߘ	nqo
-MAD	2	MAD	د.م.\u{200f}	ar	MRKD	bal-Latn	एम.ए.दि	brx	ߡߘߤ	nqo
-MDL	2	MDL	MLDL	bal-Latn	एम.डि.एल	brx	ߡߘߟ	nqo	L	ro-MD ru-MD	Vote MDL	wo
-MGA	0	MGA	MLGA	bal-Latn	एम.जि.ए	brx	Ar	en-MG fr-MG mg	ߡߘߙ	nqo
-MKD	2	MKD	MKDD	bal-Latn	एम.के.दि	brx	ден.	mk	ߡߞߘ	nqo	den	sq-MK
-MMK	0	MMK	MNMK	bal-Latn	K	my	ߡߡߞ	nqo
-MNT	2	MNT	MNGT	bal-Latn	एम.एन.ति	brx	₮	mn mn-Mong-MN	MNT	mn-Mong	ߡߣߕ	nqo
-MOP	2	MOP	MKNP	bal-Latn	एम.अ.पि	brx	MOP$$	en-MO pt-MO zh-Hans-MO zh-Hant-MO	ߡߏߔ	nqo
-MRU	2	MRU	أ.م.	ar	MRTU	bal-Latn	एम.आर.इउ	brx	UM	es-MX ff-Adlm-MR ff-Latn-MR fr-MR	ߡߎߜ߭	nqo
-MUR	2	MUR	MURR	bal-Latn	एम.इउ.आर	brx	Rs	en-MU fr-MU mfe	ߡߙߔ	nqo
-MVR	2	MVR	MLDR	bal-Latn	ރ.	dv	Rf	en-MV	ߡߝ߭ߙ	nqo
-MWK	2	MWK	MLWK	bal-Latn	एम.दब्ल्यु.के	brx	MK	en-MW	ߡߟߞ	nqo
-MXN	2	MX$$	MXN	af bg bs ca en-AU eo es fi fr-CA hr hu is it ky lt ms nb nn no pl ro sl uk vec	MKS$$	bal-Latn	एम.एक्स $$	brx	MX$$	bs-Cyrl ms-Arab	$$	es-MX	$$MX	fa fr gl ht	ߡߞ$$	nqo
-MYR	2	MYR	MLRG	bal-Latn	RM	en-MY ms ta-MY ta-SG	ߡߦߙ	nqo
-MZN	2	MZN	MZBM	bal-Latn	एम.जेत.एन	brx	MTn	mgh pt-MZ seh	ߡߖ߭ߡ	nqo
-NAD	2	NAD	$$	af-NA en-NA naq	NMBD	bal-Latn	एन.ए.दि	brx	$$NA	fr ht	NAD	fr-CA	ߣߡߘ	nqo
-NGN	2	NGN	₦	ann cch en-NG ff-Adlm-NG ff-Latn-NG ha ig kaj kcg pcm yo	NJRN	bal-Latn	एन.जि.एन	brx	𞤐𞤐𞤘	ff-Adlm	ߖߣ	nqo	NGN.	wo
-NIO	2	NIO	NKGC	bal-Latn	एन.आई.अ	brx	C$$	es-NI	ߣߌߏ	nqo
-NOK	2	NOK	NRWK	bal-Latn	एन.अ.के	brx	kr	en-NO nb nn no se	ߣߐߞ	nqo	Nkr	se-SE sv
-NPR	2	NPR	NPLR	bal-Latn	नेरू	ne	ߣߔߙ	nqo
-NZD	2	NZ$$	NZD	be bg bs en-AU eo es fi hr hu is ka ky lt mk nb nn no pl ro sk sl sr sv uk vec	$$ ZN	br	NZ$$	bs-Cyrl	$$	en-CK en-NU en-NZ en-PN en-TK mi	$$NZ	fa fr ht	$$\u{a0}NZ	fr-CA	$$ߣߖ߭	nqo	NZD$$	to
-OMR	3	OMR	ر.ع.\u{200f}	ar	अ.एम.आर	brx	ߏߡߙ	nqo
-PAB	2	PAB	PNMB	bal-Latn	पि.ए.बि	brx	B/.	es-PA my	ߔߊߓ	nqo
-PEN	2	PEN	PRSL	bal-Latn	पि.इ.एन	brx	S/	es-PE qu	ߔߋߛ	nqo	PEN	qu-BO qu-EC
-PGK	2	PGK	K	en-PG	𞤑𞤆𞤘	ff-Adlm	ߔߖߞ	nqo
-PHP	2	₱	PHP	af am ar as ast az be bg bn br bs ca ccp ce chr cs cy da de el en-AU eo es et eu fa fi fo fr gd gl gu he hi hr ht hu hy id is ja ka kgp kk km kn ko kok ky lb lo lt lv mk ml mn mr ms mt mzn nb ne nl nn no or pa pcm pl pt qu ro ru sd si sk sl sq sr sv sw ta te th tk tr uk ur uz vec vi yrl yue zh zu	₱	az-Arab az-Cyrl bs-Cyrl es-PH hi-Latn kk-Arab kok-Latn mn-Mong ms-Arab pa-Arab sd-Deva uz-Arab uz-Cyrl zh-Latn	PLPP	bal-Latn	𞤆𞤆𞤖	ff-Adlm
-PKR	0	PKR	PKRS	bal-Latn	Rs	en-PK ps-PK sd ur	ߔߞߙ	nqo	ر	pa-Arab	PKR	sd-Deva ur-IN
-PLN	2	PLN	PLNZ	bal-Latn	पि.एल.एन	brx	зл	bs-Cyrl	zł	dsb hsb pl szl	ߔߟߗ߭	nqo
-PYG	0	PYG	PRGG	bal-Latn	पि.आई.जि	brx	Gs.	es-PY	₲	gn	ߔߙߜ߭	nqo
-QAR	2	QAR	ر.ق.\u{200f}	ar	किउ.ए.आर	brx	ߞߊߙ	nqo
-RON	2	RON	RMNL	bal-Latn	आर.अ.एन	brx	रॉन	kok	RON	kok-Latn	ߙߎߟ	nqo
-RSD	2	RSD	SRBD	bal-Latn	आर.एस.दि	brx	din.	bs	дин.	bs-Cyrl	ߙߛߘ	nqo
-RUB	2	RUB	RUSR	bal-Latn	₽	be ce cu cv ia kk mdf os-RU ru sah tt yo	रूब	brx	RUB	kk-Arab	ߌߎߙ	nqo
-RWF	0	RWF	RWDF	bal-Latn	RF	en-RW fr-RW rw	ߙߥߝ	nqo
-SAR	2	SAR	ر.س.\u{200f}	ar	एस.ए.आर	brx	ߛߊߙ	nqo
-SBD	2	SBD	$$	en-SB pis	$$SB	fr ht	SBD	fr-CA	SI$$	fy nl	ߛߓߘ	nqo
-SCR	2	SCR	SCLR	bal-Latn	एस.सि.आर	brx	Rs	en-AU	SR	en-SC fr-SC	ߛߛߥ	nqo	SCRu	yrl
-SDG	2	SDG	ج.س.	ar	SDG	ar-LB	SDNP	bal-Latn	एस.दि.जि	brx	ߛߘߜ߭	nqo
-SEK	2	SEK	SWDK	bal-Latn	एस.इ.के	brx	kr	en-SE se-SE sv	ߛߥߞ	nqo	Skr	se
-SGD	2	SGD	SGPD	bal-Latn	$$	en-SG ms-SG ta-SG zh-Hans-SG	$$SG	fr ht	$$\u{a0}SG	fr-CA	ߛߜ߭ߘ	nqo	S$$	ta-MY
-SHP	2	SHP	SHLP	bal-Latn	एस.ऐत्स.पि	brx	£	en-SH	ߛߤߔ	nqo
-SLE	2	SLE	SLNL	bal-Latn	एस.एल.इ	brx	Le	en-SL ff-Adlm-SL ff-Latn-SL	ߛߙߔ	nqo
-SOS	0	SOS	S	ar-SO so	SÓMS	bal-Latn	एस.अ.एस	brx	ߛߡߛ	nqo
-SRD	2	SRD	SRND	bal-Latn	एस.आर.डि	brx	$$SR	fr ht	SRD	fr-CA	$$	nl-SR	ߛߎߘ	nqo
-SSP	2	SSP	£	ar-SS en-SS nus	ZRSP	bal-Latn	एस.एस.पि	brx	ߛߛߔ	nqo
-STN	2	STN	STPD	bal-Latn	एस.ति.एन	brx	ߛߔߘ	nqo	Db	pt-ST
-SYP	0	SYP	ل.س.\u{200f}	ar syr	SURP	bal-Latn	एस.वाई.पि	brx	LS	fr-SY	ߛߌߔ	nqo
-SZL	2	SZL	SWZL	bal-Latn	एस.जेत.एल	brx	E	en-SZ ss	ߛߖ߭ߟ	nqo
-THB	2	THB	฿	af am ar ast az bn bs ca ccp cy da de dsb ee el es et eu fa fil fy ga gd gl gu he hi hsb hy id it kea kgp kk km kn ky lb lo lv ml mn mr my ne nl pa pt ru se si sq sw ta te th tr ur uz-Cyrl vi yrl zu	THB	az-Arab az-Cyrl bs-Cyrl es-419 es-AR es-BO es-BR es-BZ es-CL es-CO es-CR es-CU es-DO es-EC es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-PY es-SV es-US es-UY es-VE hi-Latn kk-Arab mn-Mong pa-Arab	TÁIB	bal-Latn	TH฿	dz	ߕߘߓ	nqo
-TJS	2	TJS	ति.जे.एस	brx	ߕߖߛ	nqo	сом.	tg
-TMT	2	TMT	ति.एम.ति	brx	ߕߡߕ	nqo	ТМТ	ru
-TND	3	TND	د.ت.\u{200f}	ar	TNSD	bal-Latn	ति.एन.दि	brx	DT	fr-TN	ߕߣߘ	nqo
-TOP	2	TOP	T$$	en-TO to	ߕߏߔ	nqo
-TRY	2	TRY	TRKL	bal-Latn	ति.आर.वाई	brx	Тл	bs-Cyrl	₺	ku tr	TRY	ku-Arab	ߕߎߟ	nqo
-TTD	2	TTD	TDTD	bal-Latn	ति.ति.डि	brx	$$	en-TT	$$TT	fr ht	TTD	fr-CA	TT$$	my	ߕߕߘ	nqo
-TWD	2	NT$$	NTWD	bal-Latn	TWD	bg br en-AU eo es fi fr hr ht hu is it ky lt mk nb nn no pl ro sk sl sv uk vec	एन.ति$$	brx	ߕߥߘ	nqo	$$	zh-Hant	NT$$	zh-Hant-HK zh-Hant-MO
-TZS	2	TZS	TSh	asa bez en-TZ jmc kde ksb lag mas-TZ rof rwk sbp sw vun	TNZS	bal-Latn	ति.जेत.एस	brx	ߕߖ߭ߛ	nqo
-UAH	2	UAH	YKNH	bal-Latn	इउ.ए.ऐत्स	brx	ߌߞߤ	nqo	₴	ru uk
-UGX	0	UGX	YUGS	bal-Latn	इउ.जि.एक्स	brx	USh	cgg en-UG lg nyn sw-UG teo xog	ߎߜ߭ߛ	nqo
-USD	2	US$$	USD	af bs ca en-AU eo es-419 es-BO es-BR es-BZ es-CR es-GT es-HN es-MX es-NI es-PA es-PE es-PY es-VE hr hu is it ky lt ms nb nn no pl ro sk uk vec	$$	ast ba bal-Latn be bn-IN brx cad chr cic cv de doi dsb el en es-EC es-PR es-SV es-US et fa fi fil ga gd gl gsw ha haw he hi hsb hy ig ja kk km kn ks ku lb lkt lv mai ml mn mni mr mus mzn nl-BQ or os osa ps qu-EC rm ru sd-Deva sl su sw-KE ta te tg tr tt ug ur wae wo xh yo zu	щ.д.	bg	$$ SU	br	US$$	bs-Cyrl en-001 en-150 en-AG en-AI en-AT en-BB en-BE en-BM en-BS en-BW en-BZ en-CA en-CC en-CH en-CK en-CM en-CX en-CY en-CZ en-DE en-DG en-DK en-DM en-EE en-ER en-ES en-FI en-FJ en-FK en-FM en-FR en-GB en-GD en-GE en-GG en-GH en-GI en-GM en-GS en-GY en-HK en-HU en-ID en-IE en-IL en-IM en-IO en-IT en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-LT en-LV en-MG en-MO en-MS en-MT en-MU en-MV en-MW en-MY en-NA en-NF en-NG en-NL en-NO en-NR en-NU en-NZ en-PG en-PK en-PL en-PN en-PT en-PW en-RO en-RW en-SB en-SC en-SD en-SE en-SG en-SH en-SI en-SK en-SL en-SS en-SX en-SZ en-Shaw en-TC en-TK en-TO en-TT en-TV en-TZ en-UA en-UG en-VC en-VG en-VU en-WS en-ZA en-ZM en-ZW ha-Arab kk-Arab ku-Arab mni-Mtei ms-Arab ta-SG	US $$	ceb	$$US	fr ht qu	$$\u{a0}US	fr-CA	𞅎	hnj mww	ߊߞߘ$$	nqo
-UYU	2	UYU	YRGP	bal-Latn	इउ.वाई.इउ	brx	$$	es-UY	$$UY	fr ht	UYU	fr-CA	ߎ߳ߔ	nqo
-UZS	2	UZS	OZBS	bal-Latn	इउ.जेत.एस	brx	ߎߗ߭ߛ	nqo	soʻm	uz	UZS	uz-Arab	сўм	uz-Cyrl
-VES	2	VES	WNZB	bal-Latn	भि.इ.एस	brx	Bs.S	es-VE yrl	ߝ߭ߋߓ	nqo
-VND	0	₫	WTND	bal-Latn	VND	bg br cs en-AU eo es-419 es-AR es-BO es-BR es-BZ es-CL es-CO es-CR es-CU es-DO es-EC es-GT es-HN es-MX es-NI es-PA es-PE es-PR es-PY es-SV es-US es-UY es-VE fi fr-CA hr hu is it ka lt mk nb nn no pl ro sk sr sv uk vec
-VUV	0	VUV	VT	en-VU fr-VU	ߝ߭ߕߝ߭	nqo
-WST	2	WST	WS$$	en-WS	$$WS	fr ht	WST	fr-CA	$$ߥߛ	nqo
-XAF	0	FCFA	DARF	bal-Latn	XAF	dz en-AU eo es fr-CA lt nb nn no vec	FCFA	es-GQ	𞤊𞤅𞤊𞤀	ff-Adlm	ߝߛߝ	nqo	FCF	yrl
-XCD	2	EC$$	RKB$$	bal-Latn	XCD	bg br bs ca en-AU eo es fi fr gl hr ht hu ky lt nb nn no ro sl uk vec	इ.सि $$	brx	EC$$	bs-Cyrl	$$	en-AG en-AI en-DM en-GD en-KN en-LC en-MS en-VC	$$EC	fa	ߛߟߘ	nqo
-XCG	2	Cg.	XCG	ca eo is pl sv	Cg	en-CA ja ru sk	ƒ	gl	Cf	it vec	ANG	sq	Kg.	tk	ICg.	xh
-XOF	0	F\u{202f}CFA	AAS	ak	F CFA	ba	RACF	bal-Latn	XOF	en-AU eo es fr-CA lt vec	فرانک\u{202f}CFA	fa	𞤅𞤊𞤀	ff-Adlm	CFA	kgp yrl	߾	nqo	සිෆ්එ	si
-XPF	0	CFPF	XPF	bs eo fi fr-CA fy hr lt nb nl nn no vec	CFPF	bs-Cyrl	CFP	en-AU yrl	FCFP	fr ht	߾ ߝߛߝ	nqo
-YER	0	YER	ر.ي.\u{200f}	ar	वाई.इ.आर	brx	ߦߡߙ	nqo
-ZAR	2	ZAR	R	af en-LS en-ZA nr nso ss st tn ts ve xh zu	ZAPR	bal-Latn	जेत.ए.आर	brx	ߥߝߙ	nqo
-ZMW	2	ZMW	ZMBK	bal-Latn	K	bem en-ZM	ߖ߭ߓߥ	nqo
-ZWG	2	ZWG	ZiG	nl	IZWG	xh
-"""
-
 /// The category of an integer without its sign, as its `category_index`.
 priv fn plural_category(rules: u64, n: u64) -> u64 {
     match rules {
@@ -1275,5 +1111,319 @@ priv fn date_names(locale: str) -> str {
         "zh-Hant" => "EEEE\t星期日|星期一|星期二|星期三|星期四|星期五|星期六\nB\t凌晨|凌晨|凌晨|凌晨|凌晨|清晨|清晨|清晨|上午|上午|上午|上午|中午|下午|下午|下午|下午|下午|下午|晚上|晚上|晚上|晚上|晚上",
         "zu" => "MMMM\tJanuwari|Februwari|Mashi|Ephreli|Meyi|Juni|Julayi|Agasti|Septhemba|Okthoba|Novemba|Disemba\nMMM\tJan|Feb|Mas|Eph|Mey|Jun|Jul|Aga|Sep|Okt|Nov|Dis\nEEEE\tISonto|UMsombuluko|ULwesibili|ULwesithathu|ULwesine|ULwesihlanu|UMgqibelo",
         _ => "",
+    }
+}
+
+/// The symbol of each currency that has one but its code, then, where a locale writes it in a way of its own, a row as
+/// those of `CURRENCY_FORMATS`. A locale that writes as its parent is left out.
+priv fn currency_symbols(locale: str) -> str {
+    match locale {
+        "aa" | "om" | "sid" | "wal" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nETB	Br\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "aa-DJ" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDJF	Fdj\nETB	Br\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "aa-ER" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nERN	Nfk\nETB	Br\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ab" | "agq" | "an" | "arn" | "az-Arab" | "bal" | "bas" | "bew" | "bgc" | "bho" | "blo" | "blt" | "bm" | "bo-IN" | "bqi" | "bss" | "bua" | "cho" | "co" | "cop" | "csw" | "dje" | "dua" | "dyo" | "en-001" | "en-AT" | "en-CM" | "en-CY" | "en-DG" | "en-FM" | "en-GB" | "en-GG" | "en-GS" | "en-HK" | "en-IE" | "en-IL" | "en-IM" | "en-IO" | "en-JE" | "en-PW" | "en-SD" | "en-SX" | "en-Shaw" | "en-TC" | "en-VG" | "en-ZW" | "ewo" | "ff" | "frr" | "fur" | "gaa" | "gez" | "gv" | "ie" | "io" | "iu" | "jbo" | "jgo" | "kaa" | "kek" | "ken" | "khq" | "kkj" | "kok-Latn" | "ksf" | "ksh" | "ku-Arab" | "kw" | "kxv" | "la" | "lij" | "lld" | "lmo" | "ltg" | "lzz" | "mgo" | "mhn" | "mic" | "mni-Mtei" | "moh" | "mua" | "myv" | "nd" | "nds" | "nmg" | "nnh" | "nv" | "ny" | "oc" | "oka" | "pap" | "pi" | "pms" | "prg" | "raj" | "rhg" | "rif" | "sa" | "sat" | "sc" | "scn" | "sdh" | "ses" | "sg" | "sgs" | "shi" | "shn" | "skr" | "sma" | "smj" | "smn" | "sms" | "sn" | "suz" | "tok" | "tpi" | "trv" | "trw" | "twq" | "tyv" | "tzm" | "und" | "vmw" | "vo" | "wa" | "wbp" | "xnr" | "yav" | "yi" | "za" | "zgh" | "zh-Latn" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "af" => "AUD	A$$\nBRL	R$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R",
+        "af-NA" => "AUD	A$$\nBRL	R$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nNAD	$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R",
+        "ak" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGHS	GH₵\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	Irak dinaa\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	AAS\nXPF	CFPF",
+        "am" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nETB	ብር\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ann" | "cch" | "en-NG" | "ff-Latn-NG" | "ha-Arab" | "kaj" | "kcg" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	₦\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "apc" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ar" => "AED	د.إ.\u{200f}\nAUD	AU$$\nBHD	د.ب.\u{200f}\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDZD	د.ج.\u{200f}\nEGP	ج.م.\u{200f}\nEUR	€\nGBP	UK£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nIRR	ر.إ.\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKRW	₩\nKWD	د.ك.\u{200f}\nLBP	ل.ل.\u{200f}\nLYD	د.ل.\u{200f}\nMAD	د.م.\u{200f}\nMRU	أ.م.\nMXN	MX$$\nNZD	NZ$$\nOMR	ر.ع.\u{200f}\nQAR	ر.ق.\u{200f}\nSAR	ر.س.\u{200f}\nSDG	ج.س.\nSYP	ل.س.\u{200f}\nTHB	฿\nTND	د.ت.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	ر.ي.\u{200f}",
+        "ar-DJ" => "AED	د.إ.\u{200f}\nAUD	AU$$\nBHD	د.ب.\u{200f}\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDJF	Fdj\nDZD	د.ج.\u{200f}\nEGP	ج.م.\u{200f}\nEUR	€\nGBP	UK£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nIRR	ر.إ.\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKRW	₩\nKWD	د.ك.\u{200f}\nLBP	ل.ل.\u{200f}\nLYD	د.ل.\u{200f}\nMAD	د.م.\u{200f}\nMRU	أ.م.\nMXN	MX$$\nNZD	NZ$$\nOMR	ر.ع.\u{200f}\nQAR	ر.ق.\u{200f}\nSAR	ر.س.\u{200f}\nSDG	ج.س.\nSYP	ل.س.\u{200f}\nTHB	฿\nTND	د.ت.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	ر.ي.\u{200f}",
+        "ar-ER" => "AED	د.إ.\u{200f}\nAUD	AU$$\nBHD	د.ب.\u{200f}\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDZD	د.ج.\u{200f}\nEGP	ج.م.\u{200f}\nERN	Nfk\nEUR	€\nGBP	UK£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nIRR	ر.إ.\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKRW	₩\nKWD	د.ك.\u{200f}\nLBP	ل.ل.\u{200f}\nLYD	د.ل.\u{200f}\nMAD	د.م.\u{200f}\nMRU	أ.م.\nMXN	MX$$\nNZD	NZ$$\nOMR	ر.ع.\u{200f}\nQAR	ر.ق.\u{200f}\nSAR	ر.س.\u{200f}\nSDG	ج.س.\nSYP	ل.س.\u{200f}\nTHB	฿\nTND	د.ت.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	ر.ي.\u{200f}",
+        "ar-KM" => "AED	د.إ.\u{200f}\nAUD	AU$$\nBHD	د.ب.\u{200f}\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDZD	د.ج.\u{200f}\nEGP	ج.م.\u{200f}\nEUR	€\nGBP	UK£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nIRR	ر.إ.\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKMF	CF\nKRW	₩\nKWD	د.ك.\u{200f}\nLBP	ل.ل.\u{200f}\nLYD	د.ل.\u{200f}\nMAD	د.م.\u{200f}\nMRU	أ.م.\nMXN	MX$$\nNZD	NZ$$\nOMR	ر.ع.\u{200f}\nQAR	ر.ق.\u{200f}\nSAR	ر.س.\u{200f}\nSDG	ج.س.\nSYP	ل.س.\u{200f}\nTHB	฿\nTND	د.ت.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	ر.ي.\u{200f}",
+        "ar-LB" => "AED	د.إ.\u{200f}\nAUD	AU$$\nBHD	د.ب.\u{200f}\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDZD	د.ج.\u{200f}\nEGP	ج.م.\u{200f}\nEUR	€\nGBP	UK£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nIRR	ر.إ.\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKRW	₩\nKWD	د.ك.\u{200f}\nLBP	ل.ل.\u{200f}\nLYD	د.ل.\u{200f}\nMAD	د.م.\u{200f}\nMRU	أ.م.\nMXN	MX$$\nNZD	NZ$$\nOMR	ر.ع.\u{200f}\nQAR	ر.ق.\u{200f}\nSAR	ر.س.\u{200f}\nSYP	ل.س.\u{200f}\nTHB	฿\nTND	د.ت.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	ر.ي.\u{200f}",
+        "ar-SO" => "AED	د.إ.\u{200f}\nAUD	AU$$\nBHD	د.ب.\u{200f}\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDZD	د.ج.\u{200f}\nEGP	ج.م.\u{200f}\nEUR	€\nGBP	UK£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nIRR	ر.إ.\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKRW	₩\nKWD	د.ك.\u{200f}\nLBP	ل.ل.\u{200f}\nLYD	د.ل.\u{200f}\nMAD	د.م.\u{200f}\nMRU	أ.م.\nMXN	MX$$\nNZD	NZ$$\nOMR	ر.ع.\u{200f}\nQAR	ر.ق.\u{200f}\nSAR	ر.س.\u{200f}\nSDG	ج.س.\nSOS	S\nSYP	ل.س.\u{200f}\nTHB	฿\nTND	د.ت.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	ر.ي.\u{200f}",
+        "ar-SS" => "AED	د.إ.\u{200f}\nAUD	AU$$\nBHD	د.ب.\u{200f}\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDZD	د.ج.\u{200f}\nEGP	ج.م.\u{200f}\nEUR	€\nGBP	GB£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nIRR	ر.إ.\nJOD	د.أ.\u{200f}\nJPY	JP¥\nKRW	₩\nKWD	د.ك.\u{200f}\nLBP	ل.ل.\u{200f}\nLYD	د.ل.\u{200f}\nMAD	د.م.\u{200f}\nMRU	أ.م.\nMXN	MX$$\nNZD	NZ$$\nOMR	ر.ع.\u{200f}\nQAR	ر.ق.\u{200f}\nSAR	ر.س.\u{200f}\nSDG	ج.س.\nSSP	£\nSYP	ل.س.\u{200f}\nTHB	฿\nTND	د.ت.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	ر.ي.\u{200f}",
+        "as" | "mt" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "asa" | "bez" | "en-TZ" | "jmc" | "kde" | "ksb" | "lag" | "rof" | "rwk" | "sbp" | "vun" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nTZS	TSh\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ast" | "ml" | "ta" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "az" => "AUD	A$$\nAZN	₼\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "az-Cyrl" => "AUD	A$$\nAZN	₼\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ba" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F CFA\nXPF	CFPF",
+        "bal-Latn" => "AFN	AWGA\nALL	ALBL\nAMD	ARMD\nAOA	ANGK\nARS	ARJP\nAUD	A$$\nAWG	ARBF\nAZN	AZRM\nBAM	BHBM\nBBD	BRBD\nBDT	BGDT\nBIF	BRDF\nBMD	BRMD\nBND	BRND\nBOB	BLWB\nBRL	R$$\nBSD	BHMD\nBTN	BTNN\nBWP	BTSP\nBYN	BLRR\nBZD	BLZD\nCAD	KN$$\nCDF	KNGF\nCHF	SWZF\nCNY	CHNY\nCOP	KLBP\nCRC	KRK\nCUP	CBAP\nCVE	KWRE\nCZK	CHKK\nDJF	DJBF\nDKK	DNMK\nDOP	DOMP\nDZD	ALJD\nEGP	MSRP\nERN	ERTN\nETB	ETPB\nEUR	€\nGBP	BRTP\nGEL	JRJL\nGHS	GNAS\nGIP	GBRP\nGMD	GMBD\nGNF	GWNF\nGTQ	GTMK\nHKD	HGKD\nHNL	HNDL\nHTG	HTNG\nHUF	HGRF\nIDR	ENDR\nILS	₪\nINR	HNDR\nIRR	ERNR\nISK	ISLK\nJMD	JMKD\nJPY	¥\nKES	KINS\nKGS	KGSS\nKHR	KMBR\nKMF	KMRF\nKPW	SHKW\nKRW	ZBKW\nKYD	KMID\nKZT	KZKT\nLAK	LTKK\nLBP	LBNP\nLKR	SRLR\nLRD	LBRD\nLSL	LSTL\nLYD	LBYD\nMAD	MRKD\nMDL	MLDL\nMGA	MLGA\nMKD	MKDD\nMMK	MNMK\nMNT	MNGT\nMOP	MKNP\nMRU	MRTU\nMUR	MURR\nMVR	MLDR\nMWK	MLWK\nMXN	MKS$$\nMYR	MLRG\nMZN	MZBM\nNAD	NMBD\nNGN	NJRN\nNIO	NKGC\nNOK	NRWK\nNPR	NPLR\nNZD	NZ$$\nPAB	PNMB\nPEN	PRSL\nPHP	PLPP\nPKR	PKRS\nPLN	PLNZ\nPYG	PRGG\nRON	RMNL\nRSD	SRBD\nRUB	RUSR\nRWF	RWDF\nSCR	SCLR\nSDG	SDNP\nSEK	SWDK\nSGD	SGPD\nSHP	SHLP\nSLE	SLNL\nSOS	SÓMS\nSRD	SRND\nSSP	ZRSP\nSTN	STPD\nSYP	SURP\nSZL	SWZL\nTHB	TÁIB\nTND	TNSD\nTRY	TRKL\nTTD	TDTD\nTWD	NTWD\nTZS	TNZS\nUAH	YKNH\nUGX	YUGS\nUSD	$$\nUYU	YRGP\nUZS	OZBS\nVES	WNZB\nVND	WTND\nXAF	DARF\nXCD	RKB$$\nXCG	Cg.\nXOF	RACF\nXPF	CFPF\nZAR	ZAPR\nZMW	ZMBK",
+        "be" => "AUD	A$$\nBYN	Br\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nRUB	₽\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "bem" | "en-ZM" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZMW	K",
+        "bg" => "EUR	€\nUSD	щ.д.\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "bgn" => "AFN	؋\nAUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nIRR	ریال\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "bn" | "ccp" => "AUD	A$$\nBDT	৳\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "bn-IN" => "AUD	A$$\nBDT	৳\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "bo" | "ii" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "br" => "AUD	$$A\nCAD	$$CA\nEUR	€\nGBP	£ RU\nHKD	$$ HK\nINR	₹\nMXN	MX$$\nNZD	$$ ZN\nUSD	$$ SU\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "brx" => "AED	ए.इ.दि\nALL	अल\nAMD	ए.एम.दि\nAOA	ए.अ.ए\nARS	ए.आर.एस\nAUD	A$$\nAWG	ए.दब्ल्यु.जि\nAZN	ए.जेत.एन\nBAM	बि.ए.एम\nBBD	बि.बि.दि\nBHD	बि.ऐत्स.दि\nBIF	बि.आइ.एफ\nBMD	बि.एम.डि\nBOB	बि.अ.बि\nBRL	R$$\nBSD	बि.एस.दि\nBWP	बि.दब्ल्यु.पि\nBYN	बि.वाई.एन\nBZD	बि.जेद.डि\nCAD	सि.ए $$\nCDF	सि.दि.एफ\nCHF	सि.ऐत्स.एफ\nCLP	सि.एल.पि\nCNY	सिएन¥\nCOP	सि.अ.पि\nCRC	सि.आर.सि\nCUP	सि.इउ.पि\nCVE	सि.भि.इ\nCZK	सि.जेद.के\nDJF	दि.जे.एफ\nDKK	दि.के.के\nDOP	डि.अ.पि\nDZD	दि.जेत.दि\nEGP	ई.जि.पि\nERN	इ.आर.एन\nETB	इ.ति.बि\nEUR	€\nFKP	एफ.के.पि\nGBP	£\nGEL	जि.इ.एल\nGHS	जि.ऐत्स.एस\nGIP	जि.आइ.पि\nGMD	जि.एम.दि\nGNF	जि.एन.एफ\nGTQ	जि.ति.किउ\nGYD	जि.वाई.दि\nHKD	ऐत्स.के$$\nHNL	ऐत्स.एन.एल\nHTG	ऐत्स.ति.जि\nHUF	ऐत्स.इउ.एफ\nILS	₪\nINR	₹\nIQD	आइ.किउ.दि\nISK	आई.एस.के\nJMD	जे.एम.दि\nJOD	जे.अ.दि\nJPY	JP¥\nKES	के.इ.एस\nKGS	के.जि.एस\nKMF	के.एम.एफ\nKPW	के.पि.दब्ल्यु\nKRW	₩\nKWD	के.दब्ल्यु.दि\nKYD	के.वाई.दि\nKZT	के.जेत.ति\nLBP	एल.बि.पि\nLRD	एल.आर.दि\nLSL	एल.एस.एल\nLYD	एल.वाई.दि\nMAD	एम.ए.दि\nMDL	एम.डि.एल\nMGA	एम.जि.ए\nMKD	एम.के.दि\nMNT	एम.एन.ति\nMOP	एम.अ.पि\nMRU	एम.आर.इउ\nMUR	एम.इउ.आर\nMWK	एम.दब्ल्यु.के\nMXN	एम.एक्स $$\nMZN	एम.जेत.एन\nNAD	एन.ए.दि\nNGN	एन.जि.एन\nNIO	एन.आई.अ\nNOK	एन.अ.के\nNZD	NZ$$\nOMR	अ.एम.आर\nPAB	पि.ए.बि\nPEN	पि.इ.एन\nPHP	₱\nPLN	पि.एल.एन\nPYG	पि.आई.जि\nQAR	किउ.ए.आर\nRON	आर.अ.एन\nRSD	आर.एस.दि\nRUB	रूब\nSAR	एस.ए.आर\nSCR	एस.सि.आर\nSDG	एस.दि.जि\nSEK	एस.इ.के\nSHP	एस.ऐत्स.पि\nSLE	एस.एल.इ\nSOS	एस.अ.एस\nSRD	एस.आर.डि\nSSP	एस.एस.पि\nSTN	एस.ति.एन\nSYP	एस.वाई.पि\nSZL	एस.जेत.एल\nTJS	ति.जे.एस\nTMT	ति.एम.ति\nTND	ति.एन.दि\nTRY	ति.आर.वाई\nTTD	ति.ति.डि\nTWD	एन.ति$$\nTZS	ति.जेत.एस\nUAH	इउ.ए.ऐत्स\nUGX	इउ.जि.एक्स\nUSD	$$\nUYU	इउ.वाई.इउ\nUZS	इउ.जेत.एस\nVES	भि.इ.एस\nVND	₫\nXAF	FCFA\nXCD	इ.सि $$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nYER	वाई.इ.आर\nZAR	जेत.ए.आर",
+        "bs" => "BAM	KM\nEUR	€\nINR	₹\nJPY	¥\nKRW	₩\nRSD	din.\nTHB	฿\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA",
+        "bs-Cyrl" => "AUD	A$$\nBAM	КМ\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nCZK	Кч\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nPLN	зл\nRSD	дин.\nTRY	Тл\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "byn" | "en-ER" | "gez-ER" | "ssy" | "tig" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nERN	Nfk\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ca" => "AUD	AU$$\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "cad" | "cic" | "en-Dsrt" | "en-IN" | "haw" | "hi-Latn" | "ks-Deva" | "lkt" | "mai" | "mn-Mong" | "mni" | "mus" | "osa" | "rm" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ce" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nRUB	₽\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ceb" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US $$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "cgg" | "en-UG" | "lg" | "nyn" | "teo" | "xog" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUGX	USh\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "chr" | "mzn" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ckb" | "lrc" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nIQD	د.ع.\u{200f}\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "cs" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nCZK	Kč\nEUR	€\nGBP	£\nHKD	HK$$\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "cu" | "ia" | "mdf" | "sah" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nRUB	₽\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "cv" | "os-RU" | "tt" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nRUB	₽\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "cy" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "da" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDKK	kr.\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "dav" | "ebu" | "en-KE" | "guz" | "kam" | "ki" | "kln" | "luo" | "luy" | "mas" | "mer" | "saq" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "de" | "et" | "lb" | "lv" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "de-CH" | "de-LI" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "doi" | "en" | "gsw" | "ks" | "sd-Deva" | "wae" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "dsb" | "hsb" => "BRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nPLN	zł\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "dv" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMVR	ރ.\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "dz" => "AUD	AU$$\nBRL	R$$\nBTN	Nu.\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nINR	₹\nJPY	JP¥\nKRW	KR₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTHB	TH฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ee" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGHS	GH₵\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "el" | "gd" | "hi" | "kn" | "mr" | "te" | "ur-IN" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-150" | "en-BE" | "en-CH" | "en-CZ" | "en-DE" | "en-EE" | "en-ES" | "en-FI" | "en-FR" | "en-HU" | "en-IT" | "en-LT" | "en-LV" | "en-NL" | "en-PL" | "en-PT" | "en-RO" | "en-SI" | "en-SK" | "en-UA" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€	,	.	¤		-¤		3	3\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-AG" | "en-AI" | "en-DM" | "en-GD" | "en-KN" | "en-LC" | "en-MS" | "en-VC" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-AU" => "AUD	$$\nSCR	Rs\nXCG	Cg.\nXPF	CFP",
+        "en-BB" => "AUD	A$$\nBBD	$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-BI" => "AUD	A$$\nBIF	FBu\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-BM" => "AUD	A$$\nBMD	$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-BS" => "AUD	A$$\nBRL	R$$\nBSD	$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-BW" => "AUD	A$$\nBRL	R$$\nBWP	P\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-BZ" => "AUD	A$$\nBRL	R$$\nBZD	$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-CA" => "AUD	A$$\nBRL	R$$\nCAD	$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-CC" | "en-CX" | "en-KI" | "en-NF" | "en-NR" | "en-TV" => "AUD	$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-CK" | "en-NU" | "en-NZ" | "en-PN" | "en-TK" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-DK" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDKK	kr.\nEUR	€	,	.	¤		-¤		3	3\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-FJ" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nFJD	$$\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-FK" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nFKP	£\nGBP	GB£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-GE" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€	,	.	¤		-¤		3	3\nGBP	£\nGEL	₾\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-GH" | "ff-Latn-GH" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGHS	GH₵\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-GI" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	GB£\nGIP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-GM" | "ff-Latn-GM" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGMD	D\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-GY" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGYD	$$\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-ID" | "jv" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nIDR	Rp\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-JM" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJMD	$$\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-KY" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nKYD	$$\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-LR" | "ff-Latn-LR" | "kpe" | "vai" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nLRD	$$\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-LS" | "en-ZA" | "nr" | "nso" | "st" | "tn" | "ts" | "ve" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R",
+        "en-MG" | "mg" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMGA	Ar\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-MO" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMOP	MOP$$\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-MT" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	GB£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-MU" | "mfe" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMUR	Rs\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-MV" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMVR	Rf\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-MW" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMWK	MK\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-MY" | "ms-Arab" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nMYR	RM\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-NA" | "naq" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNAD	$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-NO" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€	,	.	¤		-¤		3	3\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNOK	kr\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-PG" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPGK	K\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-PK" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nPKR	Rs\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-RW" | "rw" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nRWF	RF\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SB" | "pis" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSBD	$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SC" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSCR	SR\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SE" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€	,	.	¤		-¤		3	3\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSEK	kr\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SG" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSGD	$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SH" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	GB£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSHP	£\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SL" | "ff-Latn-SL" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSLE	Le\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SS" | "nus" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	GB£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSSP	£\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-SZ" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSZL	E\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-TO" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTOP	T$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-TT" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTTD	$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-VU" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nVUV	VT\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "en-WS" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nWST	WS$$\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "eo" => "EUR	€",
+        "es" => "EUR	€\nTHB	฿\nUSD	US$$\nVND	₫\nXCG	Cg.\nXPF	CFPF",
+        "es-419" => "XCG	Cg.\nXPF	CFPF",
+        "es-AR" => "ARS	$$\nUSD	US$$\nXCG	Cg.\nXPF	CFPF",
+        "es-BO" => "BOB	Bs\nXCG	Cg.\nXPF	CFPF",
+        "es-BR" => "BRL	R$$\nXCG	Cg.\nXPF	CFPF",
+        "es-BZ" => "BZD	$$\nXCG	Cg.\nXPF	CFPF",
+        "es-CL" => "CLP	$$\nUSD	US$$\nXCG	Cg.\nXPF	CFPF",
+        "es-CO" => "COP	$$\nUSD	US$$\nXCG	Cg.\nXPF	CFPF",
+        "es-CR" => "CRC	₡\nXCG	Cg.\nXPF	CFPF",
+        "es-CU" => "CUP	$$\nUSD	US$$\nXCG	Cg.\nXPF	CFPF",
+        "es-DO" => "DOP	RD$$\nUSD	US$$\nXCG	Cg.\nXPF	CFPF",
+        "es-EC" | "es-PR" | "es-SV" => "USD	$$\nXCG	Cg.\nXPF	CFPF",
+        "es-GQ" => "EUR	€\nTHB	฿\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCG	Cg.\nXPF	CFPF",
+        "es-GT" => "GTQ	Q\nXCG	Cg.\nXPF	CFPF",
+        "es-HN" => "HNL	L\nXCG	Cg.\nXPF	CFPF",
+        "es-MX" => "MRU	UM\nMXN	$$\nXCG	Cg.\nXPF	CFPF",
+        "es-NI" => "NIO	C$$\nXCG	Cg.\nXPF	CFPF",
+        "es-PA" => "PAB	B/.\nXCG	Cg.\nXPF	CFPF",
+        "es-PE" => "PEN	S/\nXCG	Cg.\nXPF	CFPF",
+        "es-PH" => "EUR	€\nPHP	₱\nTHB	฿\nUSD	US$$\nVND	₫\nXCG	Cg.\nXPF	CFPF",
+        "es-PY" => "PYG	Gs.\nXCG	Cg.\nXPF	CFPF",
+        "es-US" => "JPY	¥\nUSD	$$\nXCG	Cg.\nXPF	CFPF",
+        "es-UY" => "USD	US$$\nUYU	$$\nXCG	Cg.\nXPF	CFPF",
+        "es-VE" => "VES	Bs.S\nXCG	Cg.\nXPF	CFPF",
+        "eu" | "gu" | "pa" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "fa" => "AFN	؋\nAUD	A$$\nBRL	R$$\nCAD	$$CA\nCNY	¥CN\nEUR	€\nGBP	£\nHKD	$$HK\nILS	₪\nINR	₹\nIRR	ریال\nJPY	¥\nKRW	₩\nMXN	$$MX\nNZD	$$NZ\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	$$EC\nXCG	Cg.\nXOF	فرانک\u{202f}CFA\nXPF	CFPF",
+        "ff-Adlm" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGNF	FG\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	𞤐𞤐𞤘\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Adlm-BF" | "ff-Adlm-CM" | "ff-Adlm-GW" | "ff-Adlm-NE" | "ff-Adlm-SN" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	𞤐𞤐𞤘\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Adlm-GH" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGHS	GH₵\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	𞤐𞤐𞤘\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Adlm-GM" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGMD	D\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	𞤐𞤐𞤘\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Adlm-LR" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nLRD	$$\nMXN	MX$$\nNGN	𞤐𞤐𞤘\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Adlm-MR" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMRU	UM\nMXN	MX$$\nNGN	𞤐𞤐𞤘\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Adlm-NG" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	₦\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Adlm-SL" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	𞤐𞤐𞤘\nNZD	NZ$$\nPGK	𞤑𞤆𞤘\nPHP	𞤆𞤆𞤖\nSLE	Le\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	𞤊𞤅𞤊𞤀\nXCD	EC$$\nXCG	Cg.\nXOF	𞤅𞤊𞤀\nXPF	CFPF",
+        "ff-Latn-GN" | "kpe-GN" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGNF	FG\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ff-Latn-MR" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMRU	UM\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "fi" => "EUR	€\nGBP	£\nJPY	¥\nUSD	$$\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA",
+        "fil" | "ga" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "fo" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDKK	kr\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "fo-DK" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDKK	kr.\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "fr" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-BI" => "ARS	$$AR\nAUD	$$AU\nBIF	FBu\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-CA" => "AUD	$$\u{a0}AU\nBRL	R$$\nCAD	$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	$$\u{a0}HK\nJPY	¥\nNZD	$$\u{a0}NZ\nSGD	$$\u{a0}SG\nUSD	$$\u{a0}US\nXCG	Cg.",
+        "fr-CD" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCDF	FC\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-DJ" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nDJF	Fdj\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-DZ" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nDZD	DA\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-GN" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nGNF	FG\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-HT" | "ht" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nHTG	G\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-KM" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKMF	CF\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-MG" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMGA	Ar\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-MR" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMRU	UM\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-MU" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMUR	Rs\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-RW" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nRWF	RF\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-SC" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSCR	SR\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-SY" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nSYP	LS\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-TN" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTND	DT\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fr-VU" => "ARS	$$AR\nAUD	$$AU\nBMD	$$BM\nBND	$$BN\nBRL	R$$\nBZD	$$BZ\nCAD	$$CA\nCLP	$$CL\nCOP	$$CO\nEUR	€\nFJD	$$FJ\nFKP	£FK\nGBP	£GB\nGIP	£GI\nILS	₪\nINR	₹\nKRW	₩\nLBP	£LB\nMXN	$$MX\nNAD	$$NA\nNZD	$$NZ\nSBD	$$SB\nSGD	$$SG\nSRD	$$SR\nTTD	$$TT\nUSD	$$US\nUYU	$$UY\nVND	₫\nVUV	VT\nWST	$$WS\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	FCFP",
+        "fy" => "AUD	AU$$\nBRL	R$$\nCAD	C$$\nCNY	CN¥\nEUR	€\nFJD	FJ$$\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSBD	SI$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA",
+        "gl" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	$$MX\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCG	ƒ\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "gn" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nPYG	₲\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ha" | "ig" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNGN	₦\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ha-GH" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGHS	GH₵\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNGN	₦\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "he" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	\u{200e}CN¥\u{200e}\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "hnj" | "mww" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	𞅎\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "hr" => "EUR	€\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA",
+        "hr-BA" => "BAM	KM\nEUR	€\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA",
+        "hu" => "HUF	Ft\nJPY	¥\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "hy" => "AMD	֏\nAUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "id" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nIDR	Rp\nILS	₪\nINR	Rs\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "is" => "CNY	CN¥\nHKD	HK$$\nILS	₪\nISK	kr.\nJPY	JP¥\nXAF	FCFA\nXCD	EC$$\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "it" => "AUD	A$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nILS	₪\nNZD	NZ$$\nPHP	₱\nTHB	฿\nXAF	FCFA\nXCD	EC$$\nXCG	Cf\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ja" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	元\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	￥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ka" => "BRL	R$$\nCAD	CA$$\nEUR	€\nGBP	£\nGEL	₾\nMXN	MX$$\nTWD	NT$$\nUSD	US$$\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "kab" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDZD	DA\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "kea" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nCVE	\u{200b}	\u{a0}	$$		\u{a0}¤	-	\u{a0}¤	3	3\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "kgp" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nFJD	FJC\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	CFA\nXPF	CFPF",
+        "kk" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nKZT	₸\nLSL	ЛСЛ\nMXN	MX$$\nNZD	NZ$$\nRUB	₽\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "kk-Arab" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nKZT	₸\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "kl" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDKK	kr.\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "km" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKHR	៛\nKRW	₩\nLSL	ឡូទី\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ko" | "zh-Hans-HK" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "kok" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nRON	रॉन\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ku" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTRY	₺\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ky" => "CNY	CN¥\nEUR	€\nJPY	JP¥\nKGS	сом\nTHB	฿\nVND	₫\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ln" | "lu" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCDF	FC\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ln-AO" => "AOA	Kz\nAUD	A$$\nBRL	R$$\nCAD	CA$$\nCDF	FC\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "lo" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nLAK	₭\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "lt" => "EUR	€\nXCG	Cg.",
+        "mas-TZ" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nTZS	TSh\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "mgh" | "seh" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nMZN	MTn\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "mi" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "mk" => "BRL	R$$\nCAD	CA$$\nEUR	€\nMKD	ден.\nMXN	MX$$\nUSD	US$$\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "mn" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMNT	₮\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "mn-Mong-MN" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMNT	₮\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ms" => "AUD	A$$\nBRL	R$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMYR	RM\nNZD	NZ$$\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ms-Arab-BN" => "AUD	A$$\nBND	$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nMYR	RM\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ms-BN" => "AUD	A$$\nBND	$$\nBRL	R$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMYR	RM\nNZD	NZ$$\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ms-ID" => "AUD	A$$\nBRL	R$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nIDR	Rp\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMYR	RM\nNZD	NZ$$\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ms-SG" => "AUD	A$$\nBRL	R$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMYR	RM\nNZD	NZ$$\nSGD	$$\nTWD	NT$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "my" => "AUD	A$$\nAWG	Afl\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nHTG	G\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMMK	K\nMXN	MX$$\nNZD	NZ$$\nPAB	B/.\nPHP	₱\nTHB	฿\nTTD	TT$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "nb" | "no" => "EUR	€\nGBP	£\nNOK	kr\nXCG	Cg.\nXOF	F\u{202f}CFA",
+        "ne" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNPR	नेरू\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "nl" => "AUD	AU$$\nBRL	R$$\nCAD	C$$\nCNY	CN¥\nEUR	€\nFJD	FJ$$\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nSBD	SI$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nZWG	ZiG",
+        "nl-AW" => "AUD	AU$$\nAWG	Afl.\nBRL	R$$\nCAD	C$$\nCNY	CN¥\nEUR	€\nFJD	FJ$$\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nSBD	SI$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nZWG	ZiG",
+        "nl-BQ" => "AUD	AU$$\nBRL	R$$\nCAD	C$$\nCNY	CN¥\nEUR	€\nFJD	FJ$$\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nSBD	SI$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nZWG	ZiG",
+        "nl-SR" => "AUD	AU$$\nBRL	R$$\nCAD	C$$\nCNY	CN¥\nEUR	€\nFJD	FJ$$\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nSBD	SI$$\nSRD	$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nZWG	ZiG",
+        "nn" => "EUR	€\nNOK	kr\nXCG	Cg.\nXOF	F\u{202f}CFA",
+        "nqo" => "AED	ߊߐߘ\nAFN	ߊߝߊ\nALL	ߊߟߟ\nAMD	ߊߡߘ\nAOA	ߊ߲ߜ߭ߎ\nARS	ߊߖ߭ߔ\nAUD	$$ߐ\nAWG	ߊߥߖ߭\nAZN	ߊߖߣ\nBAM	ߓߍߡ\nBBD	ߓߓߘ\nBDT	ߓߘߕ\nBHD	ߓߤߘ\nBIF	ߓߙߝ\nBMD	ߓߡߘ\nBND	ߓߣߘ\nBOB	ߓߏߓ\nBRL	R$$\nBSD	ߓߛߘ\nBTN	ߓߕߒ\nBWP	ߓߥߔ\nBYN	ߓߌߙ\nCAD	CA$$\nCDF	ߞߝ\nCHF	ߛߥߝ\nCLP	ߛߟߔ\nCNY	ߛߣߦ\nCOP	ߞߐߔ\nCRC	ߞߙߞ\nCUP	ߞߎ߳ߔ\nCVE	ߍߛߞ\nCZK	ߗߞߞ\nDJF	ߖߓߝ\nDKK	ߘߞߞ\nDOP	ߘߏߔ\nDZD	ߊߟߘ\nEGP	ߡߛߔ\nERN	ߋߙߝ\nETB	ߋߗߓ\nEUR	€\nFJD	$$ ߝߖ\nFKP	ߝߞߔ\nGBP	£\nGEL	ߖ߭ߐߟ\nGHS	ߜ߭ߛߘ\nGIP	ߖ߭ߓߔ£\nGMD	ߜ߭ߓߘ\nGNF	߿\nGTQ	ߜ߭ߕߞ\nGYD	ߜ߭ߎ߳ߘ\nHKD	ߤߞߘ\nHNL	ߤߘߟ\nHTG	ߤߕߜ߭\nHUF	ߤߜ߭ߝ\nIDR	ߍ߲ߘߙ\nILS	₪\nINR	₹\nIQD	ߌߞߘ\nIRR	ߌߙߙ\nISK	ߌߛߞ\nJMD	ߖߡߘ\nJOD	ߖߐߘ\nJPY	ߗ߭ߔߦ\nKES	ߞߋߛ\nKGS	ߞߜ߭ߛ\nKHR	ߞߓߙ\nKMF	ߞߡߝ\nKPW	ߞߞߥ\nKRW	₩\nKWD	ߞߥߘ\nKYD	ߞߌߘ\nKZT	ߞߗ߭ߕ\nLAK	ߟߊߞ\nLBP	ߟߓ£\nLKR	ߟߞߙ\nLRD	ߟ߾\nLSL	ߟߛߟ\nLYD	ߟߓߘ\nMAD	ߡߘߤ\nMDL	ߡߘߟ\nMGA	ߡߘߙ\nMKD	ߡߞߘ\nMMK	ߡߡߞ\nMNT	ߡߣߕ\nMOP	ߡߏߔ\nMRU	ߡߎߜ߭\nMUR	ߡߙߔ\nMVR	ߡߝ߭ߙ\nMWK	ߡߟߞ\nMXN	ߡߞ$$\nMYR	ߡߦߙ\nMZN	ߡߖ߭ߡ\nNAD	ߣߡߘ\nNGN	ߖߣ\nNIO	ߣߌߏ\nNOK	ߣߐߞ\nNPR	ߣߔߙ\nNZD	$$ߣߖ߭\nOMR	ߏߡߙ\nPAB	ߔߊߓ\nPEN	ߔߋߛ\nPGK	ߔߖߞ\nPHP	₱\nPKR	ߔߞߙ\nPLN	ߔߟߗ߭\nPYG	ߔߙߜ߭\nQAR	ߞߊߙ\nRON	ߙߎߟ\nRSD	ߙߛߘ\nRUB	ߌߎߙ\nRWF	ߙߥߝ\nSAR	ߛߊߙ\nSBD	ߛߓߘ\nSCR	ߛߛߥ\nSDG	ߛߘߜ߭\nSEK	ߛߥߞ\nSGD	ߛߜ߭ߘ\nSHP	ߛߤߔ\nSLE	ߛߙߔ\nSOS	ߛߡߛ\nSRD	ߛߎߘ\nSSP	ߛߛߔ\nSTN	ߛߔߘ\nSYP	ߛߌߔ\nSZL	ߛߖ߭ߟ\nTHB	ߕߘߓ\nTJS	ߕߖߛ\nTMT	ߕߡߕ\nTND	ߕߣߘ\nTOP	ߕߏߔ\nTRY	ߕߎߟ\nTTD	ߕߕߘ\nTWD	ߕߥߘ\nTZS	ߕߖ߭ߛ\nUAH	ߌߞߤ\nUGX	ߎߜ߭ߛ\nUSD	ߊߞߘ$$\nUYU	ߎ߳ߔ\nUZS	ߎߗ߭ߛ\nVES	ߝ߭ߋߓ\nVND	₫\nVUV	ߝ߭ߕߝ߭\nWST	$$ߥߛ\nXAF	ߝߛߝ\nXCD	ߛߟߘ\nXCG	Cg.\nXOF	߾\nXPF	߾ ߝߛߝ\nYER	ߦߡߙ\nZAR	ߥߝߙ\nZMW	ߖ߭ߓߥ",
+        "om-KE" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nETB	Br\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "or" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "os" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGEL	₾\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pa-Arab" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nPKR	ر\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pcm" => "AUD	A$$\nBRL	R$$\nCAD	KA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	₦\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pl" => "BRL	R$$\nEUR	€\nPLN	zł\nXAF	FCFA\nXCD	EC$$\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ps" => "AFN	؋\nAUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ps-PK" => "AFN	؋\nAUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nPKR	Rs\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pt" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pt-AO" => "AOA	Kz\nAUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pt-CV" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nCVE	\u{200b}	\u{a0}	$$		\u{a0}¤	-	\u{a0}¤	3	3\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pt-MO" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMOP	MOP$$\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pt-MZ" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nMZN	MTn\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "pt-ST" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nSTN	Db\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "qu" => "AUD	A$$\nBBD	BBG\nBMD	DBM\nBRL	R$$\nBZD	DBZ\nCAD	$$CA\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPEN	S/\nTWD	NT$$\nUSD	$$US\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "qu-BO" => "AUD	A$$\nBBD	BBG\nBMD	DBM\nBOB	Bs\nBRL	R$$\nBZD	DBZ\nCAD	$$CA\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	$$US\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "qu-EC" => "AUD	A$$\nBBD	BBG\nBMD	DBM\nBRL	R$$\nBZD	DBZ\nCAD	$$CA\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "quc" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nGTQ	Q\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "rn" => "AUD	A$$\nBIF	FBu\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ro" => "XAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ro-MD" => "MDL	L\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ru" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nRUB	₽\nTHB	฿\nTMT	ТМТ\nTWD	NT$$\nUAH	₴\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ru-BY" => "AUD	A$$\nBRL	R$$\nBYN	Br\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nRUB	₽\nTHB	฿\nTMT	ТМТ\nTWD	NT$$\nUAH	₴\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ru-KG" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKGS	сом\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nRUB	₽\nTHB	฿\nTMT	ТМТ\nTWD	NT$$\nUAH	₴\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ru-KZ" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nKZT	₸\nMXN	MX$$\nNZD	NZ$$\nRUB	₽\nTHB	฿\nTMT	ТМТ\nTWD	NT$$\nUAH	₴\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ru-MD" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMDL	L\nMXN	MX$$\nNZD	NZ$$\nRUB	₽\nTHB	฿\nTMT	ТМТ\nTWD	NT$$\nUAH	₴\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sd" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPKR	Rs\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "se" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDKK	Dkr\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNOK	kr\nNZD	NZ$$\nPHP	₱\nSEK	Skr\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "se-SE" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDKK	Dkr\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNOK	Nkr\nNZD	NZ$$\nPHP	₱\nSEK	kr\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "si" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nLKR	රු.\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	සිෆ්එ\nXPF	CFPF",
+        "sk" => "EUR	€\nILS	NIS\nMXN	MX$$\nXAF	FCFA\nXCD	EC$$\nXCG	Cg\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sl" => "CNY	CN¥\nEUR	€\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nUSD	$$\nVND	₫\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "so" => "AUD	A$$\nBBD	DBB\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSOS	S\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "so-DJ" => "AUD	A$$\nBBD	DBB\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nDJF	Fdj\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSOS	S\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "so-ET" => "AUD	A$$\nBBD	DBB\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nETB	Br\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSOS	S\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "so-KE" => "AUD	A$$\nBBD	DBB\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSOS	S\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sq" => "ALL	Lekë\nAUD	A$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	ANG\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sq-MK" => "ALL	Lekë\nAUD	A$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMKD	den\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	ANG\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sr" => "BAM	КМ\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nMXN	MX$$\nTWD	NT$$\nUSD	US$$\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sr-Latn" => "BAM	KM\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nMXN	MX$$\nTWD	NT$$\nUSD	US$$\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ss" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSZL	E\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R",
+        "st-LS" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nLSL	M\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R",
+        "su" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nIDR	Rp\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sv" => "BBD	Bds$$\nBMD	BM$$\nBRL	BR$$\nBSD	BS$$\nBZD	BZ$$\nCAD	CA$$\nDKK	Dkr\nDOP	RD$$\nEGP	EG£\nEUR	€\nILS	₪\nISK	Ikr\nJMD	JM$$\nMXN	MX$$\nNOK	Nkr\nSEK	kr\nUSD	US$$\nXAF	FCFA\nXCD	EC$$\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sw" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nTZS	TSh\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sw-CD" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCDF	FC\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nTZS	TSh\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sw-KE" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nTZS	TSh\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "sw-UG" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nTZS	TSh\nUGX	USh\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "syr" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nSYP	ل.س.\u{200f}\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "szl" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nPLN	zł\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ta-LK" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nLKR	Rs.\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ta-MY" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nMYR	RM\nNZD	NZ$$\nSGD	S$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ta-SG" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nMYR	RM\nNZD	NZ$$\nSGD	$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "teo-KE" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKES	Ksh\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUGX	USh\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "tg" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTJS	сом.\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "th" | "vi" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ti" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nETB	Br\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ti-ER" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nERN	Nfk\nETB	Br\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "tk" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Kg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "tn-BW" => "AUD	A$$\nBRL	R$$\nBWP	P\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R",
+        "to" => "AUD	AUD$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZD$$\nPHP	₱\nTOP	T$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "tr" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTRY	₺\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ug" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	￥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "uk" => "JPY	¥\nUAH	₴\nXAF	FCFA\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "ur" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPKR	Rs\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "uz" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nUZS	soʻm\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "uz-Arab" => "AFN	؋\nAUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "uz-Cyrl" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTHB	฿\nTWD	NT$$\nUSD	US$$\nUZS	сўм\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "vec" => "XCG	Cf",
+        "wo" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEGP	EGPP\nEUR	€\nGBP	£\nGHS	GHS.\nGIP	GIIP\nGTQ	GT Q\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMDL	Vote MDL\nMXN	MX$$\nNGN	NGN.\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "xh" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nPHP	₱\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	ICg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R\nZWG	IZWG",
+        "yo" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNGN	₦\nNZD	NZ$$\nPHP	₱\nRUB	₽\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "yrl" => "AUD	AU$$\nBOB	BUB\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nCOP	$$\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nSCR	SCRu\nTHB	฿\nTWD	NT$$\nUSD	US$$\nVES	Bs.S\nVND	₫\nXAF	FCF\nXCD	EC$$\nXCG	Cg.\nXOF	CFA\nXPF	CFP",
+        "yue" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	￦\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "zh" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "zh-Hans-MO" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMOP	MOP$$\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "zh-Hans-SG" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nSGD	$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "zh-Hant" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	￦\nMXN	MX$$\nNZD	NZ$$\nTWD	$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "zh-Hant-HK" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "zh-Hant-MO" => "AUD	AU$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	¥\nKRW	₩\nMOP	MOP$$\nMXN	MX$$\nNZD	NZ$$\nTWD	NT$$\nUSD	US$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF",
+        "zu" => "AUD	A$$\nBRL	R$$\nCAD	CA$$\nCNY	CN¥\nEUR	€\nGBP	£\nHKD	HK$$\nILS	₪\nINR	₹\nJPY	JP¥\nKRW	₩\nMXN	MX$$\nNZD	NZ$$\nTHB	฿\nTWD	NT$$\nUSD	$$\nVND	₫\nXAF	FCFA\nXCD	EC$$\nXCG	Cg.\nXOF	F\u{202f}CFA\nXPF	CFPF\nZAR	R",
+        _ => "",
+    }
+}
+
+/// The digits after the point of a currency in use.
+priv fn currency_digits(code: str) -> Option<u64> {
+    match code {
+        "AED" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BMD" | "BND" | "BOB" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHF" | "CNY" | "CRC" | "CUP" | "CVE" | "CZK" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "ILS" | "INR" | "JMD" | "KES" | "KGS" | "KHR" | "KYD" | "KZT" | "LKR" | "LRD" | "LSL" | "MAD" | "MDL" | "MKD" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "PAB" | "PEN" | "PGK" | "PHP" | "PLN" | "QAR" | "RON" | "RSD" | "RUB" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SRD" | "SSP" | "STN" | "SZL" | "THB" | "TJS" | "TMT" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "USD" | "UYU" | "UZS" | "VES" | "WST" | "XCD" | "XCG" | "ZAR" | "ZMW" | "ZWG" => .Some(2),
+        "AFN" | "ALL" | "BIF" | "CLP" | "COP" | "DJF" | "GNF" | "HUF" | "IDR" | "IQD" | "IRR" | "ISK" | "JPY" | "KMF" | "KPW" | "KRW" | "LAK" | "LBP" | "MGA" | "MMK" | "PKR" | "PYG" | "RWF" | "SOS" | "SYP" | "UGX" | "VND" | "VUV" | "XAF" | "XOF" | "XPF" | "YER" => .Some(0),
+        "BHD" | "JOD" | "KWD" | "LYD" | "OMR" | "TND" => .Some(3),
+        _ => .None,
     }
 }

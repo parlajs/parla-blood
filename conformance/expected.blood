@@ -42,6 +42,11 @@ priv fn check_prices(mut wrong: Vec<str>, text: (f64) -> str, want: str) {
     check(mut wrong, std.text.join([text(n) for n in prices], "|"), want)
 }
 
+priv fn check_chosen(mut wrong: Vec<str>, text: (f64, str) -> str, want: str) {
+    let codes: [str; 7] = ["EUR", "usd", "JPY", "KWD", "CVE", "CHF", "XYZ"]
+    check(mut wrong, std.text.join([text(-1234.5, code) for code in codes], "|"), want)
+}
+
 priv fn check_digits(mut wrong: Vec<str>, locale: digits.Locale, integers: str, decimals: str) {
     let counts: [i64; 3] = [0, 1234, -1234567890]
     check(mut wrong, std.text.join([digits.Amounts.Message.Integer { n }.text(locale) for n in counts], "|"), integers)
@@ -102,6 +107,7 @@ pub fn mismatches() -> Vec<str> {
     currencies_1(mut wrong)
     digits_0(mut wrong)
     grouping_0(mut wrong)
+    chosen_0(mut wrong)
     dates_0(mut wrong)
     wrong
 }
@@ -1186,6 +1192,49 @@ priv fn grouping_0(mut wrong: Vec<str>) {
     check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Fixed { n }.text(.ArDz) }, "0,00|1,01|1000,00|\u{200e}-1234,50|12345678,90")
     check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Percent { n }.text(.ArDz) }, "0\u{200e}%\u{200e}|101\u{200e}%\u{200e}|100000\u{200e}%\u{200e}|\u{200e}-123450\u{200e}%\u{200e}|1234567890\u{200e}%\u{200e}")
     check_prices(mut wrong, { (n: f64) -> str => grouping.Mf2Amounts.Message.Price { n }.text(.ArDz) }, "\u{200f}0,00\u{a0}€|\u{200f}1,01\u{a0}€|\u{200f}1000,00\u{a0}€|\u{200f}\u{200e}-1234,50\u{a0}€|\u{200f}12345678,90\u{a0}€")
+}
+
+priv fn chosen_0(mut wrong: Vec<str>) {
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.En) }, "-€1,234.50|-$1,234.50|-¥1,235|-KWD\u{a0}1,234.500|-CVE\u{a0}1,234.50|-CHF\u{a0}1,234.50|-XYZ\u{a0}1,234.50")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.En) }, "-€1235|-$1235|-¥1235|-KWD\u{a0}1235|-CVE\u{a0}1235|-CHF\u{a0}1235|-XYZ\u{a0}1235")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.En) }, "-€1,234.50 EUR|-$1,234.50 usd|-¥1,235!|-KWD\u{a0}1,234.500 KWD|-CVE\u{a0}1,234.50 CVE|-CHF\u{a0}1,234.50 CHF|-XYZ\u{a0}1,234.50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.En) }, "-€1,234.50 EUR|-€1,234.50 usd|-€1,234.50 JPY|-€1,234.50 KWD|-€1,234.50 CVE|-€1,234.50 CHF|-€1,234.50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.It) }, "-1234,50\u{a0}€|-1234,50\u{a0}USD|-1235\u{a0}JPY|-1234,500\u{a0}KWD|-1234,50\u{a0}CVE|-1234,50\u{a0}CHF|-1234,50\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.It) }, "-1235\u{a0}€|-1235\u{a0}USD|-1235\u{a0}JPY|-1235\u{a0}KWD|-1235\u{a0}CVE|-1235\u{a0}CHF|-1235\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.It) }, "-1234,50\u{a0}€ EUR|-1234,50\u{a0}USD usd|-1235\u{a0}JPY!|-1234,500\u{a0}KWD KWD|-1234,50\u{a0}CVE CVE|-1234,50\u{a0}CHF CHF|-1234,50\u{a0}XYZ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.It) }, "-1234,50\u{a0}€ EUR|-1234,50\u{a0}€ usd|-1234,50\u{a0}€ JPY|-1234,50\u{a0}€ KWD|-1234,50\u{a0}€ CVE|-1234,50\u{a0}€ CHF|-1234,50\u{a0}€ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.De) }, "-1.234,50\u{a0}€|-1.234,50\u{a0}$|-1.235\u{a0}¥|-1.234,500\u{a0}KWD|-1.234,50\u{a0}CVE|-1.234,50\u{a0}CHF|-1.234,50\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.De) }, "-1235\u{a0}€|-1235\u{a0}$|-1235\u{a0}¥|-1235\u{a0}KWD|-1235\u{a0}CVE|-1235\u{a0}CHF|-1235\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.De) }, "-1.234,50\u{a0}€ EUR|-1.234,50\u{a0}$ usd|-1.235\u{a0}¥!|-1.234,500\u{a0}KWD KWD|-1.234,50\u{a0}CVE CVE|-1.234,50\u{a0}CHF CHF|-1.234,50\u{a0}XYZ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.De) }, "-1.234,50\u{a0}€ EUR|-1.234,50\u{a0}€ usd|-1.234,50\u{a0}€ JPY|-1.234,50\u{a0}€ KWD|-1.234,50\u{a0}€ CVE|-1.234,50\u{a0}€ CHF|-1.234,50\u{a0}€ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.EnIn) }, "-€1,234.50|-$1,234.50|-JP¥1,235|-KWD\u{a0}1,234.500|-CVE\u{a0}1,234.50|-CHF\u{a0}1,234.50|-XYZ\u{a0}1,234.50")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.EnIn) }, "-€1235|-$1235|-JP¥1235|-KWD\u{a0}1235|-CVE\u{a0}1235|-CHF\u{a0}1235|-XYZ\u{a0}1235")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.EnIn) }, "-€1,234.50 EUR|-$1,234.50 usd|-JP¥1,235!|-KWD\u{a0}1,234.500 KWD|-CVE\u{a0}1,234.50 CVE|-CHF\u{a0}1,234.50 CHF|-XYZ\u{a0}1,234.50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.EnIn) }, "-€1,234.50 EUR|-€1,234.50 usd|-€1,234.50 JPY|-€1,234.50 KWD|-€1,234.50 CVE|-€1,234.50 CHF|-€1,234.50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.Ar) }, "\u{200f}\u{200e}-1,234.50\u{a0}€|\u{200f}\u{200e}-1,234.50\u{a0}US$|\u{200f}\u{200e}-1,235\u{a0}JP¥|\u{200f}\u{200e}-1,234.500\u{a0}د.ك.\u{200f}|\u{200f}\u{200e}-1,234.50\u{a0}CVE|\u{200f}\u{200e}-1,234.50\u{a0}CHF|\u{200f}\u{200e}-1,234.50\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.Ar) }, "\u{200f}\u{200e}-1235\u{a0}€|\u{200f}\u{200e}-1235\u{a0}US$|\u{200f}\u{200e}-1235\u{a0}JP¥|\u{200f}\u{200e}-1235\u{a0}د.ك.\u{200f}|\u{200f}\u{200e}-1235\u{a0}CVE|\u{200f}\u{200e}-1235\u{a0}CHF|\u{200f}\u{200e}-1235\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.Ar) }, "\u{200f}\u{200e}-1,234.50\u{a0}€ EUR|\u{200f}\u{200e}-1,234.50\u{a0}US$ usd|\u{200f}\u{200e}-1,235\u{a0}JP¥!|\u{200f}\u{200e}-1,234.500\u{a0}د.ك.\u{200f} KWD|\u{200f}\u{200e}-1,234.50\u{a0}CVE CVE|\u{200f}\u{200e}-1,234.50\u{a0}CHF CHF|\u{200f}\u{200e}-1,234.50\u{a0}XYZ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.Ar) }, "\u{200f}\u{200e}-1,234.50\u{a0}€ EUR|\u{200f}\u{200e}-1,234.50\u{a0}€ usd|\u{200f}\u{200e}-1,234.50\u{a0}€ JPY|\u{200f}\u{200e}-1,234.50\u{a0}€ KWD|\u{200f}\u{200e}-1,234.50\u{a0}€ CVE|\u{200f}\u{200e}-1,234.50\u{a0}€ CHF|\u{200f}\u{200e}-1,234.50\u{a0}€ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.ArDz) }, "\u{200f}\u{200e}-1.234,50\u{a0}€|\u{200f}\u{200e}-1.234,50\u{a0}US$|\u{200f}\u{200e}-1.235\u{a0}JP¥|\u{200f}\u{200e}-1.234,500\u{a0}د.ك.\u{200f}|\u{200f}\u{200e}-1.234,50\u{a0}CVE|\u{200f}\u{200e}-1.234,50\u{a0}CHF|\u{200f}\u{200e}-1.234,50\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.ArDz) }, "\u{200f}\u{200e}-1235\u{a0}€|\u{200f}\u{200e}-1235\u{a0}US$|\u{200f}\u{200e}-1235\u{a0}JP¥|\u{200f}\u{200e}-1235\u{a0}د.ك.\u{200f}|\u{200f}\u{200e}-1235\u{a0}CVE|\u{200f}\u{200e}-1235\u{a0}CHF|\u{200f}\u{200e}-1235\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.ArDz) }, "\u{200f}\u{200e}-1.234,50\u{a0}€ EUR|\u{200f}\u{200e}-1.234,50\u{a0}US$ usd|\u{200f}\u{200e}-1.235\u{a0}JP¥!|\u{200f}\u{200e}-1.234,500\u{a0}د.ك.\u{200f} KWD|\u{200f}\u{200e}-1.234,50\u{a0}CVE CVE|\u{200f}\u{200e}-1.234,50\u{a0}CHF CHF|\u{200f}\u{200e}-1.234,50\u{a0}XYZ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.ArDz) }, "\u{200f}\u{200e}-1.234,50\u{a0}€ EUR|\u{200f}\u{200e}-1.234,50\u{a0}€ usd|\u{200f}\u{200e}-1.234,50\u{a0}€ JPY|\u{200f}\u{200e}-1.234,50\u{a0}€ KWD|\u{200f}\u{200e}-1.234,50\u{a0}€ CVE|\u{200f}\u{200e}-1.234,50\u{a0}€ CHF|\u{200f}\u{200e}-1.234,50\u{a0}€ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.DeAt) }, "-€\u{a0}1.234,50|-$\u{a0}1.234,50|-¥\u{a0}1.235|-KWD\u{a0}1.234,500|-CVE\u{a0}1.234,50|-CHF\u{a0}1.234,50|-XYZ\u{a0}1.234,50")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.DeAt) }, "-€\u{a0}1235|-$\u{a0}1235|-¥\u{a0}1235|-KWD\u{a0}1235|-CVE\u{a0}1235|-CHF\u{a0}1235|-XYZ\u{a0}1235")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.DeAt) }, "-€\u{a0}1.234,50 EUR|-$\u{a0}1.234,50 usd|-¥\u{a0}1.235!|-KWD\u{a0}1.234,500 KWD|-CVE\u{a0}1.234,50 CVE|-CHF\u{a0}1.234,50 CHF|-XYZ\u{a0}1.234,50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.DeAt) }, "-€\u{a0}1.234,50 EUR|-€\u{a0}1.234,50 usd|-€\u{a0}1.234,50 JPY|-€\u{a0}1.234,50 KWD|-€\u{a0}1.234,50 CVE|-€\u{a0}1.234,50 CHF|-€\u{a0}1.234,50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.EnCz) }, "-€1,234.50|-1\u{a0}234,50\u{a0}US$|-1\u{a0}235\u{a0}JP¥|-1\u{a0}234,500\u{a0}KWD|-1\u{a0}234,50\u{a0}CVE|-1\u{a0}234,50\u{a0}CHF|-1\u{a0}234,50\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.EnCz) }, "-€1235|-1235\u{a0}US$|-1235\u{a0}JP¥|-1235\u{a0}KWD|-1235\u{a0}CVE|-1235\u{a0}CHF|-1235\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.EnCz) }, "-€1,234.50 EUR|-1\u{a0}234,50\u{a0}US$ usd|-1\u{a0}235\u{a0}JP¥!|-1\u{a0}234,500\u{a0}KWD KWD|-1\u{a0}234,50\u{a0}CVE CVE|-1\u{a0}234,50\u{a0}CHF CHF|-1\u{a0}234,50\u{a0}XYZ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.EnCz) }, "-€1,234.50 EUR|-€1,234.50 usd|-€1,234.50 JPY|-€1,234.50 KWD|-€1,234.50 CVE|-€1,234.50 CHF|-€1,234.50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.Kea) }, "-1\u{a0}234,50\u{a0}€|-1\u{a0}234,50\u{a0}US$|-1\u{a0}235\u{a0}JP¥|-1\u{a0}234,500\u{a0}KWD|-1\u{a0}234$50\u{a0}\u{200b}|-1\u{a0}234,50\u{a0}CHF|-1\u{a0}234,50\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.Kea) }, "-1235\u{a0}€|-1235\u{a0}US$|-1235\u{a0}JP¥|-1235\u{a0}KWD|-1235\u{a0}\u{200b}|-1235\u{a0}CHF|-1235\u{a0}XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.Kea) }, "-1\u{a0}234,50\u{a0}€ EUR|-1\u{a0}234,50\u{a0}US$ usd|-1\u{a0}235\u{a0}JP¥!|-1\u{a0}234,500\u{a0}KWD KWD|-1\u{a0}234$50\u{a0}\u{200b} CVE|-1\u{a0}234,50\u{a0}CHF CHF|-1\u{a0}234,50\u{a0}XYZ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.Kea) }, "-1\u{a0}234,50\u{a0}€ EUR|-1\u{a0}234,50\u{a0}€ usd|-1\u{a0}234,50\u{a0}€ JPY|-1\u{a0}234,50\u{a0}€ KWD|-1\u{a0}234,50\u{a0}€ CVE|-1\u{a0}234,50\u{a0}€ CHF|-1\u{a0}234,50\u{a0}€ XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Plain { n, code: code.clone() }.text(.ZhTw) }, "-€1,234.50|-US$1,234.50|-¥1,235|-KWD\u{a0}1,234.500|-CVE\u{a0}1,234.50|-CHF\u{a0}1,234.50|-XYZ\u{a0}1,234.50")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Whole { n, code: code.clone() }.text(.ZhTw) }, "-€1235|-US$1235|-¥1235|-KWD\u{a0}1235|-CVE\u{a0}1235|-CHF\u{a0}1235|-XYZ\u{a0}1235")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Declared { n, code: code.clone() }.text(.ZhTw) }, "-€1,234.50 EUR|-US$1,234.50 usd|-¥1,235!|-KWD\u{a0}1,234.500 KWD|-CVE\u{a0}1,234.50 CVE|-CHF\u{a0}1,234.50 CHF|-XYZ\u{a0}1,234.50 XYZ")
+    check_chosen(mut wrong, { (n: f64, code: str) -> str => currencies.Chosen.Message.Named { n, code: code.clone() }.text(.ZhTw) }, "-€1,234.50 EUR|-€1,234.50 usd|-€1,234.50 JPY|-€1,234.50 KWD|-€1,234.50 CVE|-€1,234.50 CHF|-€1,234.50 XYZ")
 }
 
 priv fn dates_0(mut wrong: Vec<str>) {
