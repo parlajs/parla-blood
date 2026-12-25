@@ -1,0 +1,40 @@
+namespace parla.conformance.grouping
+
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It, EnIn, Fa, ArDz }
+
+pub struct IcuTexts {
+    pub year: str = "{n, number, ::group-off}",
+    pub concise: str = "{n, number, ::,_} of {n, number}",
+    pub counted: str = "{n, plural, one {#: {n, number, ::group-off}} other {#: {n, number, ::group-off}}}",
+}
+
+@derive(parla.Icu) pub struct Icu { locale: Locale, en: IcuTexts, it: IcuTexts, en_in: IcuTexts, fa: IcuTexts, ar_dz: IcuTexts }
+
+pub struct Mf2Texts {
+    pub year: str = r"{$n :number useGrouping=never}",
+    pub whole: str = r"{$n :integer useGrouping=never} of {$n :integer useGrouping=auto}",
+    pub declared: str = r".input {$n :number useGrouping=never} .match $n one {{one}} * {{{$n} {$n :integer}}}",
+}
+
+@derive(parla.Mf2) pub struct Mf2 { locale: Locale, en: Mf2Texts, it: Mf2Texts, en_in: Mf2Texts, fa: Mf2Texts, ar_dz: Mf2Texts }
+
+pub struct IcuAmountTexts {
+    pub fixed: str = "{n, number, ::group-off .00}",
+    pub percent: str = "{n, number, ::percent group-off}",
+    pub price: str = "{n, number, ::currency/EUR group-off}",
+    pub both: str = "{n, number, ::group-off} is {n, number, ::.0}",
+}
+
+@derive(parla.Icu) pub struct IcuAmounts {
+    locale: Locale, en: IcuAmountTexts, it: IcuAmountTexts, en_in: IcuAmountTexts, fa: IcuAmountTexts, ar_dz: IcuAmountTexts
+}
+
+pub struct Mf2AmountTexts {
+    pub fixed: str = r"{$n :number minimumFractionDigits=2 maximumFractionDigits=2 useGrouping=never}",
+    pub percent: str = r"{$n :percent useGrouping=never}",
+    pub price: str = r"{$n :currency currency=EUR useGrouping=never}",
+}
+
+@derive(parla.Mf2) pub struct Mf2Amounts {
+    locale: Locale, en: Mf2AmountTexts, it: Mf2AmountTexts, en_in: Mf2AmountTexts, fa: Mf2AmountTexts, ar_dz: Mf2AmountTexts
+}

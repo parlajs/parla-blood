@@ -453,21 +453,21 @@ priv fn write_part(mut w: Writer, scope: Scope, part: Part) -> std.meta.Expr fai
                 }
                 return write_moment(mut w, scope.page, value, kind, date, time)?
             }
+            let number = NumberFormat { unit: .Plain, min: .None, max: .None }
+            if format is .Some(.Number { format: asked }) { number = asked.clone() }
+            let NumberFormat { unit, min, max, grouped } = number
             if kind != .Decimal {
                 let style = read_style(mut w, scope.page)?
                 return call_format(
-                    mut w, "push_integer", value, [style.separator.clone(), style.minus.clone()], [style.first, style.rest, style.min_leading, style.zero],
+                    mut w, "push_integer", value, [if grouped { style.separator.clone() } else { "" }, style.minus.clone()], [style.first, style.rest, style.min_leading, style.zero],
                 )
             }
-            let number = NumberFormat { unit: .Plain, min: .None, max: .None }
-            if format is .Some(.Number { format: asked }) { number = asked.clone() }
-            let NumberFormat { unit, min, max } = number
             let style = read_decimals(mut w, scope.page, unit)?
             let least = min ?? style.min
             let most = max ?? std.num.max(style.max, least)
             let around = style.affixes.clone()
             let texts: Vec<str> = [
-                style.separator.clone(), style.point.clone(), style.nan.clone()
+                if grouped { style.separator.clone() } else { "" }, style.point.clone(), style.nan.clone()
                 around.prefix.clone(), around.suffix.clone(), around.minus_prefix.clone(), around.minus_suffix.clone()
             ]
             call_format(mut w, "push_decimal", value, texts, [around.first, around.rest, style.min_leading, style.zero, style.scale, least, most])
