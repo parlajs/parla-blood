@@ -35,12 +35,12 @@ priv struct Scope {
 priv struct Field { name: str, kind: Kind }
 
 /// A namespace whose texts are ICU MessageFormat: a struct with a field `locale`, which names the enum
-/// of locales, and a catalog for each. Its messages are the variants of `Message`.
+/// of locales, and a catalog for each. Its messages are the variants of `Message`, and `{T}.t` writes one for the `Page`.
 @deriver(
     parla.derive_icu,
     attr_owner: parla.Locale,
-    uses: [Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
-    outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
+    uses: [Runtime, Page, page_locale, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "impl std.Eq for {T}.Message"],
 )
 pub trait Icu {}
 
@@ -48,8 +48,8 @@ pub trait Icu {}
 @deriver(
     parla.derive_mf2,
     attr_owner: parla.Locale,
-    uses: [Runtime, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
-    outputs: ["enum {T}.Message", "fn {T}.Message.text", "impl std.Eq for {T}.Message"],
+    uses: [Runtime, Page, page_locale, std.Eq, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "impl std.Eq for {T}.Message"],
 )
 pub trait Mf2 {}
 
@@ -256,6 +256,8 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     let same = write_eq(mut w, message_def, variants, kinds)
     let name = "${std.meta.def_info(s, s.target).name}.Message"
     let eq = std.meta.declared_use(s, "std.Eq")?
+    let page_ty = std.meta.named_ty(mut w.b, std.meta.declared_use(s, "parla.Page")?)
+    let t = write_t(mut w.b, std.meta.declared_use(s, "parla.page_locale")?, locale, catalogs[0].variant)
     std.meta.items(w.b, [
         std.meta.Item.Type { name: name.clone(), linear: false, variants },
         std.meta.Item.Fn {
@@ -266,12 +268,30 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
             overflow: std.meta.OverflowMode.Default,
             body: text,
         },
+        std.meta.Item.Fn {
+            name: "${std.meta.def_info(s, s.target).name}.t",
+            params: [new_param("message", message_ty)],
+            return_type: str_ty,
+            needs: [page_ty],
+            overflow: std.meta.OverflowMode.Default,
+            body: t,
+        },
         std.meta.Item.Impl {
             trait_def: eq,
             self_type: message_ty,
             fns: [std.meta.ImplFn { name: "eq", overflow: std.meta.OverflowMode.Default, body: same }],
         },
     ])
+}
+
+/// The message in the page's locale, `find` being `page_locale`.
+priv fn write_t(mut b: std.meta.Builder, find: std.meta.Def, locale: std.meta.Def, first: str) -> std.meta.Expr {
+    let locale_ty = std.meta.push_ty(mut b, std.meta.TyNode.Named { def: locale, args: [] })
+    let own = std.meta.push_expr(mut b, std.meta.ExprNode.EnumInit { ty: locale, type_args: [], variant: first.clone(), fields: [] })
+    let at = std.meta.push_expr(mut b, std.meta.ExprNode.Call { callee: find, type_args: [locale_ty], has_member: false, member: "", args: [std.meta.CallArg { convention: std.meta.Convention.Move, value: own }] })
+    let message = std.meta.param(mut b, 0u32)
+    // The second item is `{T}.Message.text`
+    std.meta.fn_call(mut b, std.meta.emitted_def(1), [std.meta.read_arg(message), std.meta.read_arg(at)])
 }
 
 /// The message in the locale of the second parameter.

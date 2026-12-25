@@ -32,11 +32,11 @@ fn order(product: str, wanted: i64, left: i64) fails { OrderError.Message } {
 }
 ```
 
-The code that shows the error picks one:
+The code that shows the error writes it in the [page's](/guide/locales/#the-page):
 
 ```blood
 try { order("Chianti", 3, 1)? } catch {
-    error => std.sys.Stdio.write_out("${error.text(locale)}\n")?,
+    error => std.sys.Stdio.write_out("${OrderError.t(error)}\n")?,
 }
 // Resta solo 1 bottiglia di Chianti
 ```

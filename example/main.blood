@@ -4,11 +4,8 @@ priv fn order(product: str, wanted: i64, left: i64) fails { OrderError.Message }
     if wanted > left { fail OrderError.Message.OutOfStock { product: product.clone(), left } }
 }
 
-/// Prints every message in the locale given first, or in English.
-pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
-    let args = std.os.args()
-    let tag = if args.len() > 0 { args[0].clone() } else { "en" }
-    let locale = Locale.from_tag(tag) ?? .En
+/// Every message, in the language of the page.
+priv fn show() needs { parla.Page, std.sys.Stdio } fails { std.sys.IoError } {
     let messages: Vec<Cart.Message> = [
         .Title,
         .Greeting { name: "Ada" },
@@ -17,8 +14,15 @@ pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
         .Items { count: 12345 },
         .Place { rank: 8 },
     ]
-    for message in messages { std.sys.Stdio.write_out("${message.text(locale)}\n")? }
+    for message in messages { std.sys.Stdio.write_out("${Cart.t(message)}\n")? }
     try { order("Chianti", 3, 1)? } catch {
-        error => std.sys.Stdio.write_out("${error.text(locale)}\n")?,
+        error => std.sys.Stdio.write_out("${OrderError.t(error)}\n")?,
     }
+}
+
+/// Prints every message in the locale given first, or in English.
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let tag = if args.len() > 0 { args[0].clone() } else { "en" }
+    provide { Locale.Page(Locale.from_tag(tag) ?? .En) } { show()? }
 }

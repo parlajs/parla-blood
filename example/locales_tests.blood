@@ -2,6 +2,8 @@ namespace example
 
 @derive(Copy, Eq, parla.Locale) priv enum Site { It, En, EnGb, @parla.Locale(partial: true) Pl, ZhHantTw, ZhHant, Zh, ZhTw }
 
+@derive(Copy, Eq, parla.Locale) priv enum Asian { Ja, ZhHk }
+
 priv struct ShopIt { colour: str = "Colore", things: str = "{n, plural, one {# cosa} other {# cose}}", left: str = "Resto" }
 priv struct ShopEn { colour: str = "Color", things: str = "{n, plural, one {# thing} other {# things}}", left: str = "Left" }
 priv struct ShopEnGb { colour: str = "Colour" }
@@ -27,4 +29,10 @@ test "a region borrows from the script it writes first" {
 
 test "a partial locale borrows the first one's, with its plurals and the page's numbers" {
     assert Shop.Message.Things { n: 12345 }.text(.Pl) == "12\u{a0}345 cose"
+}
+
+test "a page in a language no locale has is in the first" {
+    provide { Locale.Page(.It) } { assert Shop.t(.Colour) == "Colore" }
+    provide { Asian.Page(.Ja) } { assert Shop.t(.Colour) == "Colore" }
+    provide { Asian.Page(.ZhHk) } { assert Shop.t(.Colour) == "顏色" }
 }

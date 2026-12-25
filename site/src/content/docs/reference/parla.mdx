@@ -15,6 +15,7 @@ For a namespace `Cart`, they write:
 | Name                                                  | What it is                                                     |
 | ----------------------------------------------------- | -------------------------------------------------------------- |
 | `Cart.Message`                                        | An enum: a variant per key, whose fields are `i64`, `f64`, `str` or a `std.time` type |
+| `Cart.t(message: Cart.Message) -> str needs { parla.Page }` | The message in the [page's locale](/guide/locales/#the-page) |
 | `Cart.Message.text(message: Self, locale: Locale) -> str` | The message in a locale                                    |
 | `==`                                                  | Whether two messages are the same, with the same fields        |
 
@@ -28,3 +29,9 @@ Derives on an enum of locales. `@parla.Locale(partial: true)` on a variant lets 
 | `text_direction(locale: Self) -> str`   | `ltr` or `rtl`                                                           |
 | `from_tag(tag: str) -> Option<Self>`    | The locale with that tag, in any case                                    |
 | `matching(wanted: str) -> Option<Self>` | The [closest](/guide/locales/#the-visitors-locale) to a tag or an `Accept-Language` header |
+
+It also writes `Locale.Page(locale)`, a layer that sets the locale of `parla.Page`.
+
+## `parla.Page`
+
+A service that holds the page's locale. `parla.Page.tag()` gives its tag.

@@ -15,7 +15,9 @@ pub struct Cart { greeting: str = "Ciao {name}!" }
 namespace app
 @derive(parla.Icu) pub struct Cart { locale: Locale, en: locales.en.Cart, it: locales.it.Cart }
 
-Cart.Message.Greeting { name: "Ada" }.text(.It) // Ciao Ada!
+provide { Locale.Page(.It) } {
+    Cart.t(.Greeting { name: "Ada" }) // Ciao Ada!
+}
 ```
 
 ## What you get
