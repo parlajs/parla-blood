@@ -107,6 +107,7 @@ pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
 - [Errors that translate](guide/errors.md): Fail with a message that has a text in every language.
 - [MessageFormat 2](guide/mf2.md): Derive parla.Mf2 to write texts in MessageFormat 2.
 - [WebAssembly](guide/webassembly.md): Compile your messages for a browser, as this site does.
+- [Games](guide/games.md): Game logic returns messages, and only what draws knows the language.
 - [The parla package](reference/parla.md): What an app derives, and what that writes.
 - [What it reads](reference/syntax.md): The ICU and MessageFormat 2 that compile, and what is refused.
 - [Compile errors](reference/compile-errors.md): What Blood says when a message is wrong.
