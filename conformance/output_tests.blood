@@ -15,3 +15,11 @@ test "messages are equal when their dates and times are" {
     assert dates.Icu.Message.Full { d: when.date } != dates.Icu.Message.Full { d: tomorrow.date }
     assert dates.Icu.Message.Clock { t: when.time } != dates.Icu.Message.Clock { t: later.time }
 }
+
+test "a date's later function writes it, as if it were not declared" {
+    let when = std.time.DateTime { date: day(2026, 7, 5), time: clock(18, 4, 9) }
+    for locale in [dates.Locale.En, .It, .Ja] {
+        let all = "${dates.Mf2.Message.Day { d: when.date }.text(locale)}, ${dates.Mf2.Message.Clock { t: when.time }.text(locale)}, ${dates.Mf2.Message.When { when }.text(locale)}"
+        assert dates.Mf2.Message.Apart { when }.text(locale) == all
+    }
+}

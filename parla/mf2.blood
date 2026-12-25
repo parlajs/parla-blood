@@ -7,7 +7,11 @@ priv enum Value {
 }
 
 /// `:number` with its options. `by` is `.None` where it selects nothing.
-priv struct Function { by: Option<Matcher>, kind: Kind, format: Option<Style> }
+priv struct Function {
+    by: Option<Matcher>, kind: Kind, format: Option<Style>
+    /// Whether `useGrouping=auto` undoes a declared `never`.
+    regroups: bool = false,
+}
 
 priv struct Declared { name: str, value: Value }
 
@@ -180,14 +184,27 @@ priv fn mf2_expression(mut p: Mf2Reader, input: Option<str>) -> Value fails { Er
                 return known
             }
             note_variable(mut p.variables, variable, .Some(f.kind))?
+            if is_date(f.kind) {
+                if has_length(declared) { fail mf2_error(p, "$$$name has a length already") }
+                return Value.Variable { name: variable.clone(), by: f.by, format: f.format.clone() }
+            }
             // `:number` after `:percent` would print a percentage.
-            if declared.is_some() && (f.format.is_some() || has_unit(declared)) { fail mf2_error(p, "$$$name has ${if is_date(f.kind) { "a length" } else { "number options" }} already") }
-            Value.Variable { name: variable.clone(), by: f.by, format: if f.format.is_some() { f.format.clone() } else { declared.clone() } }
+            if declared.is_some() && (f.format.is_some() || has_unit(declared)) { fail mf2_error(p, "$$$name has number options already") }
+            let format = if f.format.is_some() { f.format.clone() } else { declared.clone() }
+            if f.regroups && format is .Some(.Number { format: number }) {
+                format = .Some(Style.Number { format: NumberFormat { unit: number.unit.clone(), min: number.min, max: number.max } })
+            }
+            Value.Variable { name: variable.clone(), by: f.by, format }
         }
     }
 }
 
 priv fn has_unit(format: Option<Style>) -> bool { format is .Some(.Number { format: number }) && number.unit != .Plain }
+
+/// Whether a declaration asks for lengths that a later function, which writes its own, would drop.
+priv fn has_length(format: Option<Style>) -> bool {
+    format is .Some(.Moment { date, time }) && ((date ?? .Medium) != .Medium || (time ?? .Short) != .Short)
+}
 
 priv fn mf2_lookup(p: Mf2Reader, name: str) -> Value {
     for known in p.declared {
@@ -266,6 +283,7 @@ priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
     let max: Option<u64> = .None
     let unit: Unit = if name == "percent" { .Percent } else { .Plain }
     let grouped = true
+    let regroups = false
     for option in mf2_options(mut p, name)? {
         match option.name {
             "currency" => { unit = if option.variable { .CurrencyOf { variable: option.value.clone() } } else { .Currency { code: option.value.clone() } } }
@@ -275,6 +293,7 @@ priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
                     "never" => false,
                     _ => fail mf2_error(p, "useGrouping takes auto or never"),
                 }
+                regroups = grouped
             }
             "select" => {
                 by = match option.value {
@@ -294,7 +313,7 @@ priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
     }
     if name == "currency" && unit == .Plain { fail mf2_error(p, ":currency needs one, as currency=EUR") }
     let kind: Kind = if unit != .Plain || min.is_some() || max.is_some() { .Decimal } else if name == "integer" { .Integer } else { .Number }
-    if kind != .Decimal && grouped { return Function { by: .Some(by), kind, format: .None } }
+    if kind != .Decimal && grouped { return Function { by: .Some(by), kind, format: .None, regroups } }
     Function { by: .Some(by), kind, format: .Some(Style.Number { format: number_format(unit, min, max, grouped)? }) }
 }
 
