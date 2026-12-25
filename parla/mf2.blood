@@ -82,6 +82,14 @@ priv fn mf2_name(mut p: Mf2Reader) -> str fails { Error } {
     name
 }
 
+/// A name that may have a namespace, as `u:locale`.
+priv fn mf2_identifier(mut p: Mf2Reader) -> str fails { Error } {
+    let name = mf2_name(mut p)?
+    if mf2_peek(p) != ':' { return name }
+    p.at += 1
+    "$name:${mf2_name(mut p)?}"
+}
+
 priv fn mf2_variable(mut p: Mf2Reader) -> str fails { Error } {
     mf2_space(mut p)
     mf2_expect(mut p, "$$")?
@@ -216,7 +224,7 @@ priv fn mf2_lookup(p: Mf2Reader, name: str) -> Value {
 /// `:number select=ordinal`
 priv fn mf2_function(mut p: Mf2Reader) -> Function fails { Error } {
     p.at += 1
-    let name = mf2_name(mut p)?
+    let name = mf2_identifier(mut p)?
     match name {
         "string" => { mf2_options(mut p, name)?; Function { by: .Some(.Text), kind: .Text, format: .None } }
         "number" | "integer" | "percent" | "currency" => mf2_number(mut p, name)?,
@@ -253,7 +261,7 @@ priv fn mf2_options(mut p: Mf2Reader, function: str) -> Vec<Given> fails { Error
             return options
         }
         if !spaced || c == 0 { fail mf2_error(p, "\"}\" is missing") }
-        let name = mf2_name(mut p)?
+        let name = mf2_identifier(mut p)?
         if !takes(function, name) { fail mf2_error(p, "the option $name of :$function is not supported yet") }
         for known in options { if known.name == name { fail mf2_error(p, "$name is given twice") } }
         mf2_space(mut p)
@@ -291,7 +299,7 @@ priv fn mf2_number(mut p: Mf2Reader, name: str) -> Function fails { Error } {
                 grouped = match option.value {
                     "auto" => true,
                     "never" => false,
-                    _ => fail mf2_error(p, "useGrouping takes auto or never"),
+                    _ => fail mf2_error(p, "useGrouping takes auto or never: other values are not supported yet"),
                 }
                 regroups = grouped
             }
@@ -340,7 +348,7 @@ priv fn mf2_attributes(mut p: Mf2Reader) fails { Error } {
     mf2_space(mut p)
     while mf2_peek(p) == '@' {
         p.at += 1
-        mf2_name(mut p)?
+        mf2_identifier(mut p)?
         mf2_space(mut p)
         if mf2_peek(p) == '=' {
             p.at += 1
@@ -375,6 +383,7 @@ priv fn mf2_complex(mut p: Mf2Reader) -> Vec<Part> fails { Error } {
             p.at += 6
             return mf2_match(mut p)?
         } else {
+            if mf2_starts(p, ".") { fail mf2_error(p, "\".\" starts a declaration: for the character, write the text in {{…}}") }
             mf2_expect(mut p, "{{")?
             return mf2_pattern(mut p, true)?
         }
@@ -430,6 +439,8 @@ priv fn all_none(keys: Vec<Option<str>>) -> bool {
     true
 }
 
+priv fn wrong_key(p: Mf2Reader, key: str) -> Error { mf2_error(p, "the key $key matches no integer: only variants follow .match") }
+
 priv fn mf2_key(mut p: Mf2Reader, by: Matcher) -> Option<str> fails { Error } {
     if mf2_peek(p) == '*' {
         p.at += 1
@@ -437,7 +448,7 @@ priv fn mf2_key(mut p: Mf2Reader, by: Matcher) -> Option<str> fails { Error } {
     }
     let key = mf2_literal(mut p)?
     if by == .Text || (by != .Exact && is_category(key)) { return .Some(key) }
-    let value = std.text.parse_i64(key) catch { _ => fail mf2_error(p, "the key $key matches no integer") }
-    if "$value" != key { fail mf2_error(p, "the key $key matches no integer") }
+    let value = std.text.parse_i64(key) catch { _ => fail wrong_key(p, key) }
+    if "$value" != key { fail wrong_key(p, key) }
     .Some(key)
 }

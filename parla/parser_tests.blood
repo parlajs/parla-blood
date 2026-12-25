@@ -38,6 +38,10 @@ test "refuses broken ICU" {
     refuses(.Icu, "{n, plural, one {#}}", "no \"other\"")
     refuses(.Icu, "{n, plural, single {#} other {#}}", "no plural category")
     refuses(.Icu, "{n, plural, =x {#} other {#}}", "matches no integer")
+    refuses(.Icu, "{n, plural, =+1 {#} other {#}}", "=+1 matches no integer")
+    refuses(.Icu, "{n, plural, = {#} other {#}}", "= matches no integer")
+    refuses(.Icu, "{s, select, =1 {a} other {b}}", "\"=\" is for plurals")
+    refuses(.Icu, "{n, number, ::currency/{code}}", "a currency takes no variable")
     refuses(.Icu, "{n, select, a {1} a {2} other {3}}", "twice")
     refuses(.Icu, "{n, select, a {1} other {{n, number}}}", "both as a string and as a number")
     refuses(.Icu, "{n, plural, other {{n, number, ::.0}}}", "both as an integer and as a decimal")
@@ -103,6 +107,11 @@ test "refuses broken MF2" {
     refuses(.Mf2, "{|a}", "not closed")
     refuses(.Mf2, "\\n", "escapes only")
     refuses(.Mf2, "{{a}} b", "text follows the message")
+    refuses(.Mf2, "...and more", "\".\" starts a declaration")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n * {{y}} extra", "only variants follow .match")
+    refuses(.Mf2, ".input {$$n :integer} .match $$n * {{y}} .local $$x = {|a|}", "only variants follow .match")
+    refuses(.Mf2, "{$$n :number u:locale=fr}", "the option u:locale of :number is not supported yet")
+    refuses(.Mf2, "{$$n :app:price}", ":app:price is not supported yet")
     refuses(.Mf2, ".input {$$n :integer} .input {$$n :integer} {{x}}", "declared twice")
     refuses(.Mf2, ".match $$n * {{x}}", "needs $$n declared")
     refuses(.Mf2, ".input {$$n :integer} .match $$n one {{x}}", "a variant of * only")
@@ -122,7 +131,7 @@ test "refuses broken MF2" {
     refuses(.Mf2, "{$$d :date length=long style=long}", ":date has two lengths")
     refuses(.Mf2, "{$$d :date length=longest}", "the length \"longest\" is not supported yet")
     refuses(.Mf2, "{$$n :currency}", "needs one, as currency=EUR")
-    refuses(.Mf2, "{$$n :integer useGrouping=always}", "useGrouping takes auto or never")
+    refuses(.Mf2, "{$$n :integer useGrouping=always}", "useGrouping takes auto or never: other values are not supported yet")
     refuses(.Mf2, "{$$s :string useGrouping=never}", "option useGrouping of :string is not supported yet")
     refuses(.Mf2, "{$$n :currency currency=EUR fractionDigits=x}", "takes a whole number")
     refuses(.Mf2, "{$$n :number maximumFractionDigits=x}", "takes a whole number")
@@ -157,4 +166,8 @@ test "a variable read as a date and as a time is both" {
     assert kind_in("{d, time}{d, time, short}")? == .Some(.Time)
     assert kind_in("{d, date}{d, time}")? == .Some(.DateTime)
     assert kind_in("{d}{d, time}{d, date}{d, time}")? == .Some(.DateTime)
+}
+
+test "an attribute may have a namespace" {
+    assert parse(.Mf2, "{$$name @app:note=|for her| @x}")?.parts.len() == 1
 }

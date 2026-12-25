@@ -163,6 +163,7 @@ priv fn icu_skeleton(p: IcuReader, style: str) -> NumberFormat fails { Error } {
     for stem in style[2..].clone().split(" ") {
         if stem.is_empty() { continue }
         if unit == .Plain && (stem == "percent" || stem == "%") { unit = .Percent; continue }
+        if stem.starts_with("currency/{") { fail icu_error(p, "a currency takes no variable: MessageFormat 2's does") }
         if unit == .Plain && stem.starts_with("currency/") { unit = .Currency { code: stem[9..].clone() }; continue }
         if grouped && (stem == "group-off" || stem == ",_") { grouped = false; continue }
         if !stem.starts_with(".") || max.is_some() { fail icu_error(p, unsupported) }
@@ -203,11 +204,14 @@ priv fn icu_cases(mut p: IcuReader, name: str, by: Matcher) -> Part fails { Erro
 
 /// `.None` for `other`.
 priv fn icu_key(mut p: IcuReader, by: Matcher) -> Option<str> fails { Error } {
-    if icu_peek(p) == '=' && by != .Text {
-        p.at += 1
-        let sign = if icu_peek(p) == '-' { p.at += 1; "-" } else { "" }
-        let digits = "$sign${icu_name(mut p)?}"
+    if icu_peek(p) == '=' {
+        if by == .Text { fail icu_error(p, "\"=\" is for plurals: a case of a select is the text alone") }
+        let start = p.at + 1
+        while p.at < p.source.len() && icu_peek(p) != '{' && !std.text.is_ascii_space(icu_peek(p)) { p.at += 1 }
+        let digits = p.source[start..p.at].clone()
         let value = std.text.parse_i64(digits) catch { _ => fail icu_error(p, "=$digits matches no integer") }
+        if digits.starts_with("+") { fail icu_error(p, "=$digits matches no integer") }
+        icu_space(mut p)
         return .Some("$value")
     }
     let key = icu_name(mut p)?
