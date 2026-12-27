@@ -1,6 +1,6 @@
 # What is it?
 
-Localized messages for Blood, read by a macro while your app compiles.
+Typed i18n for Blood, whose messages a macro reads while your app compiles.
 
 `parla` localizes [Blood](https://blood-lang.org) apps. You write a catalog of texts per language. A macro reads them while your app compiles, and writes a typed message for each key.
 

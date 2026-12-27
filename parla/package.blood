@@ -1,4 +1,4 @@
-/// Typed, localized messages: `@derive` reads their ICU or MessageFormat 2 text while it compiles.
+/// Typed i18n: `@derive` reads ICU and MessageFormat 2 messages at compile time.
 Package {
     name: "parla"
     version: "0.8.0"
