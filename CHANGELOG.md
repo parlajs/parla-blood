@@ -1,5 +1,13 @@
 # @parlajs/blood
 
+## 0.9.0
+
+### 💥 Breaking changes
+
+- Needs Blood 0.0.25 ([#73](https://github.com/parlajs/parla-blood/pull/73) by [@marcalexiei](https://github.com/marcalexiei))
+
+  Install it with `blood toolchain install 0.0.25` and pin it with `blood toolchain use 0.0.25`. From 0.0.23, then run `blood pkg update` and `blood rewrite --to 0.0.24 --from 0.0.23 --apply` on your own code.
+
 ## 0.8.0
 
 ### 💥 Breaking changes
