@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Typed, localized messages for [Blood](https://blood-lang.org), after [Parla](https://github.com/parlajs/parla): a macro reads their ICU or MessageFormat 2 text while it compiles.
+Typed i18n for [Blood](https://blood-lang.org), after [Parla](https://github.com/parlajs/parla): a macro reads ICU and MessageFormat 2 messages at compile time.
 
 > [!WARNING]
 > An experiment. Blood is pre-alpha, so an update of it may break this package.

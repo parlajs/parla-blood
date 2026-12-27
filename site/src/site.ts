@@ -3,7 +3,7 @@ import { siteLinks } from '@parlajs/site-kit/sites.js';
 export const site = 'https://parlajs.github.io';
 export const base = '/parla-blood';
 export const description =
-  'Typed, localized messages for Blood: a macro reads ICU and MessageFormat 2 while it compiles.';
+  'Typed i18n for Blood: a macro reads ICU and MessageFormat 2 messages at compile time.';
 export const repo = 'https://github.com/parlajs/parla-blood';
 // Node imports this module too, and has no `env`
 export const dev = (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true;

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Typed, localized messages for Blood: a macro reads ICU and MF2 text while it compiles. Everything but `site/` and the release tooling is Blood.
+Typed i18n for Blood: a macro reads ICU and MF2 messages at compile time. Everything but `site/` and the release tooling is Blood.
 
 ## Layout
 

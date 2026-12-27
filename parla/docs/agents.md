@@ -99,7 +99,7 @@ pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
 
 ## Pages
 
-- [What is it?](introduction.md): Localized messages for Blood, read by a macro while your app compiles.
+- [What is it?](introduction.md): Typed i18n for Blood, whose messages a macro reads while your app compiles.
 - [Getting started](getting-started.md): Install parla, write a catalog per language and print a first message.
 - [Messages](guide/messages.md): A namespace is a catalog per language, and each of its keys a typed message.
 - [Plurals and selects](guide/plurals-and-selects.md): Cardinal, ordinal and exact plurals, and selects on a string.
