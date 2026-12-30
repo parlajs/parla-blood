@@ -1,9 +1,24 @@
+[CIBadge]: https://img.shields.io/github/actions/workflow/status/parlajs/parla-blood/ci.yml?branch=main&event=push&label=CI&labelColor=0a0a0a
+[CIURL]: https://github.com/parlajs/parla-blood/actions/workflows/ci.yml
+[releaseBadge]: https://img.shields.io/github/v/release/parlajs/parla-blood?labelColor=0a0a0a
+[releaseURL]: https://github.com/parlajs/parla-blood/releases
+[licenseBadge]: https://img.shields.io/github/license/parlajs/parla-blood?labelColor=0a0a0a
+[licenseURL]: ./LICENSE
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/logo-dark.svg">
     <img src="./.github/assets/logo.svg" alt="Parla for Blood" width="364">
   </picture>
 </h1>
+
+<div align="center">
+
+[![CI][CIBadge]][CIURL]
+[![release][releaseBadge]][releaseURL]
+[![license][licenseBadge]][licenseURL]
+
+</div>
 
 Typed i18n for [Blood](https://blood-lang.org), after [Parla](https://github.com/parlajs/parla): a macro reads ICU and MessageFormat 2 messages at compile time.
 
