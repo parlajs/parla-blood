@@ -47,7 +47,7 @@ provide { Locale.Page(.It) } { Cart.t(.Items { count: 12345 }) } // 12.345 artic
 
 ## Install
 
-With Blood 0.0.27:
+With Blood 0.0.28:
 
 ```sh
 blood pkg add github:parlajs/parla-blood@v0.10.0 --path parla
@@ -107,7 +107,7 @@ A coding agent finds these docs [in the package](https://parlajs.github.io/parla
 
 ## Develop
 
-Needs Blood 0.0.27 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime` and LLVM's `wasm-ld` (`brew install lld`; `BLOOD_WASM_LD` names another). Where `clang --print-targets` lists no `wasm32`, as with most of Apple's, `brew install llvm` and set `BLOOD_CC` to its `clang`.
+Needs Blood 0.0.28 with `~/.blood/bin` in `PATH`, and for WebAssembly `wasmtime` and LLVM's `wasm-ld` (`brew install lld`; `BLOOD_WASM_LD` names another). Where `clang --print-targets` lists no `wasm32`, as with most of Apple's, `brew install llvm` and set `BLOOD_CC` to its `clang`.
 
 ```sh
 blood run example.main -- it   # prints the example in Italian
