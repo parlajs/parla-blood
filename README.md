@@ -50,7 +50,7 @@ provide { Locale.Page(.It) } { Cart.t(.Items { count: 12345 }) } // 12.345 artic
 With Blood 0.0.28:
 
 ```sh
-blood pkg add github:parlajs/parla-blood@v0.10.0 --path parla
+blood pkg add github:parlajs/parla-blood@v0.11.0 --path parla
 blood pkg lock
 ```
 
