@@ -2,7 +2,7 @@
 
 Install parla, write a catalog per language and print a first message.
 
-You need Blood 0.0.27.
+You need Blood 0.0.28.
 
 1. **Add the package** to yours:
 
