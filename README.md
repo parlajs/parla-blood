@@ -1,3 +1,5 @@
+[![BloodPkg](https://bloodpkg.org/badge/parlajs/parla-blood.svg)](https://bloodpkg.org/pkg/parlajs/parla-blood/)
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/logo-dark.svg">
