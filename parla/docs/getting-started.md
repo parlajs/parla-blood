@@ -7,7 +7,7 @@ You need Blood 0.0.27.
 1. **Add the package** to yours:
 
    ```sh
-   blood pkg add github:parlajs/parla-blood@v0.9.0 --path parla
+   blood pkg add github:parlajs/parla-blood@v0.10.0 --path parla
    blood pkg lock
    ```
 

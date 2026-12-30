@@ -1,5 +1,5 @@
 /// Typed i18n: `@derive` reads ICU and MessageFormat 2 messages at compile time.
 Package {
     name: "parla"
-    version: "0.9.0"
+    version: "0.10.0"
 }
