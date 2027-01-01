@@ -17,6 +17,6 @@ test "keeps what a pattern quotes" {
 
 test "tells two times apart to the nanosecond" {
     let noon = std.time.TimeOfDay { hour: 12, minute: 0, second: 0, nano: 0 }
-    assert Runtime.same_time<()>(noon, noon)
-    assert !Runtime.same_time<()>(noon, std.time.TimeOfDay { hour: 12, minute: 0, second: 0, nano: 1 })
+    assert same_time(noon, noon)
+    assert !same_time(noon, std.time.TimeOfDay { hour: 12, minute: 0, second: 0, nano: 1 })
 }

@@ -6,7 +6,7 @@ priv fn western(min_leading: u64) -> IntegerStyle {
 
 priv fn integer(value: i64, style: IntegerStyle) -> str {
     let out = ""
-    Runtime.push_integer<()>(mut out, value, style.separator, style.minus, style.first, style.rest, style.min_leading, style.zero)
+    push_integer(mut out, value, style.separator, style.minus, style.first, style.rest, style.min_leading, style.zero)
     out
 }
 
@@ -35,7 +35,7 @@ test "takes the lowest integer" {
 priv fn price(value: f64, code: str, locale: str) -> str {
     let format = row(CURRENCY_FORMATS, locale, "") ?? []
     let out = ""
-    Runtime.push_currency<()>(mut out, value, code, std.text.join(format, "\t"), symbols_in(locale), "NaN", 1, '0', OWN_DIGITS, true)
+    push_currency(mut out, value, code, std.text.join(format, "\t"), symbols_in(locale), "NaN", 1, '0', OWN_DIGITS, true)
     out
 }
 
