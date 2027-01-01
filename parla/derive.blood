@@ -3,12 +3,15 @@ namespace parla
 /// The impl being written, and what CLDR said so far: reading its tables is most of the work.
 priv struct Writer {
     b: std.meta.Builder,
-    runtime: std.meta.Def,
+    runtime: Vec<Call>,
     integers: Vec<Integers>,
     decimals: Vec<Decimals>,
     dates: Vec<Dates>,
     plurals: Vec<Plurals>,
 }
+
+/// A function derived code calls.
+priv struct Call { name: str, def: std.meta.Def }
 
 priv struct Integers { locale: str, style: IntegerStyle }
 
@@ -39,7 +42,7 @@ priv struct Field { name: str, kind: Kind }
 @deriver(
     parla.derive_icu,
     attr_owner: parla.Locale,
-    uses: [Runtime, Page, page_locale, std.Eq, std.Option, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    uses: [plural, push, push_integer, push_decimal, push_currency, push_date, push_time, same_date, same_time, Page, page_locale, std.Eq, std.Option, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "fn {T}.lookup", "impl std.Eq for {T}.Message"],
 )
 pub trait Icu {}
@@ -48,7 +51,7 @@ pub trait Icu {}
 @deriver(
     parla.derive_mf2,
     attr_owner: parla.Locale,
-    uses: [Runtime, Page, page_locale, std.Eq, std.Option, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
+    uses: [plural, push, push_integer, push_decimal, push_currency, push_date, push_time, same_date, same_time, Page, page_locale, std.Eq, std.Option, std.time.Date, std.time.TimeOfDay, std.time.DateTime],
     outputs: ["enum {T}.Message", "fn {T}.Message.text", "fn {T}.t", "fn {T}.lookup", "impl std.Eq for {T}.Message"],
 )
 pub trait Mf2 {}
@@ -228,7 +231,11 @@ priv fn plan(s: std.meta.Schema, format: Format) -> std.meta.DerivePlan fails { 
     }
     let locale = named(s, locale_field)?
     let (keys, catalogs) = read_catalogs(s, locale)?
-    let w = Writer { b: std.meta.builder(s), runtime: std.meta.declared_use(s, "parla.Runtime")?, integers: [], decimals: [], dates: [], plurals: [] }
+    let runtime: Vec<Call> = []
+    for name in ["plural", "push", "push_integer", "push_decimal", "push_currency", "push_date", "push_time", "same_date", "same_time"] {
+        runtime.push(Call { name: name.clone(), def: std.meta.declared_use(s, "parla.$name")? })
+    }
+    let w = Writer { b: std.meta.builder(s), runtime, integers: [], decimals: [], dates: [], plurals: [] }
     let message_def = std.meta.emitted_def(0)
     let message_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Emitted { item: 0 })
     let locale_ty = std.meta.push_ty(mut w.b, std.meta.TyNode.Named { def: locale, args: [] })
@@ -452,9 +459,9 @@ priv fn read_rules(mut w: Writer, locale: str, type: str) -> u64 fails { Error }
 }
 
 priv fn call(mut w: Writer, member: str, args: Vec<std.meta.CallArg>) -> std.meta.Expr {
-    let runtime = w.runtime
-    let unit = std.meta.push_ty(mut w.b, std.meta.TyNode.Unit)
-    std.meta.trait_call_typed(mut w.b, runtime, member, [unit], args)
+    let def = w.runtime[0].def
+    for known in w.runtime { if known.name == member { def = known.def } }
+    std.meta.fn_call(mut w.b, def, args)
 }
 
 /// Adds `value` to `out` as `texts` and `sizes` say.
