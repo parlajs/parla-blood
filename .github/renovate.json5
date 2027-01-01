@@ -4,11 +4,6 @@
   extends: ['github>marcalexiei/configs:renovate-preset.json5'],
 
   packageRules: [
-    // Tied by peer ranges, so they move together.
-    {
-      matchPackageNames: ['astro', 'astro-*', '@astrojs/*', 'starlight-*'],
-      groupName: 'astro',
-    },
     // Starlight needs markdown-satteri 0.4: https://github.com/withastro/starlight/issues/4487
     { matchPackageNames: ['@astrojs/mdx'], allowedVersions: '<8.2.0' },
   ],
